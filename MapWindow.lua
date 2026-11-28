@@ -77,6 +77,18 @@ W.layout = {
   zoomHintY = 21,
 }
 
+-- IsAndroidClient is the only mobile build check the client documents.
+function W.IsMobileClient()
+  if type(IsAndroidClient) ~= "function" then return false end
+  local ok, mobile = pcall(IsAndroidClient)
+  return ok and mobile and mobile ~= 0 and true or false
+end
+
+-- The mobile client has no wheel: + and - are its zoom, twice the size for a
+-- finger.
+W.layout.zoomButtonScale = W.IsMobileClient() and 2 or 1
+W.layout.zoomButtonGap = W.layout.zoomButtonGap * W.layout.zoomButtonScale
+
 local layout = W.layout
 local state = { pins = {} }
 W.state = state
@@ -159,7 +171,9 @@ local function Config()
   return config
 end
 
+-- The mobile fullscreen layout (MapMobile.lua) is never minimized.
 local function IsMinimized()
+  if W.fullscreenLayout then return false end
   return Config().minimized and true or false
 end
 
@@ -394,7 +408,9 @@ local function EnsureZoneLabel()
   end
   local outlined = false
   local wanted = SampleWidth()
-  local outline = "THICKOUTLINE"
+  -- Mobile draws the name at twice its size under its header (MapMobile.lua),
+  -- so a plain OUTLINE keeps the border thin there (user request, 2026-11-28).
+  local outline = W.IsMobileClient() and "OUTLINE" or "THICKOUTLINE"
   if type(label.SetFont) == "function" and
      pcall(label.SetFont, label, FALLBACK_FONT, size, outline) then
     local gotThick, _, _, thickFlags = pcall(label.GetFont, label)
@@ -839,6 +855,10 @@ local function OnMapTick()
   if IsMinimized() then SetHudForMap(true) else SetHudVeil(true) end
   UpdateMapDrag()
   RefreshZoneLabel()
+  -- Mobile first: a tap read there may open a map, which the client draws
+  -- at its own place and scale until the zoom holds the canvas again
+  -- (HoldCanvas, in ZoomDrive) -- in this frame, not after one drawn there.
+  if W.MobileTick then W.MobileTick() end
   if W.ZoomDrive then W.ZoomDrive() end
 end
 
@@ -848,14 +868,18 @@ local function Build()
   if not map or not canvas then return false end
   state.built = true
   W.Pin("unrealMapWorldMapZoneLabel", "TOP", "TOP", 0, layout.zoneLabelY)
-  W.Pin("unrealMapWorldMapMinimizeButton", "CENTER", "TOPRIGHT",
-        layout.buttonX, layout.buttonY)
-  W.Pin("unrealMapWorldMapResizeGrip", "CENTER", "BOTTOMRIGHT",
-        layout.gripX, layout.gripY)
-  BuildMinimizeButton(canvas)
-  BuildDragHandle(map)
-  BuildResizeGrip(canvas)
+  -- The mobile fullscreen layout has no window to minimize, drag or resize.
+  if not W.fullscreenLayout then
+    W.Pin("unrealMapWorldMapMinimizeButton", "CENTER", "TOPRIGHT",
+          layout.buttonX, layout.buttonY)
+    W.Pin("unrealMapWorldMapResizeGrip", "CENTER", "BOTTOMRIGHT",
+          layout.gripX, layout.gripY)
+    BuildMinimizeButton(canvas)
+    BuildDragHandle(map)
+    BuildResizeGrip(canvas)
+  end
   if W.ZoomBuild then W.ZoomBuild(map, canvas) end
+  if W.MobileBuild then W.MobileBuild(map, canvas) end
   local driver = CreateFrame("Frame", "unrealMapWindowDriver", map)
   driver:SetScript("OnUpdate", OnMapTick)
   PostHookScript(_G["UIParent"], "OnHide", OnHudHidden)
@@ -872,6 +896,7 @@ local function OnMapShow()
   if IsMinimized() then state.mapKeyboard = nil end
   ApplyMapScale()
   if IsMinimized() then SetHudForMap(true) else SetHudVeil(true) end
+  if W.MobileShow then W.MobileShow() end
 end
 
 PostHookScript(_G["WorldMapFrame"], "OnShow", OnMapShow)

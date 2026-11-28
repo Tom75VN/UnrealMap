@@ -90,13 +90,17 @@ local function CursorInView()
   local left, top = Num(view, "GetLeft"), Num(view, "GetTop")
   if not x or not scale or scale <= 0 or not left or not top then return nil end
   local cx, cy = x / scale - left, top - y / scale
-  return cx, cy, cx >= 0 and cy >= 0 and cx <= state.width and cy <= state.height
+  return cx, cy, cx >= 0 and cy >= 0 and cx <= state.winW and cy <= state.winH
 end
 
--- The visible window, in canvas (WorldMapDetailFrame) units.
+-- The visible window, in canvas (WorldMapDetailFrame) units. The view is the
+-- canvas size (winW, winH = width, height), except in the mobile fullscreen
+-- layout, where it is the whole map area: the canvas is fitted and centred in
+-- it at zoom 1, and zooming in spreads it over the bands beside it. Its
+-- edges may then lie outside the canvas.
 local function Window()
   return state.panX, state.panY,
-         state.panX + state.width / state.zoom, state.panY + state.height / state.zoom
+         state.panX + state.winW / state.zoom, state.panY + state.winH / state.zoom
 end
 
 -- ---------------------------------------------------------------------------
@@ -330,6 +334,10 @@ local function ApplyPinned(force)
   for i = 1, table.getn(pins) do
     local pin = pins[i]
     local frame = _G[pin.name]
+    -- MapMobile.lua may place a pin itself (the zone name under its header).
+    if frame and W.PlacePin and W.PlacePin(pin.name, frame, state.zoom) then
+      frame = nil
+    end
     if frame then
       pcall(frame.SetScale, frame, 1 / state.zoom)
       pcall(frame.ClearAllPoints, frame)
@@ -396,7 +404,9 @@ local function ZoneBox()
 end
 
 -- A window wider than the zone is centred on it; a narrower one stays inside.
+-- A window wider than the whole canvas is centred on the canvas.
 local function ClampAxis(pan, window, total, low, high)
+  if window >= total then return (total - window) / 2 end
   if window >= high - low then
     pan = (low + high - window) / 2
   else
@@ -411,7 +421,7 @@ local function Apply(tilesOnly)
   state.forcePlace = false
   local zoom = state.zoom
   local box = ZoneBox()
-  local w, h = state.width / zoom, state.height / zoom
+  local w, h = state.winW / zoom, state.winH / zoom
   state.panX = ClampAxis(state.panX, w, state.width,
                          box and box[1] or 0, box and box[3] or state.width)
   state.panY = ClampAxis(state.panY, h, state.height,
@@ -434,9 +444,9 @@ local function Apply(tilesOnly)
   local button = state.button
   if button and type(button.SetHitRectInsets) == "function" and
      not (off and off.insets and not zoomed) then
-    pcall(button.SetHitRectInsets, button, panX,
-          state.width - panX - state.width / zoom, panY,
-          state.height - panY - state.height / zoom)
+    pcall(button.SetHitRectInsets, button, math.max(0, panX),
+          math.max(0, state.width - panX - w), math.max(0, panY),
+          math.max(0, state.height - panY - h))
   end
   if off and off.crop and not zoomed then return end
   if zoom <= MIN_ZOOM then
@@ -458,21 +468,109 @@ local function SweepPlacement()
   ApplyPinned(true)
 end
 
+-- ---------------------------------------------------------------------------
+-- The client's player arrow (CreateWorldMapArrowFrame) is a child of
+-- WorldMapFrame, so the zoom does not carry it. The stock UI places it with
+-- PositionWorldMapArrowFrame("CENTER", "WorldMapDetailFrame", "TOPLEFT", x, y)
+-- (worldmap.player_arrow_position_can_be_parked), offsets in the arrow's own
+-- units, which match the canvas only while both draw at one scale. Once the
+-- canvas is in the zoom (mobile: a different scale from the start), the
+-- offsets are rewritten from GetPlayerMapPosition in the arrow's units, and
+-- the arrow is parked outside the visible window. A parked call (unrealUI's
+-- own arrow replacement, -5000) is passed through as is.
+-- ---------------------------------------------------------------------------
+
+local ARROW_PARK = -5000
+
+local function NativeArrowOffsets()
+  if type(GetPlayerMapPosition) ~= "function" then return nil end
+  local ok, u, v = pcall(GetPlayerMapPosition, "player")
+  if not ok or type(u) ~= "number" or type(v) ~= "number" or (u <= 0 and v <= 0) then
+    return nil
+  end
+  local x, y = u * state.width, v * state.height
+  if state.zoom > MIN_ZOOM then
+    local x0, y0, x1, y1 = Window()
+    if x < x0 or x > x1 or y < y0 or y > y1 then return ARROW_PARK, ARROW_PARK end
+  end
+  local dScale = Num(state.detail, "GetEffectiveScale")
+  local mScale = Num(state.map, "GetEffectiveScale")
+  if not dScale or not mScale or dScale <= 0 or mScale <= 0 then return nil end
+  local ratio = dScale / mScale
+  return x * ratio, -y * ratio
+end
+
+local function WrapNativeArrow()
+  if state.arrowOriginal then return end
+  local original = _G["PositionWorldMapArrowFrame"]
+  if type(original) ~= "function" then return end
+  state.arrowOriginal = original
+  PositionWorldMapArrowFrame = function(a1, a2, a3, a4, a5, a6)
+    if state.installed and type(a4) == "number" and type(a5) == "number" and
+       a4 > ARROW_PARK / 2 and a5 > ARROW_PARK / 2 then
+      local x, y = NativeArrowOffsets()
+      if x then return original("CENTER", "WorldMapDetailFrame", "TOPLEFT", x, y) end
+    end
+    return original(a1, a2, a3, a4, a5, a6)
+  end
+end
+
 local function Install()
   local map = _G["WorldMapFrame"]
   local guide = _G["WorldMapPositioningGuide"]
   local detail = _G["WorldMapDetailFrame"]
   local button = _G["WorldMapButton"]
-  if not map or not guide or not detail or not button then
+  if not map or not detail or not button then
     return false, "native map frames missing"
   end
   local width, height = Num(detail, "GetWidth"), Num(detail, "GetHeight")
   if not width or not height or width <= 0 or height <= 0 then
     return false, "no WorldMapDetailFrame size"
   end
+  -- The mobile client has no WorldMapPositioningGuide: the detail frame sits
+  -- in a native scroll child at its own scale (0.78, mobilemap probe). The
+  -- view takes that scale and the detail's measured place, and the detail
+  -- and button draw at 1 inside it, so content and detail share units as on
+  -- desktop. Edges are in each frame's own units
+  -- (frames.ui_scale_frame_anchor_space_ratio).
+  local placeX, placeY, viewScale, fillArea
+  local winW, winH = width, height
+  -- Mobile fullscreen layout (MapMobile.lua): the view is the whole area
+  -- below its header, scaled so the canvas fits in it whole at zoom 1.
+  if not guide and W.ZoomFillArea then
+    local area, areaWidth, areaHeight = W.ZoomFillArea()
+    local aScale, mScale = Num(area, "GetEffectiveScale"), Num(map, "GetEffectiveScale")
+    if area and areaWidth and areaHeight and areaWidth > 0 and areaHeight > 0 and
+       aScale and aScale > 0 and mScale and mScale > 0 then
+      local fit = math.min(areaWidth / width, areaHeight / height)
+      viewScale = fit * aScale / mScale
+      winW, winH = areaWidth / fit, areaHeight / fit
+      fillArea = area
+    end
+  end
+  if not guide and not fillArea then
+    local dLeft, dTop = Num(detail, "GetLeft"), Num(detail, "GetTop")
+    local mLeft, mTop = Num(map, "GetLeft"), Num(map, "GetTop")
+    local dScale, scale = Num(detail, "GetEffectiveScale"), Num(map, "GetEffectiveScale")
+    if not dLeft or not dTop or not mLeft or not mTop or not dScale or dScale <= 0 or
+       not scale or scale <= 0 then
+      return false, "no map placement"
+    end
+    local ratio = dScale / scale
+    placeX, placeY = dLeft * ratio - mLeft, dTop * ratio - mTop
+    viewScale = ratio
+    placeX, placeY = placeX / viewScale, placeY / viewScale
+  end
   local detailLevel = Num(detail, "GetFrameLevel")
   local buttonLevel = Num(button, "GetFrameLevel")
+  -- Above the fullscreen layout's backdrop, which covers the native chrome.
+  if fillArea then
+    local floor = (Num(fillArea, "GetFrameLevel") or 0) + 1
+    if not detailLevel or detailLevel < floor then detailLevel = floor end
+    if not buttonLevel or buttonLevel <= detailLevel then buttonLevel = detailLevel + 1 end
+  end
   state.width, state.height = width, height
+  state.winW, state.winH = winW, winH
   state.map, state.detail, state.button = map, detail, button
 
   local ok, view = pcall(CreateFrame, "Frame", "unrealMapWorldMapZoomView", map)
@@ -480,9 +578,17 @@ local function Install()
   local made, content = pcall(CreateFrame, "Frame", "unrealMapWorldMapZoomContent", view)
   if not made or not content then return false, "no content frame" end
   local built = pcall(function()
-    view:SetWidth(width)
-    view:SetHeight(height)
-    view:SetPoint("TOPLEFT", guide, "TOP", ANCHOR_X, ANCHOR_Y)
+    view:SetWidth(winW)
+    view:SetHeight(winH)
+    if guide then
+      view:SetPoint("TOPLEFT", guide, "TOP", ANCHOR_X, ANCHOR_Y)
+    elseif fillArea then
+      view:SetScale(viewScale)
+      view:SetPoint("CENTER", fillArea, "CENTER", 0, 0)
+    else
+      view:SetScale(viewScale)
+      view:SetPoint("TOPLEFT", map, "TOPLEFT", placeX, placeY)
+    end
     if detailLevel then view:SetFrameLevel(detailLevel) end
     content:SetWidth(width)
     content:SetHeight(height)
@@ -499,6 +605,12 @@ local function Install()
   detail:ClearAllPoints()
   detail:SetPoint("TOPLEFT", content, "TOPLEFT", 0, 0)
   button:SetParent(content)
+  if viewScale then
+    pcall(detail.SetScale, detail, 1)
+    pcall(button.SetScale, button, 1)
+    state.holdCanvas = true
+    state.detailLevel, state.buttonLevel = detailLevel, buttonLevel
+  end
   if detailLevel then pcall(detail.SetFrameLevel, detail, detailLevel) end
   if buttonLevel then pcall(button.SetFrameLevel, button, buttonLevel) end
 
@@ -510,7 +622,40 @@ local function Install()
   end
 
   state.installed = true
+  WrapNativeArrow()
+  -- The canvas starts centred in a view wider than itself.
+  if fillArea then
+    state.forcePlace = true
+    Apply()
+  end
   return true
+end
+
+-- The mobile map's own layout puts the canvas back in its scroll child, at
+-- its scale, on a zone change: whenever the detail frame or the button left
+-- the zoom content (other scale or place), it is moved back.
+local function HoldCanvas()
+  if not state.holdCanvas then return end
+  local detail, button, content = state.detail, state.button, state.content
+  local want = Num(content, "GetEffectiveScale")
+  if not want then return end
+  local dLeft, dTop = Num(detail, "GetLeft"), Num(detail, "GetTop")
+  local cLeft, cTop = Num(content, "GetLeft"), Num(content, "GetTop")
+  local placed = dLeft and dTop and cLeft and cTop and
+                 math.abs(dLeft - cLeft) < 0.5 and math.abs(dTop - cTop) < 0.5
+  if not placed or math.abs((Num(detail, "GetEffectiveScale") or 0) - want) > 0.001 then
+    pcall(detail.SetParent, detail, content)
+    pcall(detail.ClearAllPoints, detail)
+    pcall(detail.SetPoint, detail, "TOPLEFT", content, "TOPLEFT", 0, 0)
+    pcall(detail.SetScale, detail, 1)
+    if state.detailLevel then pcall(detail.SetFrameLevel, detail, state.detailLevel) end
+    state.sweepDue = true
+  end
+  if math.abs((Num(button, "GetEffectiveScale") or 0) - want) > 0.001 then
+    pcall(button.SetParent, button, content)
+    pcall(button.SetScale, button, 1)
+    if state.buttonLevel then pcall(button.SetFrameLevel, button, state.buttonLevel) end
+  end
 end
 
 local function EnsureInstalled()
@@ -551,13 +696,37 @@ local function NextStop(stops, from, steps)
   return stops[1]
 end
 
+-- The player's point in view units while it is on the viewed map and inside
+-- the visible window, else nil. GetPlayerMapPosition returns 0, 0 off the
+-- player's map (unrealUI modules/playerarrow.lua, maparrowzone.v1).
+local function PlayerInView()
+  if type(GetPlayerMapPosition) ~= "function" then return nil end
+  local ok, x, y = pcall(GetPlayerMapPosition, "player")
+  if not ok or type(x) ~= "number" or type(y) ~= "number" or
+     (x <= 0 and y <= 0) then
+    return nil
+  end
+  local cx = (x * state.width - state.panX) * state.zoom
+  local cy = (y * state.height - state.panY) * state.zoom
+  if cx < 0 or cy < 0 or cx > state.winW or cy > state.winH then return nil end
+  return cx, cy
+end
+
 -- Keeps the map point under the cursor fixed; outside the map, the centre.
+-- The mobile layout zooms from buttons over the map, so the cursor there is
+-- the button: it keeps the player fixed instead (user request, 2026-11-28).
 local function ZoomTo(zoom)
   zoom = Clamp(zoom, MIN_ZOOM, MaxZoom())
   if zoom == state.zoom then return end
   if not EnsureInstalled() then return end
-  local cx, cy, inside = CursorInView()
-  if not cx or not inside then cx, cy = state.width / 2, state.height / 2 end
+  local cx, cy, inside
+  if W.fullscreenLayout then
+    cx, cy = PlayerInView()
+    inside = cx ~= nil
+  else
+    cx, cy, inside = CursorInView()
+  end
+  if not cx or not inside then cx, cy = state.winW / 2, state.winH / 2 end
   local mapX, mapY = state.panX + cx / state.zoom, state.panY + cy / state.zoom
   -- Leaving zoom 1: the canvas is unscaled right now, the one state where the
   -- bases read true.
@@ -567,12 +736,45 @@ local function ZoomTo(zoom)
   Apply()
 end
 
+-- Mobile (+ / - buttons, no wheel): every third stop, so 1x to 4x takes 4
+-- taps (user requests, 2026-11-28: half the steps, then a third fewer). The
+-- top stop is always kept.
+local MOBILE_STOP_STRIDE = 3
+local halfStops = {}
+local function MobileStops(stops)
+  if not W.IsMobileClient() then return stops end
+  local half = halfStops[stops]
+  if half then return half end
+  half = {}
+  local n, i = table.getn(stops)
+  for i = 1, n, MOBILE_STOP_STRIDE do table.insert(half, stops[i]) end
+  if half[table.getn(half)] ~= stops[n] then table.insert(half, stops[n]) end
+  halfStops[stops] = half
+  return half
+end
+
 local function ZoomBy(steps)
-  local target = Clamp(NextStop(Stops(), state.targetZoom, steps), MIN_ZOOM, MaxZoom())
+  local target = Clamp(NextStop(MobileStops(Stops()), state.targetZoom, steps),
+                       MIN_ZOOM, MaxZoom())
   if target == state.targetZoom then return end
   if not EnsureInstalled() then return end
   state.targetZoom = target
   state.gliding = false
+end
+
+-- For MapMobile.lua: its own + / - and its install on map show.
+W.ZoomBy = ZoomBy
+W.ZoomInstall = EnsureInstalled
+-- For MapMobile.lua: holds the canvas at once after a map change, in the
+-- frame the client moved it, not on the next map tick.
+W.ZoomHoldCanvas = HoldCanvas
+
+-- For MapMobile.lua's + / -: whether the zoom is at (or easing to) its
+-- bottom and its top. A held zoom counts from the zoom on screen.
+function W.ZoomAtLimits()
+  local zoom = state.targetZoom
+  if state.holdDir and state.holdDir ~= 0 then zoom = state.zoom end
+  return zoom <= MIN_ZOOM + 0.001, zoom >= MaxZoom() - 0.001
 end
 
 -- math.exp and math.log are not runtime-verified on this client; without them
@@ -585,7 +787,34 @@ local function Decay(rate, dt)
 end
 
 -- Eases in log space so each step feels the same at any zoom.
+-- Held + / - (MapMobile.lua, W.ZoomHold): a steady zoom in log space,
+-- HOLD_ZOOM_RATE per second (x2 in about 0.5 s), instead of stop after
+-- stop, each of which eased in and slowed down before the next (user
+-- report, 2026-11-28: holding felt laggy). The target follows, so the ease
+-- has nothing left to do when the hold ends.
+local HOLD_ZOOM_RATE = 1.4
+
+-- From the clock, not per-frame steps: frames clamped to MAX_FRAME_TIME on a
+-- slow device made the hold crawl and stutter (user report, 2026-11-28).
+local function StepHold()
+  local dir = state.holdDir
+  local elapsed = Now() - (state.holdAt or Now())
+  local zoom
+  if HAS_EXP then
+    zoom = state.holdFrom * math.exp(HOLD_ZOOM_RATE * dir * elapsed)
+  else
+    zoom = state.holdFrom * (1 + HOLD_ZOOM_RATE * dir * elapsed)
+  end
+  zoom = Clamp(zoom, MIN_ZOOM, MaxZoom())
+  state.targetZoom = zoom
+  ZoomTo(zoom)
+end
+
 local function StepZoom(dt)
+  if state.holdDir and state.holdDir ~= 0 then
+    StepHold()
+    return
+  end
   local target = state.targetZoom
   if state.zoom == target then return end
   local t = 1 - Decay(ZOOM_RATE, dt)
@@ -601,7 +830,31 @@ local function StepZoom(dt)
   if state.zoom == target then state.version = state.version + 1 end
 end
 
+-- Ends a held zoom where it is; the settle counter moves once.
+local function EndHold()
+  if not state.holdDir or state.holdDir == 0 then return end
+  state.holdDir = 0
+  state.targetZoom = state.zoom
+  state.version = state.version + 1
+end
+
+-- For MapMobile.lua's + / -: 1 or -1 while held, 0 on release. Called every
+-- frame of the hold; only a new direction (or a hold that a slow frame's
+-- StopMotion ended) restarts it, from the zoom on screen.
+function W.ZoomHold(dir)
+  if dir and dir ~= 0 then
+    dir = dir > 0 and 1 or -1
+    if state.holdDir == dir then return end
+    if not EnsureInstalled() then return end
+    state.gliding = false
+    state.holdDir, state.holdFrom, state.holdAt = dir, state.zoom, Now()
+  else
+    EndHold()
+  end
+end
+
 local function StopMotion()
+  EndHold()
   state.gliding, state.velX, state.velY = false, 0, 0
   if state.zoom ~= state.targetZoom then
     ZoomTo(state.targetZoom)
@@ -610,6 +863,7 @@ local function StopMotion()
 end
 
 local function Reset(mapChanged)
+  state.holdDir = 0
   state.dragging, state.justDragged, state.down = false, false, false
   state.gliding, state.velX, state.velY = false, 0, 0
   state.targetZoom = MIN_ZOOM
@@ -647,8 +901,8 @@ end
 -- A 0..1 point in the visible window, as a point on the whole canvas.
 function W.ZoomToCanvas(u, v)
   if not state.installed or state.zoom <= MIN_ZOOM then return u, v end
-  return state.panX / state.width + u / state.zoom,
-         state.panY / state.height + v / state.zoom
+  return (state.panX + u * state.winW / state.zoom) / state.width,
+         (state.panY + v * state.winH / state.zoom) / state.height
 end
 
 -- Zoom factor, settle counter, move counter (every placement).
@@ -675,14 +929,27 @@ function W.ZoomMarkersHidden()
     wanted = type(db) == "table" and db.hideMarkersOnMove == true
   end
   if not wanted then return false end
-  return (state.dragging or state.gliding or state.zoom ~= state.targetZoom) and true or false
+  return (state.dragging or state.gliding or state.zoom ~= state.targetZoom or
+          (state.holdDir or 0) ~= 0) and true or false
 end
 
--- The visible part of the canvas as 0..1 fractions (left, top, right, bottom).
+-- The cursor as a 0..1 point on the whole canvas (outside 0..1 beside it),
+-- or nil while the zoom is not installed.
+function W.ZoomCursorCanvas()
+  if not state.installed then return nil end
+  local cx, cy = CursorInView()
+  if not cx then return nil end
+  return (state.panX + cx / state.zoom) / state.width,
+         (state.panY + cy / state.zoom) / state.height
+end
+
+-- The visible part of the canvas as 0..1 fractions (left, top, right, bottom);
+-- a window reaching past the canvas is cut to it.
 function W.ZoomWindow()
   if not state.installed or state.zoom <= MIN_ZOOM then return 0, 0, 1, 1 end
   local x0, y0, x1, y1 = Window()
-  return x0 / state.width, y0 / state.height, x1 / state.width, y1 / state.height
+  return Clamp(x0 / state.width, 0, 1), Clamp(y0 / state.height, 0, 1),
+         Clamp(x1 / state.width, 0, 1), Clamp(y1 / state.height, 0, 1)
 end
 
 -- ---------------------------------------------------------------------------
@@ -707,10 +974,10 @@ local function OnMouseDown(a1, a2)
   state.down = state.downX ~= nil
 end
 
--- A release soon after a fast move glides on.
-local function StartGlide()
+-- A release soon after a fast move glides on; window overrides how soon.
+local function StartGlide(window)
   local speed = math.sqrt(state.velX * state.velX + state.velY * state.velY) * state.zoom
-  local recent = state.lastMoveAt and Now() - state.lastMoveAt < GLIDE_RELEASE_WINDOW
+  local recent = state.lastMoveAt and Now() - state.lastMoveAt < (window or GLIDE_RELEASE_WINDOW)
   if not recent or speed < GLIDE_START_SPEED then
     state.velX, state.velY = 0, 0
     return false
@@ -738,6 +1005,48 @@ local function WrapMouseUp(button)
     end
     if previous then previous(a1, a2, a3, a4, a5) end
   end)
+end
+
+-- Mobile: a moving touch sends no press or release to any frame, only a
+-- still tap does; the cursor alone follows the finger (mobilemap probe drag
+-- trace, 2026-11-28). So a cursor move after a pause starts a touch -- a
+-- press when it lands in the view -- later moves pan through StepDrag, and a
+-- pause ends it. A dragging finger still for TOUCH_LIFT reads as a lift, so a
+-- fling glides on as a mouse release does; a move within TOUCH_GAP of it (a
+-- resting finger, or the next touch) presses again and catches the glide.
+local TOUCH_GAP = 0.2
+local TOUCH_LIFT = 0.06
+
+local function EndTouch()
+  local dragged = state.dragging
+  state.down, state.dragging = false, false
+  if dragged then
+    state.justDragged = true
+    state.touchLifted = true
+    if not StartGlide(TOUCH_LIFT + GLIDE_RELEASE_WINDOW) then
+      state.version = state.version + 1
+    end
+  end
+end
+
+local function StepTouch(now)
+  local x, y = Cursor()
+  if not x then return end
+  local still = now - (state.touchAt or 0)
+  local idle = still > TOUCH_GAP
+  if x == state.touchX and y == state.touchY then
+    if state.down and (idle or (state.dragging and still > TOUCH_LIFT)) then
+      EndTouch()
+    end
+    return
+  end
+  state.touchX, state.touchY, state.touchAt = x, y, now
+  local lifted = state.touchLifted
+  state.touchLifted = false
+  if not idle and not (lifted and not state.down) then return end
+  if state.down then EndTouch() end
+  local _, _, inside = CursorInView()
+  if inside then OnMouseDown(nil, "LeftButton") end
 end
 
 -- Pans by the cursor's move since the last frame and tracks the release
@@ -815,6 +1124,7 @@ function W.ZoomDrive()
     last = now
   end
   local dt = Clamp(now - last, 0, MAX_FRAME_TIME)
+  if state.holdCanvas then StepTouch(now) end
   if W.BenchTick then W.BenchTick(now) end
   state.dragMoved = false
   if state.down then
@@ -822,7 +1132,10 @@ function W.ZoomDrive()
   elseif state.gliding then
     StepGlide(dt)
   end
-  if state.installed then StepZoom(dt) end
+  if state.installed then
+    HoldCanvas()
+    StepZoom(dt)
+  end
   if W.TerrainDrive then W.TerrainDrive(dt) end
   -- The client rewrites overlays on its own map updates; they are placed
   -- again in full a few times a second while zoomed, and at once after a
@@ -851,6 +1164,11 @@ local function CropHighlight()
   end
   local u = (state.panX + cx / state.zoom) / state.width
   local v = (state.panY + cy / state.zoom) / state.height
+  -- In the mobile layout the cursor may be in the view beside the canvas.
+  if u < 0 or u > 1 or v < 0 or v > 1 then
+    pcall(highlight.SetAlpha, highlight, 0)
+    return
+  end
   local ok, name, file, texX, texY, sizeX, sizeY, offsetX, offsetY = pcall(hitTest, u, v)
   if not ok or not name or type(file) ~= "string" or file == "" or
      not tonumber(sizeX) or not tonumber(sizeY) or sizeX <= 0 or sizeY <= 0 then
@@ -942,8 +1260,10 @@ local function BuildZoomButton(canvas, name, which, onClick)
   local cells = ZOOM_CELLS
   local ok, button = pcall(CreateFrame, "Button", name, canvas)
   if not ok or not button then return nil end
-  button:SetWidth(cells.width)
-  button:SetHeight(cells.height)
+  local scale = layout.zoomButtonScale or 1
+  button:SetWidth(cells.width * scale)
+  button:SetHeight(cells.height * scale)
+  pcall(button.RegisterForClicks, button, "LeftButtonUp")
   -- +25 over the shared control level: above every map marker (unrealQuest
   -- pins sit at that level plus boosts up to 19), below its giver menu (+30).
   button:SetFrameLevel(W.ControlLevel(canvas) + 25)
@@ -1032,23 +1352,54 @@ local function OnMapUpdate()
   end
 end
 
+-- For MapMobile.lua's locate button (user request, 2026-11-28): puts the
+-- player in the middle of the view. At zoom 1 the whole canvas is fitted and
+-- cannot move, so it zooms to at least LOCATE_ZOOM first. The pan clamp
+-- (Apply) still keeps the view on the zone, so near a zone edge the player
+-- sits off centre. A map change the caller just made (SetMapToCurrentZone)
+-- is taken first, so its WORLD_MAP_UPDATE does not reset this afterwards.
+-- False when the player is not on the map on show.
+local LOCATE_ZOOM = 2
+
+function W.ZoomCenterPlayer()
+  if type(GetPlayerMapPosition) ~= "function" or not EnsureInstalled() then return false end
+  OnMapUpdate()
+  local ok, u, v = pcall(GetPlayerMapPosition, "player")
+  if not ok or type(u) ~= "number" or type(v) ~= "number" or (u <= 0 and v <= 0) then
+    return false
+  end
+  local zoom = Clamp(math.max(state.targetZoom, LOCATE_ZOOM), MIN_ZOOM, MaxZoom())
+  state.dragging, state.gliding, state.velX, state.velY = false, false, 0, 0
+  -- Leaving zoom 1: the bases read true only on the unscaled canvas.
+  if state.zoom <= MIN_ZOOM and zoom > MIN_ZOOM then TakeBases() end
+  state.zoom, state.targetZoom = zoom, zoom
+  state.panX = u * state.width - state.winW / zoom / 2
+  state.panY = v * state.height - state.winH / zoom / 2
+  Apply()
+  state.version = state.version + 1
+  return true
+end
+
 -- Called once from MapWindow.lua's Build, on the first map show.
 function W.ZoomBuild(map, canvas)
-  local inX, outX = layout.zoomButtonX, layout.zoomButtonX + layout.zoomButtonGap
-  local zoomIn = BuildZoomButton(canvas, "unrealMapWorldMapZoomIn", "plus",
-                                 function() ZoomBy(1) end)
-  local zoomOut = BuildZoomButton(canvas, "unrealMapWorldMapZoomOut", "minus",
-                                  function() ZoomBy(-1) end)
-  -- Placed on the canvas until the zoom installs and pins them to its view.
-  if zoomIn then
-    zoomIn:SetPoint("BOTTOMLEFT", canvas, "BOTTOMLEFT", inX, layout.zoomButtonY)
+  -- The mobile fullscreen layout (MapMobile.lua) has its own + / - and hint.
+  if not W.fullscreenLayout then
+    local inX, outX = layout.zoomButtonX, layout.zoomButtonX + layout.zoomButtonGap
+    local zoomIn = BuildZoomButton(canvas, "unrealMapWorldMapZoomIn", "plus",
+                                   function() ZoomBy(1) end)
+    local zoomOut = BuildZoomButton(canvas, "unrealMapWorldMapZoomOut", "minus",
+                                    function() ZoomBy(-1) end)
+    -- Placed on the canvas until the zoom installs and pins them to its view.
+    if zoomIn then
+      zoomIn:SetPoint("BOTTOMLEFT", canvas, "BOTTOMLEFT", inX, layout.zoomButtonY)
+    end
+    if zoomOut then
+      zoomOut:SetPoint("BOTTOMLEFT", canvas, "BOTTOMLEFT", outX, layout.zoomButtonY)
+    end
+    W.Pin("unrealMapWorldMapZoomIn", "BOTTOMLEFT", "BOTTOMLEFT", inX, layout.zoomButtonY)
+    W.Pin("unrealMapWorldMapZoomOut", "BOTTOMLEFT", "BOTTOMLEFT", outX, layout.zoomButtonY)
+    BuildZoomHint(canvas)
   end
-  if zoomOut then
-    zoomOut:SetPoint("BOTTOMLEFT", canvas, "BOTTOMLEFT", outX, layout.zoomButtonY)
-  end
-  W.Pin("unrealMapWorldMapZoomIn", "BOTTOMLEFT", "BOTTOMLEFT", inX, layout.zoomButtonY)
-  W.Pin("unrealMapWorldMapZoomOut", "BOTTOMLEFT", "BOTTOMLEFT", outX, layout.zoomButtonY)
-  BuildZoomHint(canvas)
 
   W.PostHookScript(canvas, "OnMouseDown", OnMouseDown)
   -- After the map's own OnUpdate, which redraws the highlight unzoomed.

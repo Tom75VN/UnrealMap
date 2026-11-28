@@ -12,6 +12,9 @@ While the required unrealMap_World pack is missing, the same popup explains
 how to install the data packs instead. That notice has one Close button
 and ignores the support dismissal: it returns every login until the pack is
 installed, because no map is shown in HD without it.
+
+On the mobile client the text renders larger and wraps further, so the popup
+is wider and taller and stacks its two buttons.
 ]]
 
 local SHOW_DELAY = 6
@@ -33,6 +36,16 @@ local THANKS_GAP = 6
 -- UnrealUI M.modernWow.corpsePopupButton: the two-button row geometry.
 local SIDE_INSET = 18
 local PAIR_GAP = 19
+-- Mobile layout.
+local MOBILE = {
+  width = 420,
+  height = 230,
+  textTop = 58,
+  packHeight = 280,
+  textWidth = 372,
+  buttonWidth = 300,
+  buttonGap = 8,
+}
 
 local TITLE = "|cffffffffUnreal |cfff5ae0aMap|r"
 local ACCENT = "|cfff5ae0a"
@@ -79,6 +92,13 @@ local BUTTON = {
 }
 
 local popup
+
+-- IsAndroidClient is the only mobile build check the client documents.
+local function IsMobileClient()
+  if type(IsAndroidClient) ~= "function" then return false end
+  local ok, mobile = pcall(IsAndroidClient)
+  return ok and mobile and mobile ~= 0 and true or false
+end
 
 -- Side by side with the other Unreal addons' like popups (unrealUI,
 -- unrealQuest all show theirs a few seconds after login, centred). Shared
@@ -233,8 +253,8 @@ local function MetalFrame(frame, width, height)
   end)
 end
 
-local function RedButton(parent, text, width, onClick)
-  local ok, button = pcall(CreateFrame, "Button", nil, parent)
+local function RedButton(parent, text, width, onClick, name)
+  local ok, button = pcall(CreateFrame, "Button", name, parent)
   if not ok or not button then return nil end
   local t = BUTTON
   pcall(button.SetWidth, button, width)
@@ -300,17 +320,26 @@ local function RedButton(parent, text, width, onClick)
   return button
 end
 
+-- Settings.lua draws its window frame and Close button with the same art.
+if type(unrealMap) == "table" then
+  unrealMap.CreateMetalFrame = MetalFrame
+  unrealMap.CreateRedButton = RedButton
+end
+
 -- lines: centred paragraphs stacked under the title, each { text, gap }.
 -- buttons: { { text, onClick or nil }, ... }, one or two.
 local function Build(height, lines, buttons)
+  local mobile = IsMobileClient()
+  local frameWidth = mobile and MOBILE.width or WIDTH
+  local textWidth = mobile and MOBILE.textWidth or TEXT_WIDTH
   local ok, frame = pcall(CreateFrame, "Frame", "unrealMapSupportPopup", UIParent)
   if not ok or not frame then return nil end
   pcall(frame.SetFrameStrata, frame, "DIALOG")
-  pcall(frame.SetWidth, frame, WIDTH)
+  pcall(frame.SetWidth, frame, frameWidth)
   pcall(frame.SetHeight, frame, height)
   pcall(frame.SetPoint, frame, "CENTER", UIParent, "CENTER", 0, 0)
   pcall(frame.EnableMouse, frame, true)
-  MetalFrame(frame, WIDTH, height)
+  MetalFrame(frame, frameWidth, height)
 
   local title = Label(frame, "GameFontNormalLarge", TITLE)
   if title then pcall(title.SetPoint, title, "TOP", frame, "TOP", 0, -20) end
@@ -320,12 +349,13 @@ local function Build(height, lines, buttons)
   for i = 1, table.getn(lines) do
     local line = Label(frame, "GameFontHighlight", lines[i][1])
     if line then
-      pcall(line.SetWidth, line, TEXT_WIDTH)
+      pcall(line.SetWidth, line, textWidth)
       pcall(line.SetJustifyH, line, "CENTER")
       if previous then
         pcall(line.SetPoint, line, "TOP", previous, "BOTTOM", 0, -lines[i][2])
       else
-        pcall(line.SetPoint, line, "TOP", frame, "TOP", 0, -46)
+        pcall(line.SetPoint, line, "TOP", frame, "TOP", 0,
+          mobile and -MOBILE.textTop or -46)
       end
       previous = line
     end
@@ -341,10 +371,15 @@ local function Build(height, lines, buttons)
     stack.Layout()
   end
 
-  -- buttons: one centred, or two side by side; each closes before its onClick.
+  -- buttons: one centred, or two side by side (stacked on mobile, first on
+  -- top); each closes before its onClick.
   local count = table.getn(buttons)
   local width = BUTTON_WIDTH
-  if count > 1 then width = (WIDTH - 2 * SIDE_INSET - PAIR_GAP) / 2 end
+  if mobile then
+    width = MOBILE.buttonWidth
+  elseif count > 1 then
+    width = (WIDTH - 2 * SIDE_INSET - PAIR_GAP) / 2
+  end
   for i = 1, count do
     local spec = buttons[i]
     local button = RedButton(frame, spec[1], width, function()
@@ -352,8 +387,9 @@ local function Build(height, lines, buttons)
       if spec[2] then spec[2]() end
     end)
     if not button then return nil end
-    if count == 1 then
-      pcall(button.SetPoint, button, "BOTTOM", frame, "BOTTOM", 0, BUTTON_BOTTOM)
+    if mobile or count == 1 then
+      local y = BUTTON_BOTTOM + (count - i) * (BUTTON_HEIGHT + MOBILE.buttonGap)
+      pcall(button.SetPoint, button, "BOTTOM", frame, "BOTTOM", 0, y)
     elseif i == 1 then
       pcall(button.SetPoint, button, "BOTTOMRIGHT", frame, "BOTTOM", -PAIR_GAP / 2, BUTTON_BOTTOM)
     else
@@ -366,7 +402,7 @@ local function Build(height, lines, buttons)
 end
 
 local function BuildSupport()
-  return Build(HEIGHT, {
+  return Build(IsMobileClient() and MOBILE.height or HEIGHT, {
     { L("POPUP_QUESTION"), 0 },
     { L("POPUP_MESSAGE"), 0 },
     { L("POPUP_THANKS"), THANKS_GAP },
@@ -377,7 +413,7 @@ local function BuildSupport()
 end
 
 local function BuildPackNotice()
-  return Build(PACK_HEIGHT, {
+  return Build(IsMobileClient() and MOBILE.packHeight or PACK_HEIGHT, {
     { L("POPUP_PACK_REQUIRED"), 0 },
     { L("POPUP_PACK_MESSAGE", Accent(REQUIRED_PACK)), THANKS_GAP },
     { L("POPUP_PACK_OPTIONAL", Accent(OPTIONAL_PACKS[1]), Accent(OPTIONAL_PACKS[2])), THANKS_GAP },

@@ -897,7 +897,7 @@
           "originalSource": "DragonflightUI-Reforged 1.3.4 CharacterCreateDiamondMetal8x.PNG",
           "dimensions": "512x2048",
           "sha256": "ba1fbf8d97455aebc2cbe54f7955d2e7a72cc9649f97433113bb57597a830b7a",
-          "use": "Diamond-metal popup housing; cells from UnrealUI M.modernWow.metalFrame"
+          "use": "Diamond-metal housing of the popup and settings window; cells from UnrealUI M.modernWow.metalFrame"
         },
         {
           "runtime": "Media/Textures/UI/unrealmap-popup-button.tga",
@@ -905,7 +905,7 @@
           "originalSource": "DragonflightUI-Reforged 1.3.4 128RedButton.tga",
           "dimensions": "512x2048",
           "sha256": "d56e66f0632b151691be1d7ab79ae43a290f1e52651dda4a8a5b43eb47722145",
-          "use": "Close button three-slice, pressed row and hover glow; cells from UnrealUI M.modernWow.button128Red"
+          "use": "Popup and settings Close button three-slice, settings window square close X, pressed rows and hover glow; cells from UnrealUI M.modernWow.button128Red"
         },
         {
           "runtime": "Media/Textures/UI/unrealmap-popup-checkmark.tga",
@@ -913,7 +913,7 @@
           "originalSource": "Blizzard FileDataID 4614134 (WoW Forever build 1.60.1.69913), the checkbox sheet UnrealUI's Modern WoW settings window draws",
           "dimensions": "64x64",
           "sha256": "a769dac5f43a221ae40c990db99ce72e34b87710eb27f2aba5bc974879231216",
-          "use": "Checkbox box and tick; cells from UnrealUI M.foreverWow.control.checkbox"
+          "use": "Settings window checkbox box and tick; cells from UnrealUI M.foreverWow.control.checkbox"
         }
       ],
       "provenance": "Copied byte-for-byte from UnrealUI's Modern WoW theme by explicit user request. Upstream: DragonflightUI-Reforged 1.3.4 (Guzruul, reforged by Stormhand) and Blizzard Entertainment UI art. See unrealUI/media/Textures/modern-wow/ATTRIBUTION.md and forever-wow/ATTRIBUTION.md.",
@@ -982,6 +982,355 @@
       },
       "validation": {
         "offline": "PASS 2026-11-27: byte-identical copies (sha256 above); TGA headers read",
+        "inGame": "NOT_TESTED"
+      }
+    },
+    {
+      "id": "ui.dropdownmenu",
+      "name": "World map continent / zone list menu art (not a map surface)",
+      "bindingKey": "MapMenu.lua",
+      "files": [
+        {
+          "runtime": "Media/Textures/UI/unrealmap-dropdown-menu.tga",
+          "copiedFrom": "unrealUI/media/Textures/modern-wow/buttons/setting-ui.tga",
+          "originalSource": "Blizzard FileDataID 5412379 common-dropdown atlas",
+          "dimensions": "512x512",
+          "sha256": "0a8f7b356f23246368f9e3e13a9ac93c6c5382f1ed9a25b41d0ecbb14b72a2a4",
+          "use": "Only the common-dropdown-c-bg cell (x 1..181, y 1..181), nine-sliced at 0.5 unit per texel as unrealUI M.modernWow.settingMenu"
+        }
+      ],
+      "provenance": "Copied byte-for-byte from UnrealUI by explicit user request (2026-11-28: the Modern WoW dropdown menu art for the world map's lists). Upstream: Blizzard Entertainment UI art. See unrealUI/media/Textures/modern-wow/ATTRIBUTION.md.",
+      "licenseOrPermission": "Not supplied: derived from Blizzard UI assets. Not a licence grant; redistribution rights are undocumented.",
+      "runtime": {
+        "activeFormat": "32-bit RLE TGA (image type 10, descriptor 0x08), as shipped and drawn by UnrealUI",
+        "conversion": "none; renamed to a unique basename because the client resolves addon textures by basename (textures.addon_paths_resolved_by_basename)",
+        "pathPattern": "Interface/AddOns/unrealMap/Media/Textures/UI/unrealmap-dropdown-menu",
+        "startupBindings": 0,
+        "binding": "Bound on the first open of the world map's continent or zone list",
+        "addonOwnedTextureRegions": 9,
+        "addonOwnedFrames": 1
+      },
+      "validation": {
+        "offline": "PASS 2026-11-28: byte-identical copy (sha256 above); TGA header type 10, 512x512, 32 bpp",
+        "inGame": "NOT_TESTED"
+      }
+    },
+    {
+      "id": "ui.mobilemap",
+      "name": "Mobile world map redesign textures (not a map surface)",
+      "bindingKey": "MapMobile.lua, mobile (IsAndroidClient) world map only",
+      "sourceReferences": [
+        {
+          "file": "The Barrens world map redesign.png",
+          "role": "complete visual reference",
+          "dimensions": "1672x941",
+          "colorMode": "RGB",
+          "sha256": "64ad8b728e3b2f2cddb7f77191e38c11aa4673cd6ee1b29193290fafdf969d5d"
+        },
+        {
+          "file": "codex-clipboard-1ff69194-3bb2-4a84-a8c9-9ce1669bf75c.png",
+          "role": "ornate top-frame detail reference",
+          "dimensions": "1680x182",
+          "colorMode": "RGBA",
+          "sha256": "c132c860394c8312e3b0adca7f9db9d83b205a32664727190e894d3ff8978da9"
+        },
+        {
+          "file": "codex-clipboard-02ca438c-7de8-41a4-a0ad-0ae3c12fd4c4.png",
+          "role": "open-top header layout reference",
+          "dimensions": "1686x120",
+          "colorMode": "RGBA",
+          "sha256": "7a08c9197264674f3ed362d1d8566aca40e63d98ec43ff9544d7fab603a18f9a"
+        },
+        {
+          "file": "codex-clipboard-5845158b-76f7-4aa6-b387-ad5bf33b5cda.png",
+          "role": "in-game reference showing the unwanted top-edge opacity fade",
+          "dimensions": "1036x203",
+          "colorMode": "RGBA",
+          "sha256": "4458dee3c5d905f192a065f71c4b1ecec7ce0c00abdaf4595030fcb2b14af27e"
+        },
+        {
+          "file": "codex-clipboard-fcd7c922-0591-4c99-89a9-58bc0d2377a5.png",
+          "role": "dropdown detail reference",
+          "dimensions": "504x84",
+          "colorMode": "RGBA",
+          "sha256": "a936fb9e9ffd323ba28f474481b0429e5ee145af4a309691506dcc7c94393c29"
+        },
+        {
+          "file": "codex-clipboard-6c154b61-82de-49d1-8770-018700b577f0.png",
+          "role": "drag gesture detail reference",
+          "dimensions": "83x69",
+          "colorMode": "RGBA",
+          "sha256": "6cd267b612e767d2cccd6848cc0286ec5e43e1b05d8d1872cf442cb612c999eb"
+        },
+        {
+          "file": "codex-clipboard-d0543b86-4d03-448b-b7e0-ea0510ef28ba.png",
+          "role": "bottom drag-instruction shadow reference",
+          "dimensions": "521x99",
+          "colorMode": "RGBA",
+          "sha256": "c8e32c0b64fcc3b717b22db83a00b94225c1ebb784046a758f84260906b503f8"
+        },
+        {
+          "file": "codex-clipboard-604b7227-3827-49e0-9141-e786f8ed859b.png",
+          "role": "two-column dropdown menu detail reference",
+          "dimensions": "484x245",
+          "colorMode": "RGBA",
+          "sha256": "7f410bbe372144860d9740d7fe002919c9a52c9e805c1cba15f713d11c4b4757"
+        },
+        {
+          "file": "codex-clipboard-ec56dda1-6795-41ff-a7a5-9372979ee753.png",
+          "role": "right-side controls detail reference",
+          "dimensions": "131x426",
+          "colorMode": "RGBA",
+          "sha256": "009e26496de00ee1f3bc5c7ca9fcc0a8a02f237eeb9287b530f2b183b1fc9652"
+        },
+        {
+          "file": "codex-clipboard-fc3e08c2-8c7c-423d-ab92-1c6c758373fb.png",
+          "role": "breadcrumb right-chevron detail reference",
+          "dimensions": "83x103",
+          "colorMode": "RGBA",
+          "sha256": "23ab79ee65e37e37525bd3b6070384141c58a06d95c0e80033048e2ceb3ea655"
+        },
+        {
+          "file": "codex-clipboard-ab584546-4109-487e-99e1-e0f72e0670b4.png",
+          "role": "dropdown down-chevron detail reference",
+          "dimensions": "137x95",
+          "colorMode": "RGBA",
+          "sha256": "a72cb5158e85cac3a2d2e036772c4aedfdac1ffe97ebf0e6f9291d142fc07880"
+        }
+      ],
+      "isolatedSources": [
+        {
+          "file": "assets/sources/mobile/unrealmap-mobile-header-frame-source.png",
+          "role": "empty ornate header frame with an open top edge, uniform panel opacity, and transparent exterior",
+          "dimensions": "2172x724",
+          "colorMode": "RGBA",
+          "sha256": "bb5c95cef8fbd372d04d439c9c2a82585fc09e1053061402a4ce2799cd8466d5"
+        },
+        {
+          "file": "assets/sources/mobile/unrealmap-mobile-back-simple-source.png",
+          "role": "back button rebuilt with the locate button's simpler ring proportions",
+          "dimensions": "1254x1254",
+          "colorMode": "RGBA",
+          "sha256": "aaefbcacf9b91719c20a43517ddbc9cd94727444cfaf300fc73a9df649219636"
+        },
+        {
+          "role": "dropdown",
+          "dimensions": "2172x724",
+          "colorMode": "RGBA",
+          "sha256": "2665697df3630312e812cadce0aa58605da33def265b201a7da1acd040bf61f7"
+        },
+        {
+          "role": "separator",
+          "dimensions": "887x1774",
+          "colorMode": "RGBA",
+          "sha256": "cbf82774911310db4fba0f7700a48c3c45fa2bc463d59da4483524310c18cd86"
+        },
+        {
+          "role": "drag gesture",
+          "dimensions": "1376x1143",
+          "colorMode": "RGBA",
+          "sha256": "11d3b773fc1634541ac2c5fb067ba65365e46efca1a46e11279e2d6d0beff4f5"
+        },
+        {
+          "file": "assets/sources/mobile/unrealmap-mobile-drag-shadow-source.png",
+          "role": "bottom drag-instruction shadow only; no icon or text",
+          "dimensions": "2172x724",
+          "colorMode": "RGBA",
+          "sha256": "e3c19c348509df8d1af8931972bf6a32345773354a6d68ab72bdf89e5ac682aa"
+        },
+        {
+          "file": "assets/sources/mobile/unrealmap-mobile-menu-check-source.png",
+          "role": "dropdown selected-row checkmark",
+          "dimensions": "1536x1024",
+          "colorMode": "RGBA",
+          "sha256": "f9a89851f40372c59e6eddd4178e3a0cb154f9014f2ce8731d2001906a12ce20"
+        },
+        {
+          "file": "assets/sources/mobile/unrealmap-mobile-menu-active-source.png",
+          "role": "empty dropdown selected-row background",
+          "dimensions": "2172x724",
+          "colorMode": "RGBA",
+          "sha256": "d3fd3177224afa17e793bd964c43ca417a84a7202f36937293348a4578e98202"
+        },
+        {
+          "file": "assets/sources/mobile/unrealmap-mobile-menu-separator-horizontal-source.png",
+          "role": "dropdown horizontal row separator",
+          "dimensions": "2172x724",
+          "colorMode": "RGBA",
+          "sha256": "7ec8073775291db1d07f858c242784f2f2360a2b4987fd755ead8b160c2abc6f"
+        },
+        {
+          "file": "assets/sources/mobile/unrealmap-mobile-menu-separator-vertical-source.png",
+          "role": "dropdown vertical column separator",
+          "dimensions": "887x1774",
+          "colorMode": "RGBA",
+          "sha256": "1b1e3a9d8192cac86cbf2ebbe5457682e8a319aef0725fe37cc7dae52cd6d3aa"
+        },
+        {
+          "role": "breadcrumb right chevron",
+          "dimensions": "1126x1397",
+          "colorMode": "RGBA",
+          "sha256": "599d8c6121436697d5716a7062ec34471c5a365a1f5d45969d61ba7af7e5b174"
+        },
+        {
+          "role": "dropdown down chevron",
+          "dimensions": "1536x1024",
+          "colorMode": "RGBA",
+          "sha256": "b8940e14bb0247b97613845c4e8ca00528b189fb253f341d497b9b13d2df73df"
+        },
+        {
+          "role": "four right-side controls",
+          "dimensions": "724x2172",
+          "colorMode": "RGBA",
+          "sha256": "4f80bf85a495e67a8af943b405b272271444fb94b01e3edb48ae4547e6ff46f7"
+        }
+      ],
+      "files": [
+        {
+          "runtime": "Media/Textures/Mobile/unrealmap-mobile-header-frame.tga",
+          "dimensions": "512x128",
+          "colorMode": "RGBA",
+          "sha256": "2354e7dd96848f9cf99649f0503cfe4f48e0ce75eb1850c4bf8a53b3e6ef143f",
+          "use": "Open-top ornate panel frame with a uniform semi-transparent fill through the top edge and a complete bottom rule; nine-slice insets are 64 left, 16 top, 64 right, 16 bottom"
+        },
+        {
+          "runtime": "Media/Textures/Mobile/unrealmap-mobile-back.tga",
+          "dimensions": "128x128",
+          "colorMode": "RGBA",
+          "sha256": "925b97753a6f25ac5377ac953a7a331ccddc46e30326089efb5bfbc2c3eb8c8f",
+          "use": "Top-left back button with the locate button's simpler ring scale and visual weight"
+        },
+        {
+          "runtime": "Media/Textures/Mobile/unrealmap-mobile-dropdown.tga",
+          "dimensions": "512x128",
+          "colorMode": "RGBA",
+          "sha256": "03896f06f5541b2fea961bad0a7854885f66b7b7787e5fbd8d38dd04df83dba4",
+          "use": "Empty continent and zone dropdown frame; labels and icons are drawn by Lua"
+        },
+        {
+          "runtime": "Media/Textures/Mobile/unrealmap-mobile-separator.tga",
+          "dimensions": "32x128",
+          "colorMode": "RGBA",
+          "sha256": "9d18b6110e2d1746001bf063d905fcae8f42e320edb463ece2c8109d431bc31e",
+          "use": "Top-panel vertical separator"
+        },
+        {
+          "runtime": "Media/Textures/Mobile/unrealmap-mobile-drag.tga",
+          "dimensions": "128x128",
+          "colorMode": "RGBA",
+          "sha256": "7a5bc7eff336c0c6bd3cd57ede4046b56f7225292f56318bd3ff8d720bc7b92c",
+          "use": "Drag-to-pan gesture icon"
+        },
+        {
+          "runtime": "Media/Textures/Mobile/unrealmap-mobile-drag-shadow.tga",
+          "dimensions": "512x128",
+          "colorMode": "RGBA",
+          "sha256": "c6391b894faa50bca58a515d14b9aeaac8eb030e24b13584ba8f86cc7d08d4c1",
+          "use": "Feathered warm-black translucent underlay placed beneath the Lua-drawn drag icon and Drag to pan label; contains no foreground content"
+        },
+        {
+          "runtime": "Media/Textures/Mobile/unrealmap-mobile-menu-check.tga",
+          "dimensions": "128x128",
+          "colorMode": "RGBA",
+          "sha256": "d5bf16905fcb99af6c7e273f187f0fd70a965472b381b6ecb06a0099b80e3c3b",
+          "use": "Dropdown selected-row checkmark"
+        },
+        {
+          "runtime": "Media/Textures/Mobile/unrealmap-mobile-menu-active.tga",
+          "dimensions": "512x128",
+          "colorMode": "RGBA",
+          "sha256": "12b1f4cd52939c3390d197c86c97e79a01adaac662259c38b5d6494622c56902",
+          "use": "Empty dropdown selected-row background; horizontally stretchable with 32-pixel end caps"
+        },
+        {
+          "runtime": "Media/Textures/Mobile/unrealmap-mobile-menu-separator-horizontal.tga",
+          "dimensions": "512x32",
+          "colorMode": "RGBA",
+          "sha256": "31f112bbc0d69fee19af163bae7979e2de937c527ad658c857813cdc3e93f4f1",
+          "use": "Dropdown horizontal row separator"
+        },
+        {
+          "runtime": "Media/Textures/Mobile/unrealmap-mobile-menu-separator-vertical.tga",
+          "dimensions": "32x512",
+          "colorMode": "RGBA",
+          "sha256": "f46796357f74aa99cec787d646e25c47d56f109a426f89fcdcbd4d7364d9708f",
+          "use": "Dropdown vertical column separator"
+        },
+        {
+          "runtime": "Media/Textures/Mobile/unrealmap-mobile-arrow-next.tga",
+          "dimensions": "128x128",
+          "colorMode": "RGBA",
+          "sha256": "74a8d4e6534a7584693e61f36a7f044e14f54a4db9c829e3270d6313616fb619",
+          "use": "Right-pointing breadcrumb chevron between continent and zone labels"
+        },
+        {
+          "runtime": "Media/Textures/Mobile/unrealmap-mobile-arrow-dropdown.tga",
+          "dimensions": "128x128",
+          "colorMode": "RGBA",
+          "sha256": "f60bd779c59dda1bf042c25e4e7bca5253e90b4c0e084e96d78bc8dbeea01a75",
+          "use": "Down-pointing dropdown chevron"
+        },
+        {
+          "runtime": "Media/Textures/Mobile/unrealmap-mobile-layers.tga",
+          "dimensions": "128x128",
+          "colorMode": "RGBA",
+          "sha256": "6e4966890c5247e311fb7716ac2fce6b1ed5be92970bd97f3ac1be9d0fa755a5",
+          "use": "Map layers button"
+        },
+        {
+          "runtime": "Media/Textures/Mobile/unrealmap-mobile-locate.tga",
+          "dimensions": "128x128",
+          "colorMode": "RGBA",
+          "sha256": "ce8fb6e91e573d49a74eb3ce181eb28606e5fe8e91f61db3ee4fce4549858f81",
+          "use": "Player-location button"
+        },
+        {
+          "runtime": "Media/Textures/Mobile/unrealmap-mobile-zoom-in.tga",
+          "dimensions": "128x128",
+          "colorMode": "RGBA",
+          "sha256": "218c49d69b30a919ccdd2168d95395c6c8aa31aeed90da7ebea1c9d5f9d3be88",
+          "use": "Zoom-in button"
+        },
+        {
+          "runtime": "Media/Textures/Mobile/unrealmap-mobile-zoom-out.tga",
+          "dimensions": "128x128",
+          "colorMode": "RGBA",
+          "sha256": "a123b97e5fac25e887ab0a9cf015d2f730fc92eb047a9a7317c258a6c440c5dd",
+          "use": "Zoom-out button"
+        }
+      ],
+      "provenance": "Derived from the project owner's supplied world-map redesign and detail crops with OpenAI built-in image editing, using extraction prompts that preserve the supplied black-and-gold design while removing surrounding map pixels.",
+      "licenseOrPermission": "Use authorized by the project owner's explicit request; underlying authorship and redistribution licence for the supplied redesign were not separately supplied.",
+      "runtime": {
+        "activeFormat": "RLE TGA (image type 10): 32-bit RGBA with descriptor 0x08",
+        "conversion": "OpenAI built-in image editing produced isolated lossless PNG sources; tools/generate_mobile_ui_textures.py trims alpha, uses premultiplied Lanczos downsampling, preserves aspect ratio, compacts the ornate frame and selected-row highlight without scaling their end caps, normalizes the header fill opacity through its open top edge, preserves partial alpha elsewhere, converts the drag underlay to a uniform warm-black tint, and writes RLE TGA files",
+        "generator": "python tools/generate_mobile_ui_textures.py with the thirteen isolated PNG sources recorded by SHA-256 above",
+        "pathPattern": "Interface/AddOns/unrealMap/Media/Textures/Mobile/unrealmap-mobile-{header-frame,back,dropdown,separator,drag,drag-shadow,menu-check,menu-active,menu-separator-horizontal,menu-separator-vertical,arrow-next,arrow-dropdown,layers,locate,zoom-in,zoom-out}",
+        "nineSlice": {
+          "texture": "Interface/AddOns/unrealMap/Media/Textures/Mobile/unrealmap-mobile-header-frame",
+          "sourceDimensions": "512x128",
+          "insets": {
+            "left": 64,
+            "top": 16,
+            "right": 64,
+            "bottom": 16
+          },
+          "intendedDisplayHeight": 128,
+          "dynamicAxis": "horizontal"
+        },
+        "menuActiveSlice": {
+          "texture": "Interface/AddOns/unrealMap/Media/Textures/Mobile/unrealmap-mobile-menu-active",
+          "sourceDimensions": "512x128",
+          "leftCap": 32,
+          "rightCap": 32,
+          "dynamicAxis": "horizontal"
+        },
+        "startupBindings": 0,
+        "binding": "MapMobile.lua binds the current mobile texture set once, on the first world-map show on the mobile client; the header-frame is the top bar, the drag-shadow sits under the drag hint, and the four menu textures are prepared for the mobile dropdown rows and dividers; none is used on desktop",
+        "addonOwnedTextureRegions": 23
+      },
+      "validation": {
+        "offline": "PASS 2026-11-28: all sixteen TGAs decoded at declared dimensions and RGBA color mode; image type 10, 32 bpp and alpha descriptors verified; the header has no bright border pixels across the central top band, its dark fill is alpha 184 from the first through the last unobstructed top-panel row, and the bottom rule and both end ornaments remain intact; the 1024x128 nine-slice preview was visually checked",
         "inGame": "NOT_TESTED"
       }
     },

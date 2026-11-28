@@ -501,6 +501,20 @@ local function CurrentMapName()
   if type(GetMapInfo) ~= "function" then return nil end
   local ok, name = pcall(GetMapInfo)
   if ok and type(name) == "string" then return name end
+  -- GetMapInfo is nil on the world view. The tile is no evidence there while
+  -- the native update redirects (redirect.Update): it still holds the
+  -- previous map's HD path, so the back button from a continent redrew that
+  -- continent (user report 2026-11-28). An open map at 0:0 is the world.
+  if type(GetCurrentMapContinent) == "function" and
+     type(GetCurrentMapZone) == "function" and worldMap and
+     type(worldMap.IsVisible) == "function" then
+    local okC, continent = pcall(GetCurrentMapContinent)
+    local okZ, zone = pcall(GetCurrentMapZone)
+    local okV, visible = pcall(worldMap.IsVisible, worldMap)
+    if okC and okZ and okV and visible and continent == 0 and zone == 0 then
+      return "World"
+    end
+  end
   local texture = NormalizePath(SafeTexture(_G["WorldMapDetailTile1"]))
   if texture and string.find(texture, "/world/world1$") then return "World" end
   return nil
@@ -887,9 +901,20 @@ local function ApplyReplacement(force)
     ClearBindings()
     return false
   end
-  -- Map switch: drop the previous map's bindings, including hidden overlay
-  -- slots the native updater did not reuse.
-  if activeMap and activeMap ~= mapName then ClearBindings(tilesConcealed) end
+  -- Map switch: drop the previous map's bindings left in hidden overlay
+  -- slots the native updater did not reuse. Tiles and shown overlays already
+  -- hold the new map (the update redirect, below) or are rebound here.
+  if activeMap and activeMap ~= mapName then
+    local i
+    for i = 1, MAX_OVERLAY_TILES do
+      local overlay = _G["WorldMapOverlay" .. i]
+      if overlay and type(overlay.SetTexture) == "function" and not IsShown(overlay)
+          and HasPrefix(SafeTexture(overlay), PACK_PREFIX) then
+        pcall(overlay.SetTexture, overlay, "")
+      end
+    end
+    RestoreDungeonWorldLayer()
+  end
 
   local tiles = ResolveTiles()
   if not tiles then
@@ -963,7 +988,8 @@ end
 local function StartDriver(deferApply)
   if deferApply then
     local mapName = BindingMap()
-    ConcealCityTiles(mapName)
+    -- Tiles the update redirect already bound to HD need no concealing.
+    if not CityTilesReady(mapName) then ConcealCityTiles(mapName) end
     -- Suspend before the first driver tick so no continent hover can flash.
     if IsInstanceMap(mapName) then SuspendDungeonWorldLayer() end
   end
@@ -990,10 +1016,94 @@ local function StartDriver(deferApply)
   if not deferApply then ApplyReplacement() end
 end
 
+-- For a map change this addon's own code made (MapMobile.lua's taps, back
+-- button and menu), after the client's update has run: binds the HD textures
+-- in the same frame instead of on the driver's next tick, so the native tiles
+-- are never drawn (user report 2026-11-28: a blank flash on each zone opened
+-- on the mobile client, where loading a map takes ~100 ms per frame). Binds
+-- nothing extra: the same tiles the driver would bind one tick later.
+local function BindNow()
+  if not presentationActive then return end
+  local mapName = BindingMap()
+  if not mapName or not IsPresented(mapName) then return end
+  driverAwaitingTextures = false
+  driverLastTick = Now()
+  ApplyReplacement()
+  if tilesConcealed and CityTilesReady(mapName) then RevealTiles() end
+end
+
+-- Native texture requests, redirected. While the client's map update runs
+-- on an open map with HD textures, the native tile and overlay paths it sets
+-- become the HD paths ApplyReplacement would bind a moment later. The native
+-- textures are then never requested: no native map drawn while the HD files
+-- load (user report 2026-11-28: a native-map flicker on each zone opened on
+-- the mobile client) and no native texture memory for the map. Each tile and
+-- overlay region is wrapped once (at most TILE_COUNT + MAX_OVERLAY_TILES);
+-- outside the update every call passes through unchanged.
+local redirect = { map = nil, wrapped = {} }
+
+-- Either slash: the fog reveal's own overlay paths use "/" (GetMapOverlayInfo
+-- below), and missing them drew the native unexplored pieces first (user
+-- report 2026-11-28: a flicker on zone open with fog of war off).
+function redirect.IsNative(path)
+  return HasPrefix(path, "Interface\\WorldMap\\")
+end
+
+function redirect.Tile(path, index)
+  local mapName = redirect.map
+  if not mapName or not redirect.IsNative(path) then return path end
+  local asset = AssetMapName(mapName)
+  return AssetTileRoot(asset) .. "\\" .. AssetTileStem(asset) .. index
+end
+
+function redirect.Overlay(path)
+  local mapName = redirect.map
+  if not mapName or not overlayReplacementEnabled or not redirect.IsNative(path) then
+    return path
+  end
+  local asset = AssetMapName(mapName)
+  local basename = TextureBasename(path)
+  local replacement = basename and OverlayNames(asset)[basename] or nil
+  if not replacement then return path end
+  return AssetRoot(asset) .. "\\" .. replacement
+end
+
+function redirect.Wrap(region, map, index)
+  if not region or redirect.wrapped[region] or type(region.SetTexture) ~= "function" then
+    return
+  end
+  local original = region.SetTexture
+  redirect.wrapped[region] = true
+  region.SetTexture = function(self, path, ...)
+    return original(self, map(path, index), ...)
+  end
+end
+
+function redirect.WrapRegions()
+  local i
+  for i = 1, TILE_COUNT do
+    redirect.Wrap(_G["WorldMapDetailTile" .. i], redirect.Tile, i)
+  end
+  for i = 1, MAX_OVERLAY_TILES do
+    redirect.Wrap(_G["WorldMapOverlay" .. i], redirect.Overlay, nil)
+  end
+end
+
+-- Runs the client's update with the redirect on for the map it draws.
+function redirect.Update(update)
+  redirect.WrapRegions()
+  redirect.map = IsWorldMapVisible() and BindingMap() or nil
+  local ok, failure = pcall(update)
+  redirect.map = nil
+  -- Overlay regions the update created are wrapped for the next one.
+  redirect.WrapRegions()
+  if not ok then error(failure, 0) end
+end
+
 local nativeUpdate = _G["WorldMapFrame_Update"]
 if type(nativeUpdate) == "function" then
   _G["WorldMapFrame_Update"] = function()
-    nativeUpdate()
+    redirect.Update(nativeUpdate)
     local mapName = BindingMap()
     if mapName and (presentationActive or IsPresented(mapName)) then
       -- Let the native click/update transaction finish before rebinding tiles.
@@ -1230,8 +1340,9 @@ RefreshDungeonContext()
 RefreshRaidContext()
 
 unrealMap = {
-  version = "1.0.0",
+  version = "1.1.0",
   ApplyReplacement = ApplyReplacement,
+  BindNow = BindNow,
   ClearBindings = ClearBindings,
   GetFogRevealEnabled = IsFogRevealEnabled,
   GetPacks = function()

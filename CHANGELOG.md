@@ -4,6 +4,25 @@ Player-visible unrealMap changes, newest first. Keep every bullet short, clear a
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-11-28
+
+### Added
+
+- World map: new full-screen layout on the mobile client, with big round buttons; zooming in fills the whole screen.
+- World map: tap the continent > zone bar on the mobile client to pick any continent and zone.
+- World map: on mobile, the locate button opens your zone and centres the map on you.
+
+### Changed
+
+- World map: continent and zone lists open on the Modern WoW dropdown menu.
+- World map: on mobile, + and - need a third as many taps to zoom in or out; hold them to keep zooming.
+- World map: on mobile, a quick swipe keeps the map gliding, as on PC.
+- World map: no zone hover highlight on the mobile client.
+- Options: much shorter descriptions.
+- Options: bigger checkboxes and flags, and a top close button, on the mobile client.
+- Options: new metal window frame, checkboxes and red Close buttons.
+- Minimap: without Unreal UI, the settings button is a round logo on the map's edge.
+
 ## [1.0.0] - 2026-11-27
 
 ### Added

@@ -54,7 +54,6 @@ local PACK_ICON_NOTICE = UI_TEXTURES .. "unrealmap-pack-notice"
 -- frame to a global of its name, which would replace that table.
 local WINDOW_NAME = "unrealMapSettingsWindow"
 local MINIMAP_BUTTON_NAME = "unrealMapMinimapButton"
-local MINIMAP_ICON = "Interface\\Icons\\INV_Misc_Map_01"
 local LOGO_TEXTURE = "Interface\\AddOns\\unrealMap\\Media\\Textures\\UI\\uM_logo"
 local PLAIN_TEXTURE = "Interface\\Buttons\\WHITE8X8"
 
@@ -74,8 +73,28 @@ local PACK_STATUS_LEFT = TEXT_WIDTH - PACK_STATUS_WIDTH - PACK_ICON_SIZE - 6
 local PACK_COUNT_WIDTH = 200
 local NOTE_INDENT = 20
 local CHECKBOX_SIZE = 14
-local CHECKBOX_INSET = 3
-local MINIMAP_BUTTON_SIZE = 24
+-- The stock round minimap button: a 33 unit frame, a 21 unit face under the
+-- 52 unit tracking ring. Its centre sits rimOffset outside the map's edge, at
+-- `angle` degrees counter-clockwise from the right.
+local MINIMAP_RING = {
+  size = 33,
+  faceSize = 21,
+  faceX = 6,
+  faceY = -5,
+  ringSize = 52,
+  ring = "Interface\\Minimap\\MiniMap-TrackingBorder",
+  highlight = "Interface\\Minimap\\UI-Minimap-ZoomButton-Highlight",
+  rimOffset = 10,
+  angle = 160,
+  -- Mobile client: its own minimap buttons are larger, and the angle clears
+  -- the zoom buttons.
+  mobileScale = 1.5,
+  mobileAngle = 140,
+  -- The face sits higher and further left to centre in the ring as the mobile
+  -- client draws it (in-game screenshot).
+  mobileFaceX = 4.5,
+  mobileFaceY = -4,
+}
 local TITLE_LOGO_SIZE = 20
 local TITLE_LOGO_GAP = 5
 
@@ -88,6 +107,46 @@ local FLAG_RIGHT_INSET = 12
 local FLAG_SHADE_SELECTED = 1
 local FLAG_SHADE_IDLE = 0.3
 local FLAG_SHADE_HOVER = 0.95
+
+-- IsAndroidClient is the only mobile build check the client documents.
+local function IsMobileClient()
+  if type(IsAndroidClient) ~= "function" then return false end
+  local ok, mobile = pcall(IsAndroidClient)
+  return ok and mobile and mobile ~= 0 and true or false
+end
+
+-- Mobile header: doubled flags in a taller bar, and a square close button in
+-- the top right corner, overlapping the frame border, that the flags make room
+-- for (0: no such button).
+local HEADER_CLOSE_SIZE = 0
+-- How far that button reaches past the window's top and right edges.
+local HEADER_CLOSE_OVERHANG = 12
+if IsMobileClient() then
+  HEADER_HEIGHT = 44
+  HEADER_CLOSE_SIZE = 44
+  FLAG_WIDTH, FLAG_HEIGHT, FLAG_GAP = FLAG_WIDTH * 2, FLAG_HEIGHT * 2, FLAG_GAP * 2
+  FLAG_RIGHT_INSET = HEADER_CLOSE_SIZE - HEADER_CLOSE_OVERHANG + FLAG_RIGHT_INSET
+end
+
+-- The square red close X of SupportPopup.lua's button atlas (512x2048): the
+-- normal and pushed cells. Hover takes the atlas's bar glow, inset by
+-- glowInset as on the popup's buttons.
+local CLOSE_ATLAS = {
+  path = "Interface\\AddOns\\unrealMap\\Media\\Textures\\UI\\unrealmap-popup-button",
+  aspect = 112 / 119,
+  normal = { 299 / 512, 418 / 512, 529 / 2048, 641 / 2048 },
+  pushed = { 299 / 512, 418 / 512, 789 / 2048, 901 / 2048 },
+  highlight = { 15 / 512, 424 / 512, 418 / 2048, 490 / 2048 },
+  glowInset = 4,
+}
+
+-- The checkbox sheet of SupportPopup.lua's art set: the empty box and the gold
+-- tick on 64x64 (UnrealUI M.foreverWow.control.checkbox).
+local CHECKBOX_ATLAS = {
+  path = "Interface\\AddOns\\unrealMap\\Media\\Textures\\UI\\unrealmap-popup-checkmark",
+  box = { 1 / 64, 31 / 64, 1 / 64, 30 / 64 },
+  tick = { 1 / 64, 31 / 64, 32 / 64, 61 / 64 },
+}
 
 local HOST_POLL_INTERVAL = 0.5
 local HOST_POLL_SECONDS = 15
@@ -197,45 +256,6 @@ end
 
 -- 1px edges drawn as textures; this client does not rasterize fractional
 -- backdrop edges.
-local function FlatBorder(frame)
-  local edges = {}
-  local spec = {
-    { "TOPLEFT", "TOPRIGHT", true }, { "BOTTOMLEFT", "BOTTOMRIGHT", true },
-    { "TOPLEFT", "BOTTOMLEFT", false }, { "TOPRIGHT", "BOTTOMRIGHT", false },
-  }
-  local i
-  for i = 1, 4 do
-    local edge = Solid(frame, "OVERLAY", BORDER[1], BORDER[2], BORDER[3], BORDER[4])
-    if edge then
-      pcall(edge.SetPoint, edge, spec[i][1], frame, spec[i][1], 0, 0)
-      pcall(edge.SetPoint, edge, spec[i][2], frame, spec[i][2], 0, 0)
-      if spec[i][3] then
-        pcall(edge.SetHeight, edge, 1)
-      else
-        pcall(edge.SetWidth, edge, 1)
-      end
-      edges[i] = edge
-    end
-  end
-  frame.unrealMapEdges = edges
-end
-
-local function SetBorderColor(frame, color)
-  local edges = frame and frame.unrealMapEdges
-  if not edges then return end
-  local i
-  for i = 1, 4 do
-    if edges[i] then
-      pcall(edges[i].SetVertexColor, edges[i], color[1], color[2], color[3], color[4])
-    end
-  end
-end
-
-local function HoverBorder(frame)
-  pcall(frame.SetScript, frame, "OnEnter", function() SetBorderColor(frame, ACCENT) end)
-  pcall(frame.SetScript, frame, "OnLeave", function() SetBorderColor(frame, BORDER) end)
-end
-
 local function FontString(parent, template, x, y, width, text, grey)
   local ok, label = pcall(parent.CreateFontString, parent, nil, "OVERLAY", template)
   if not ok or not label then return nil end
@@ -248,24 +268,27 @@ local function FontString(parent, template, x, y, width, text, grey)
   return label
 end
 
--- The standalone checkbox: a flat box with an accent mark, the same look as
--- UnrealQuest's standalone settings toggle.
+-- The standalone checkbox: the Modern WoW box and gold tick. Twice the size
+-- on mobile.
 local function CreateFlatCheckbox(parent, name, text, x, y, width, onChange)
   local ok, box = pcall(CreateFrame, "Button", name, parent)
   if not ok or not box then return nil end
-  pcall(box.SetWidth, box, CHECKBOX_SIZE)
-  pcall(box.SetHeight, box, CHECKBOX_SIZE)
+  local scale = IsMobileClient() and 2 or 1
+  pcall(box.SetWidth, box, CHECKBOX_SIZE * scale)
+  pcall(box.SetHeight, box, CHECKBOX_SIZE * scale)
   pcall(box.SetPoint, box, "TOPLEFT", parent, "TOPLEFT", x, y)
   pcall(box.EnableMouse, box, true)
   pcall(box.RegisterForClicks, box, "LeftButtonUp")
-  local fill = Solid(box, "BACKGROUND", BACKGROUND[1], BACKGROUND[2], BACKGROUND[3], 1)
-  if fill then pcall(fill.SetAllPoints, fill, box) end
-  FlatBorder(box)
-  local mark = Solid(box, "OVERLAY", ACCENT[1], ACCENT[2], ACCENT[3], 1)
-  if mark then
-    pcall(mark.SetPoint, mark, "TOPLEFT", box, "TOPLEFT", CHECKBOX_INSET, -CHECKBOX_INSET)
-    pcall(mark.SetPoint, mark, "BOTTOMRIGHT", box, "BOTTOMRIGHT", -CHECKBOX_INSET, CHECKBOX_INSET)
+  local function Piece(layer, cell)
+    local made, texture = pcall(box.CreateTexture, box, nil, layer)
+    if not made or not texture then return nil end
+    pcall(texture.SetTexture, texture, CHECKBOX_ATLAS.path)
+    pcall(texture.SetTexCoord, texture, cell[1], cell[2], cell[3], cell[4])
+    pcall(texture.SetAllPoints, texture, box)
+    return texture
   end
+  Piece("BACKGROUND", CHECKBOX_ATLAS.box)
+  local mark = Piece("OVERLAY", CHECKBOX_ATLAS.tick)
   local label = FontString(parent, "GameFontHighlightSmall", 0, 0, width, text)
   if label then
     pcall(label.ClearAllPoints, label)
@@ -279,7 +302,6 @@ local function CreateFlatCheckbox(parent, name, text, x, y, width, onChange)
     control.value = value and true or false
     Show(mark, control.value)
   end
-  HoverBorder(box)
   pcall(box.SetScript, box, "OnClick", function()
     control.SetValue(not control.value)
     onChange(control.value)
@@ -300,6 +322,9 @@ end
 local function BuildPage(parent, standalone, sections)
   local widgets, syncs = {}, {}
   local y = standalone and -10 or 0
+  -- Where option notes start and how tall an option row is; both grow with
+  -- the standalone checkbox (see CreateFlatCheckbox).
+  local noteIndent, rowHeight = NOTE_INDENT, 18
 
   local function Add(region)
     if region then table.insert(widgets, region) end
@@ -332,12 +357,15 @@ local function BuildPage(parent, standalone, sections)
       end
     end
     if not control then
+      if IsMobileClient() then
+        noteIndent, rowHeight = NOTE_INDENT + CHECKBOX_SIZE, 18 + CHECKBOX_SIZE
+      end
       control = CreateFlatCheckbox(parent, WINDOW_NAME .. key, text, 0, y,
-        TEXT_WIDTH - NOTE_INDENT, Changed)
+        TEXT_WIDTH - noteIndent, Changed)
       if not control then return end
       Add(control.box)
     end
-    y = y - 18
+    y = y - rowHeight
     table.insert(syncs, function() control.SetValue(Setting(key) and true or false) end)
   end
 
@@ -351,8 +379,8 @@ local function BuildPage(parent, standalone, sections)
   end
 
   local function Note(text)
-    local label = Add(FontString(parent, "GameFontHighlightSmall", NOTE_INDENT, y,
-      TEXT_WIDTH - NOTE_INDENT, text, NOTE_GREY))
+    local label = Add(FontString(parent, "GameFontHighlightSmall", noteIndent, y,
+      TEXT_WIDTH - noteIndent, text, NOTE_GREY))
     y = y - Measured(label, 26) - 12
   end
 
@@ -615,6 +643,46 @@ local function BuildLanguageFlags(frame)
   RefreshLanguageFlags()
 end
 
+-- Mobile drag: the window follows the cursor from press to release, without
+-- waiting for the client's drag events.
+local function AttachTouchDrag(handle, frame)
+  local function Cursor()
+    if type(GetCursorPosition) ~= "function" then return nil end
+    local ok, x, y = pcall(GetCursorPosition)
+    local scaleOk, scale = pcall(frame.GetEffectiveScale, frame)
+    if not ok or type(x) ~= "number" or type(y) ~= "number" then return nil end
+    if not scaleOk or type(scale) ~= "number" or scale <= 0 then return nil end
+    return x / scale, y / scale
+  end
+
+  local dragging = false
+  local function Stop()
+    if not dragging then return end
+    dragging = false
+    pcall(handle.SetScript, handle, "OnUpdate", nil)
+  end
+
+  pcall(handle.SetScript, handle, "OnMouseDown", function()
+    local startX, startY = Cursor()
+    if not startX then return end
+    local point, x, y = Setting("settingsPoint"), Setting("settingsX"), Setting("settingsY")
+    if type(point) ~= "string" or type(x) ~= "number" or type(y) ~= "number" then
+      point, x, y = "CENTER", 0, 0
+    end
+    dragging = true
+    pcall(handle.SetScript, handle, "OnUpdate", function()
+      local cursorX, cursorY = Cursor()
+      if not cursorX then return end
+      Store("settingsPoint", point)
+      Store("settingsX", x + cursorX - startX)
+      Store("settingsY", y + cursorY - startY)
+      ApplyStoredPosition()
+    end)
+  end)
+  pcall(handle.SetScript, handle, "OnMouseUp", Stop)
+  pcall(handle.SetScript, handle, "OnHide", Stop)
+end
+
 local function BuildWindow()
   if window then return window end
   local ok, frame = pcall(CreateFrame, "Frame", WINDOW_NAME, UIParent)
@@ -628,22 +696,21 @@ local function BuildWindow()
   pcall(frame.SetWidth, frame, CONTENT_WIDTH + PADDING * 2)
   pcall(frame.SetHeight, frame, CONTENT_HEIGHT + HEADER_HEIGHT + FOOTER_HEIGHT)
 
-  local background = Solid(frame, "BACKGROUND", BACKGROUND[1], BACKGROUND[2], BACKGROUND[3], 0.94)
-  if background then pcall(background.SetAllPoints, background, frame) end
-  FlatBorder(frame)
-  local accent = Solid(frame, "ARTWORK", ACCENT[1], ACCENT[2], ACCENT[3], 1)
-  if accent then
-    pcall(accent.SetPoint, accent, "TOPLEFT", frame, "TOPLEFT", 0, 0)
-    pcall(accent.SetWidth, accent, 2)
-    pcall(accent.SetHeight, accent, HEADER_HEIGHT)
+  -- The diamond-metal housing of SupportPopup.lua.
+  local createMetal = unrealMap and unrealMap.CreateMetalFrame
+  if createMetal then
+    createMetal(frame, CONTENT_WIDTH + PADDING * 2,
+      CONTENT_HEIGHT + HEADER_HEIGHT + FOOTER_HEIGHT)
   end
+  -- The header and footer rules stop at the metal border.
+  local RULE_INSET = 8
   local rules = { { "TOP", -HEADER_HEIGHT }, { "BOTTOM", FOOTER_HEIGHT } }
   local i
   for i = 1, 2 do
     local rule = Solid(frame, "ARTWORK", BORDER[1], BORDER[2], BORDER[3], 1)
     if rule then
-      pcall(rule.SetPoint, rule, rules[i][1] .. "LEFT", frame, rules[i][1] .. "LEFT", 0, rules[i][2])
-      pcall(rule.SetPoint, rule, rules[i][1] .. "RIGHT", frame, rules[i][1] .. "RIGHT", 0, rules[i][2])
+      pcall(rule.SetPoint, rule, rules[i][1] .. "LEFT", frame, rules[i][1] .. "LEFT", RULE_INSET, rules[i][2])
+      pcall(rule.SetPoint, rule, rules[i][1] .. "RIGHT", frame, rules[i][1] .. "RIGHT", -RULE_INSET, rules[i][2])
       pcall(rule.SetHeight, rule, 1)
     end
   end
@@ -670,7 +737,8 @@ local function BuildWindow()
   -- (frames.movable_drag_requires_button_handle).
   -- The handle stops short of the flag row so the flags stay clickable; when
   -- unrealUI owns the language there is no row and it spans the header.
-  local handleInset = 0
+  local handleInset = HEADER_CLOSE_SIZE > 0
+    and HEADER_CLOSE_SIZE - HEADER_CLOSE_OVERHANG or 0
   if not unrealMapLocale.IsFollowingUnrealUI() then
     handleInset = FLAG_RIGHT_INSET
       + table.getn(unrealMapLocale.GetLanguages()) * (FLAG_WIDTH + FLAG_GAP)
@@ -686,40 +754,79 @@ local function BuildWindow()
     end
     pcall(handle.EnableMouse, handle, true)
     pcall(handle.RegisterForClicks, handle, "LeftButtonUp")
-    pcall(handle.RegisterForDrag, handle, "LeftButton")
-    pcall(handle.SetScript, handle, "OnDragStart", function()
-      pcall(frame.SetMovable, frame, true)
-      pcall(frame.StartMoving, frame)
-      pcall(frame.StopMovingOrSizing, frame)
-      if not pcall(frame.StartMoving, frame) then
-        Print(L("SETTINGS_WINDOW_NOT_MOVABLE"))
-      end
-    end)
-    pcall(handle.SetScript, handle, "OnDragStop", function()
-      pcall(frame.StopMovingOrSizing, frame)
-      CapturePosition()
-    end)
+    if IsMobileClient() then
+      AttachTouchDrag(handle, frame)
+    else
+      pcall(handle.RegisterForDrag, handle, "LeftButton")
+      pcall(handle.SetScript, handle, "OnDragStart", function()
+        pcall(frame.SetMovable, frame, true)
+        pcall(frame.StartMoving, frame)
+        pcall(frame.StopMovingOrSizing, frame)
+        if not pcall(frame.StartMoving, frame) then
+          Print(L("SETTINGS_WINDOW_NOT_MOVABLE"))
+        end
+      end)
+      pcall(handle.SetScript, handle, "OnDragStop", function()
+        pcall(frame.StopMovingOrSizing, frame)
+        CapturePosition()
+      end)
+    end
     table.insert(chrome, handle)
   end
   BuildLanguageFlags(frame)
 
-  local closeOk, close = pcall(CreateFrame, "Button", WINDOW_NAME .. "Close", frame)
-  if closeOk and close then
-    pcall(close.SetWidth, close, 80)
-    pcall(close.SetHeight, close, 22)
-    pcall(close.SetPoint, close, "BOTTOMRIGHT", frame, "BOTTOMRIGHT", -PADDING, PADDING)
-    pcall(close.EnableMouse, close, true)
-    pcall(close.RegisterForClicks, close, "LeftButtonUp")
-    local fill = Solid(close, "BACKGROUND", BACKGROUND[1], BACKGROUND[2], BACKGROUND[3], 1)
-    if fill then pcall(fill.SetAllPoints, fill, close) end
-    FlatBorder(close)
-    local label = FontString(close, "GameFontHighlightSmall", 0, 0, nil, L("COMMON_CLOSE"))
-    if label then
-      pcall(label.ClearAllPoints, label)
-      pcall(label.SetPoint, label, "CENTER", close, "CENTER", 0, 0)
+  if HEADER_CLOSE_SIZE > 0 then
+    local crossOk, cross = pcall(CreateFrame, "Button", WINDOW_NAME .. "HeaderClose", frame)
+    if crossOk and cross then
+      pcall(cross.SetWidth, cross, HEADER_CLOSE_SIZE)
+      pcall(cross.SetHeight, cross, HEADER_CLOSE_SIZE * CLOSE_ATLAS.aspect)
+      pcall(cross.SetPoint, cross, "TOPRIGHT", frame, "TOPRIGHT",
+        HEADER_CLOSE_OVERHANG, HEADER_CLOSE_OVERHANG)
+      local levelOk, level = pcall(frame.GetFrameLevel, frame)
+      if levelOk and type(level) == "number" then
+        pcall(cross.SetFrameLevel, cross, level + 20)
+      end
+      pcall(cross.EnableMouse, cross, true)
+      pcall(cross.RegisterForClicks, cross, "LeftButtonUp")
+      local function Piece(layer, cell)
+        local made, texture = pcall(cross.CreateTexture, cross, nil, layer)
+        if not made or not texture then return nil end
+        pcall(texture.SetTexture, texture, CLOSE_ATLAS.path)
+        pcall(texture.SetTexCoord, texture, cell[1], cell[2], cell[3], cell[4])
+        pcall(texture.SetAllPoints, texture, cross)
+        return texture
+      end
+      local face = Piece("ARTWORK", CLOSE_ATLAS.normal)
+      local glow = Piece("OVERLAY", CLOSE_ATLAS.highlight)
+      if glow then
+        local inset = CLOSE_ATLAS.glowInset
+        pcall(glow.ClearAllPoints, glow)
+        pcall(glow.SetPoint, glow, "TOPLEFT", cross, "TOPLEFT", inset, -inset)
+        pcall(glow.SetPoint, glow, "BOTTOMRIGHT", cross, "BOTTOMRIGHT", -inset, inset)
+        pcall(glow.SetBlendMode, glow, "ADD")
+        pcall(glow.Hide, glow)
+      end
+      local function Paint(cell, over)
+        if face then
+          pcall(face.SetTexCoord, face, cell[1], cell[2], cell[3], cell[4])
+        end
+        Show(glow, over)
+      end
+      pcall(cross.SetScript, cross, "OnEnter", function() Paint(CLOSE_ATLAS.normal, true) end)
+      pcall(cross.SetScript, cross, "OnLeave", function() Paint(CLOSE_ATLAS.normal, false) end)
+      pcall(cross.SetScript, cross, "OnMouseDown", function() Paint(CLOSE_ATLAS.pushed, false) end)
+      pcall(cross.SetScript, cross, "OnMouseUp", function() Paint(CLOSE_ATLAS.normal, false) end)
+      pcall(cross.SetScript, cross, "OnClick", function() Close() end)
+      table.insert(chrome, cross)
     end
-    HoverBorder(close)
-    pcall(close.SetScript, close, "OnClick", function() Close() end)
+  end
+
+  -- The red three-slice face of SupportPopup.lua.
+  local createRed = unrealMap and unrealMap.CreateRedButton
+  local close = createRed and createRed(frame, L("COMMON_CLOSE"), 100,
+    function() Close() end, WINDOW_NAME .. "Close")
+  if close then
+    pcall(close.SetPoint, close, "BOTTOMRIGHT", frame, "BOTTOMRIGHT", -PADDING, 10)
     table.insert(chrome, close)
   end
 
@@ -747,48 +854,79 @@ end
 -- Minimap button ------------------------------------------------------------
 --
 -- Standalone only; unrealUI already has a settings button that opens the
--- window holding this page. Placed beside the minimap's left edge, one slot
--- below the settings-button position UnrealQuest and unrealUI use.
+-- window holding this page. A ringed round button on the minimap's rim.
+
+local function PlaceMinimapButton(button)
+  local minimap = _G["Minimap"]
+  if not minimap then return false end
+  local ok, width = pcall(minimap.GetWidth, minimap)
+  if not ok or type(width) ~= "number" or width <= 0 then return false end
+  local ratio = 1
+  local mapOk, mapScale = pcall(minimap.GetEffectiveScale, minimap)
+  local ownOk, ownScale = pcall(button.GetEffectiveScale, button)
+  if mapOk and ownOk and type(mapScale) == "number" and type(ownScale) == "number"
+      and ownScale > 0 then
+    ratio = mapScale / ownScale
+  end
+  local angle = IsMobileClient() and MINIMAP_RING.mobileAngle or MINIMAP_RING.angle
+  local radians = angle * math.pi / 180
+  local radius = (width / 2 + MINIMAP_RING.rimOffset) * ratio
+  return pcall(button.SetPoint, button, "CENTER", minimap, "CENTER",
+    math.cos(radians) * radius, math.sin(radians) * radius)
+end
 
 local function EnsureMinimapButton()
   if minimapButton then return minimapButton end
   local ok, button = pcall(CreateFrame, "Button", MINIMAP_BUTTON_NAME, UIParent)
   if not ok or not button then return nil end
   minimapButton = button
-  pcall(button.SetWidth, button, MINIMAP_BUTTON_SIZE)
-  pcall(button.SetHeight, button, MINIMAP_BUTTON_SIZE)
+  local mobile = IsMobileClient()
+  local scale = mobile and MINIMAP_RING.mobileScale or 1
+  pcall(button.SetWidth, button, MINIMAP_RING.size * scale)
+  pcall(button.SetHeight, button, MINIMAP_RING.size * scale)
   pcall(button.SetFrameStrata, button, "MEDIUM")
-  pcall(button.EnableMouse, button, true)
-  pcall(button.RegisterForClicks, button, "LeftButtonUp")
-  local fill = Solid(button, "BACKGROUND", BACKGROUND[1], BACKGROUND[2], BACKGROUND[3], 0.85)
-  if fill then pcall(fill.SetAllPoints, fill, button) end
-  FlatBorder(button)
-
-  local iconOk, icon = pcall(button.CreateTexture, button, nil, "ARTWORK")
-  if iconOk and icon and pcall(icon.SetTexture, icon, MINIMAP_ICON) then
-    pcall(icon.SetPoint, icon, "TOPLEFT", button, "TOPLEFT", 1, -1)
-    pcall(icon.SetPoint, icon, "BOTTOMRIGHT", button, "BOTTOMRIGHT", -1, 1)
-    pcall(icon.SetTexCoord, icon, 0.08, 0.92, 0.08, 0.92)
-  else
-    local label = FontString(button, "GameFontNormal", 0, 0, nil, "M")
-    if label then
-      pcall(label.ClearAllPoints, label)
-      pcall(label.SetPoint, label, "CENTER", button, "CENTER", 0, -1)
-      pcall(label.SetTextColor, label, ACCENT[1], ACCENT[2], ACCENT[3])
+  local minimap = _G["Minimap"]
+  if minimap then
+    local levelOk, level = pcall(minimap.GetFrameLevel, minimap)
+    if levelOk and type(level) == "number" then
+      pcall(button.SetFrameLevel, button, level + 5)
     end
   end
+  pcall(button.EnableMouse, button, true)
+  pcall(button.RegisterForClicks, button, "LeftButtonUp")
 
-  local below = -(MINIMAP_BUTTON_SIZE + 4)
-  local minimap = _G["Minimap"]
-  local cluster = _G["MinimapCluster"]
-  if not (minimap and pcall(button.SetPoint, button, "TOPRIGHT", minimap, "TOPLEFT", -6, below))
-      and not (cluster and pcall(button.SetPoint, button, "TOPRIGHT", cluster, "TOPLEFT", -6, below - 6)) then
-    pcall(button.SetPoint, button, "TOPRIGHT", UIParent, "TOPRIGHT", -8, -8 + below)
+  local iconOk, icon = pcall(button.CreateTexture, button, nil, "BACKGROUND")
+  if iconOk and icon then
+    pcall(icon.SetTexture, icon, LOGO_TEXTURE)
+    pcall(icon.SetWidth, icon, MINIMAP_RING.faceSize * scale)
+    pcall(icon.SetHeight, icon, MINIMAP_RING.faceSize * scale)
+    pcall(icon.SetPoint, icon, "TOPLEFT", button, "TOPLEFT",
+      (mobile and MINIMAP_RING.mobileFaceX or MINIMAP_RING.faceX) * scale,
+      (mobile and MINIMAP_RING.mobileFaceY or MINIMAP_RING.faceY) * scale)
+  end
+  local ringOk, ring = pcall(button.CreateTexture, button, nil, "OVERLAY")
+  if ringOk and ring then
+    pcall(ring.SetTexture, ring, MINIMAP_RING.ring)
+    pcall(ring.SetWidth, ring, MINIMAP_RING.ringSize * scale)
+    pcall(ring.SetHeight, ring, MINIMAP_RING.ringSize * scale)
+    pcall(ring.SetPoint, ring, "TOPLEFT", button, "TOPLEFT", 0, 0)
+  end
+  local glowOk, glow = pcall(button.CreateTexture, button, nil, "OVERLAY")
+  if not glowOk then glow = nil end
+  if glow then
+    pcall(glow.SetTexture, glow, MINIMAP_RING.highlight)
+    pcall(glow.SetBlendMode, glow, "ADD")
+    pcall(glow.SetAllPoints, glow, button)
+    pcall(glow.Hide, glow)
+  end
+
+  if not PlaceMinimapButton(button) then
+    pcall(button.SetPoint, button, "TOPRIGHT", UIParent, "TOPRIGHT", -8, -36)
   end
 
   pcall(button.SetScript, button, "OnClick", function() Toggle() end)
   pcall(button.SetScript, button, "OnEnter", function()
-    SetBorderColor(button, ACCENT)
+    if glow then pcall(glow.Show, glow) end
     local tooltip = _G["GameTooltip"]
     if tooltip then
       pcall(tooltip.SetOwner, tooltip, button, "ANCHOR_LEFT")
@@ -798,7 +936,7 @@ local function EnsureMinimapButton()
     end
   end)
   pcall(button.SetScript, button, "OnLeave", function()
-    SetBorderColor(button, BORDER)
+    if glow then pcall(glow.Hide, glow) end
     local tooltip = _G["GameTooltip"]
     if tooltip then pcall(tooltip.Hide, tooltip) end
   end)
