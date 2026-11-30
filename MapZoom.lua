@@ -16,6 +16,7 @@ UnrealRuntimeProbe mapzoom.v1-v2):
     the crop survives a rebind.
   * The wheel reaches only a never-mouse-enabled catcher ScrollFrame parented
     to UIParent; MapWindow.lua keeps UIParent shown while the map is open.
+    Desktop only: on the mobile client it blocked the movement stick.
   * The drag ends on WorldMapButton's OnMouseUp, whose native handler (the
     zoom in/out click) is skipped after a drag.
 
@@ -1046,6 +1047,9 @@ local function StepTouch(now)
   if not idle and not (lifted and not state.down) then return end
   if state.down then EndTouch() end
   local _, _, inside = CursorInView()
+  -- A touch landing on another addon's panel over the map (MapMobile.lua
+  -- W.MobileAddBlocker) scrolls or taps that panel, never the map.
+  if inside and W.MobileTouchBlocked and W.MobileTouchBlocked(x, y) then inside = false end
   if inside then OnMouseDown(nil, "LeftButton") end
 end
 
@@ -1380,6 +1384,56 @@ function W.ZoomCenterPlayer()
   return true
 end
 
+-- For other addons on the mobile layout (unrealQuest's quest drawer, user
+-- request 2026-11-29): shows the canvas box u0..u1 x v0..v1 (0..1 fractions)
+-- whole with FIT_MARGIN of its size on each side, zoomed in as far as that
+-- allows (at most maxZoom, else the last stop) and centred. Same snap and
+-- map-change rule as W.ZoomCenterPlayer. False while the zoom is not installed.
+local FIT_MARGIN = 0.3
+
+function W.ZoomFitCanvas(u0, v0, u1, v1, maxZoom)
+  if type(u0) ~= "number" or type(v0) ~= "number" or type(u1) ~= "number" or
+     type(v1) ~= "number" or not EnsureInstalled() then
+    return false
+  end
+  OnMapUpdate()
+  if not state.width or state.width <= 0 or not state.height or state.height <= 0 then
+    return false
+  end
+  local boxW = math.max((u1 - u0) * state.width, 1) * (1 + 2 * FIT_MARGIN)
+  local boxH = math.max((v1 - v0) * state.height, 1) * (1 + 2 * FIT_MARGIN)
+  local ceiling = MaxZoom()
+  if type(maxZoom) == "number" and maxZoom < ceiling then ceiling = maxZoom end
+  local zoom = Clamp(math.min(state.winW / boxW, state.winH / boxH), MIN_ZOOM,
+                     math.max(ceiling, MIN_ZOOM))
+  EndHold()
+  state.dragging, state.gliding, state.velX, state.velY = false, false, 0, 0
+  if state.zoom <= MIN_ZOOM and zoom > MIN_ZOOM then TakeBases() end
+  state.zoom, state.targetZoom = zoom, zoom
+  if zoom <= MIN_ZOOM then
+    state.panX, state.panY = 0, 0
+  else
+    state.panX = (u0 + u1) / 2 * state.width - state.winW / zoom / 2
+    state.panY = (v0 + v1) / 2 * state.height - state.winH / zoom / 2
+  end
+  Apply()
+  state.version = state.version + 1
+  return true
+end
+
+-- A canvas point (0..1 fractions) as cursor pixels (GetCursorPosition's
+-- space), the inverse of W.ZoomCursorCanvas; nil while not installed.
+function W.ZoomCanvasPixels(u, v)
+  if not state.installed or type(u) ~= "number" or type(v) ~= "number" then return nil end
+  local view = state.view
+  local scale = Num(view, "GetEffectiveScale")
+  local left, top = Num(view, "GetLeft"), Num(view, "GetTop")
+  if not scale or scale <= 0 or not left or not top then return nil end
+  local cx = (u * state.width - state.panX) * state.zoom
+  local cy = (v * state.height - state.panY) * state.zoom
+  return (left + cx) * scale, (top - cy) * scale
+end
+
 -- Called once from MapWindow.lua's Build, on the first map show.
 function W.ZoomBuild(map, canvas)
   -- The mobile fullscreen layout (MapMobile.lua) has its own + / - and hint.
@@ -1405,7 +1459,10 @@ function W.ZoomBuild(map, canvas)
   -- After the map's own OnUpdate, which redraws the highlight unzoomed.
   W.PostHookScript(canvas, "OnUpdate", CropHighlight)
   WrapMouseUp(canvas)
-  BuildWheelCatcher(canvas)
+  -- Not on the mobile client: a touch screen has no wheel, and the catcher, a
+  -- UIParent child never hidden, stayed over the screen once the map closed;
+  -- the movement stick then no longer moved (user report 2026-11-30).
+  if not W.fullscreenLayout then BuildWheelCatcher(canvas) end
 
   state.mapKey = MapKey()
   local events = CreateFrame("Frame", "unrealMapWorldMapZoomEvents", _G["WorldFrame"] or map)

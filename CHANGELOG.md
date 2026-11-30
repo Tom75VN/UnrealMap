@@ -4,6 +4,22 @@ Player-visible unrealMap changes, newest first. Keep every bullet short, clear a
 
 ## [Unreleased]
 
+## [1.1.1] - 2026-11-30
+
+### Added
+
+- World map: on mobile with unrealQuest, the layers button opens a menu to show or hide its quest markers and map filters.
+
+### Changed
+
+- World map: smoother and lighter on performance while it is open.
+- Minimap: drag the settings button to move it around the minimap; its spot is remembered.
+
+### Fixed
+
+- World map: on mobile, the movement stick stopped working after closing the map.
+- World map: on mobile, a zoomed map could only be dragged from some parts of the screen.
+
 ## [1.1.0] - 2026-11-28
 
 ### Added

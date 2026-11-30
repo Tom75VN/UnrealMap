@@ -353,7 +353,7 @@ local function OnControl(x, y)
   for i = 1, table.getn(controls) do
     if HitsFrame(controls[i], x, y) then return true end
   end
-  return false
+  return W.MobileTouchBlocked(x, y)
 end
 
 local function OnMapTap(touch)
@@ -388,7 +388,8 @@ local function StepTap(now)
     -- The first read after a show is where the cursor was, not a touch.
     if first then return end
     if idle then
-      M.touch = { x = x, y = y, at = now, key = MapKey(), menu = M.menuOpen }
+      M.touch = { x = x, y = y, at = now, key = MapKey(), menu = M.menuOpen,
+                  layers = M.layersOpen }
     elseif touch and (math.abs(x - touch.x) > TAP_SLOP or math.abs(y - touch.y) > TAP_SLOP) then
       touch.moved = true
     end
@@ -403,6 +404,11 @@ local function StepTap(now)
     -- where it came, already closed the menu.
     if touch.menu then
       if M.menuOpen and not M.TapMenuRow(x, y) then M.CloseMenu() end
+      return
+    end
+    -- The layers menu, the same way; its rows stay open (several switches).
+    if touch.layers then
+      if M.layersOpen and not M.TapLayerRow(x, y) then M.CloseLayers() end
       return
     end
     OnMapTap(touch)
@@ -645,6 +651,7 @@ local function ToggleFog()
   pcall(api.SetFogRevealEnabled, not api.GetFogRevealEnabled())
   M.RefreshLayers()
 end
+M.ToggleFog = ToggleFog
 
 -- Opens the player's zone and puts the player in the middle of the screen
 -- (MapZoom.lua W.ZoomCenterPlayer; user request, 2026-11-28).
@@ -652,6 +659,7 @@ local function Locate()
   if type(SetMapToCurrentZone) == "function" then pcall(SetMapToCurrentZone) end
   BindNow()
   M.CloseMenu()
+  M.CloseLayers()
   M.RefreshNames()
   if W.ZoomCenterPlayer then W.ZoomCenterPlayer() end
 end
@@ -774,7 +782,7 @@ local function BuildControls(root, s, level)
     { "zoom-out", "unrealMapMobileZoomOut", nil, -1 },
     { "zoom-in", "unrealMapMobileZoomIn", nil, 1 },
     { "locate", "unrealMapMobileLocate", Locate },
-    { "layers", "unrealMapMobileLayers", ToggleFog },
+    { "layers", "unrealMapMobileLayers", function() M.OnLayersTap() end },
   }
   local i
   for i = 1, table.getn(controls) do
@@ -787,18 +795,24 @@ local function BuildControls(root, s, level)
     if button then
       button:SetPoint("CENTER", root, "BOTTOMRIGHT", -layout.controlX * s,
                       (layout.controlY + (i - 1) * layout.controlStep) * s)
-      if spec[1] == "layers" then M.layers = button end
+      if spec[1] == "layers" then
+        M.layers = button
+        M.layersY = layout.controlY + (i - 1) * layout.controlStep
+      end
     end
   end
   M.RefreshLayers()
 end
 
--- The layers button is lit while the fog of war is removed.
+-- The layers button is lit while the fog of war is removed or its menu is open.
+-- Once it opens a menu (M.layersMenuMode) it stays lit; only the press
+-- darkens it, as on the other buttons (user request, 2026-11-30).
 function M.RefreshLayers()
   local button = M.layers
   if not button then return end
   local api = unrealMap
   local on = type(api.GetFogRevealEnabled) == "function" and api.GetFogRevealEnabled()
+  on = on or M.layersOpen or M.layersMenuMode
   button.unrealMapShade = on and 1 or LAYER_OFF_SHADE
   Shade(button.unrealMapFace, button.unrealMapShade)
 end
@@ -1260,6 +1274,7 @@ end
 
 function M.OpenMenu()
   if not M.BuildMenu() then return false end
+  M.CloseLayers()
   M.menuOpen = true
   M.menuCatcher:Show()
   M.SetCrumbOpen(true)
@@ -1296,6 +1311,391 @@ function M.ToggleMenu()
     return true
   end
   return M.OpenMenu()
+end
+
+-- ---------------------------------------------------------------------------
+-- Layers menu (user request, 2026-11-29). With no other addon's layer, the
+-- layers button keeps toggling the fog of war. Once one is added
+-- (W.MobileAddLayer: unrealQuest's quest markers), the button opens this menu
+-- left of it, on the continent menu's rim: the fog of war, then each added
+-- layer, a check on those shown. A row tap switches it and keeps the menu
+-- open; a tap beside it closes it. A row answers its own click and the tap
+-- read from the cursor (StepTap, as the continent menu); whichever comes
+-- second for the same touch is dropped, or one tap would switch a layer
+-- twice (FireLayer). Rows that do not fit between the header and the screen
+-- bottom wrap into balanced columns (unrealQuest adds its map filters), and
+-- the menu slides up or down to stay between them.
+-- ---------------------------------------------------------------------------
+
+local extraLayers = {}
+-- Rows: a little taller than the continent menu's, they are switches.
+local LAYER_ROW_HEIGHT = 56
+local LAYER_MIN_WIDTH = 300
+local LAYER_GAP = 16          -- layers button to menu rim
+local LAYER_CLICK_AFTER_TAP = 0.8  -- a click this soon after the cursor's tap is that tap
+local LAYER_ICON = 34          -- an added layer's spec.icon, before its text
+local LAYER_ICON_GAP = 10
+-- Rows switch with the Modern WoW checkbox of Settings.lua (CHECKBOX_ATLAS):
+-- the empty box, and the gold tick over it while shown.
+local LAYER_CHECKBOX = {
+  path = "Interface\\AddOns\\unrealMap\\Media\\Textures\\UI\\unrealmap-popup-checkmark",
+  box = { 1 / 64, 31 / 64, 1 / 64, 30 / 64 },
+  tick = { 1 / 64, 31 / 64, 32 / 64, 61 / 64 },
+  aspect = 15.6 / 15,
+}
+
+local function LayerSpecs()
+  local specs = { {
+    label = function() return L("SETTINGS_REVEAL_FOG") end,
+    get = function()
+      return type(unrealMap.GetFogRevealEnabled) == "function" and
+             unrealMap.GetFogRevealEnabled() and true or false
+    end,
+    set = function() ToggleFog() end,
+  } }
+  local i
+  for i = 1, table.getn(extraLayers) do table.insert(specs, extraLayers[i]) end
+  return specs
+end
+
+local function LayerShown(spec)
+  local ok, on = pcall(spec.get)
+  return ok and on and true or false
+end
+
+function M.BuildLayers()
+  if M.layersMenu then return M.layersMenu end
+  if M.layersFailed or not M.root or not M.layers then return nil end
+  M.layersFailed = true
+  local layout, s, level = M.layout, M.scale, M.level or 0
+  local catcher = MenuButton(M.root, "unrealMapMobileLayersCatcher", level + 4, true)
+  if not catcher then return nil end
+  catcher:SetAllPoints(M.root)
+  catcher:SetScript("OnClick", function() M.CloseLayers() end)
+  catcher:Hide()
+  local menu = MenuButton(catcher, "unrealMapMobileLayersMenu", level + 5, true)
+  if not menu then return nil end
+  menu:SetPoint("RIGHT", M.layers, "LEFT", -LAYER_GAP * s, 0)
+  if type(unrealMap.MenuNineSlice) == "function" then
+    local rim = unrealMap.MenuNineSlice(catcher, menu, layout.menuRim * s, "Button")
+    if rim then
+      pcall(rim.SetFrameLevel, rim, level + 4)
+      local key, piece
+      for key, piece in pairs(rim.unrealMapPieces or {}) do
+        pcall(piece.SetVertexColor, piece, 1, 1, 1, layout.menuAlpha)
+      end
+    end
+  end
+  local title = Font(menu, "GameFontNormal")
+  if not title then return nil end
+  title:SetText(L("MOBILE_MAP_MENU_LAYERS"))
+  Paint(title, MENU_GOLD)
+  title:SetPoint("LEFT", menu, "TOPLEFT", (layout.menuPadX + layout.menuTextX) * s,
+                 -(layout.menuPadTop + layout.menuTitleTextY) * s)
+  M.layersTitleLines = { Line(menu), Line(menu) }
+  M.layersCatcher, M.layersMenu, M.layersTitle = catcher, menu, title
+  M.layerRows = {}
+  M.layersFailed = false
+  return menu
+end
+
+-- Switches the layer of row `index`, once per touch: the cursor's tap (on a
+-- resting finger) is dropped when the touch's click already ran, and a click
+-- within LAYER_CLICK_AFTER_TAP of the cursor's tap is dropped. A second tap
+-- on the very same pixel starts no touch (the cursor does not move), so only
+-- its click comes, and that is let through.
+local function FireLayer(index, fromCursor)
+  local touch, now = M.touch, W.Now()
+  if touch then
+    touch.layerClicked = touch.layerClicked or {}
+    touch.layerTapped = touch.layerTapped or {}
+  end
+  if fromCursor then
+    if touch and touch.layerClicked[index] then return end
+    if touch then touch.layerTapped[index] = now end
+  else
+    local tappedAt = touch and touch.layerTapped[index]
+    if tappedAt and now - tappedAt < LAYER_CLICK_AFTER_TAP then return end
+    if touch then touch.layerClicked[index] = true end
+  end
+  local spec = M.layerSpecs and M.layerSpecs[index]
+  if not spec then return end
+  pcall(spec.set, not LayerShown(spec))
+  M.RefreshLayerRows()
+  M.RefreshLayers()
+end
+
+local function LayerRow(i)
+  local row = M.layerRows[i]
+  if row then return row end
+  local layout, s = M.layout, M.scale
+  row = MenuButton(M.layersMenu, "unrealMapMobileLayerRow" .. i, (M.level or 0) + 6, true)
+  if not row then return nil end
+  row:SetHeight(math.floor(LAYER_ROW_HEIGHT * s + 0.5))
+  local icon = Texture(row, "ARTWORK", nil)
+  if icon then
+    icon:SetWidth(LAYER_ICON * s)
+    icon:SetHeight(LAYER_ICON * s)
+    icon:SetPoint("LEFT", row, "LEFT", layout.menuTextX * s, 0)
+    icon:Hide()
+  end
+  row.unrealMapIcon = icon
+  local text = Font(row, "GameFontHighlight")
+  if text then
+    pcall(text.SetJustifyH, text, "LEFT")
+  end
+  row.unrealMapText = text
+  local size = layout.menuCheck * 1.2 * s
+  local box = Texture(row, "ARTWORK", LAYER_CHECKBOX.path)
+  if box then
+    pcall(box.SetTexCoord, box, LAYER_CHECKBOX.box[1], LAYER_CHECKBOX.box[2],
+          LAYER_CHECKBOX.box[3], LAYER_CHECKBOX.box[4])
+    box:SetWidth(size * LAYER_CHECKBOX.aspect)
+    box:SetHeight(size)
+    box:SetPoint("RIGHT", row, "RIGHT", -layout.menuCheckX * s, 0)
+  end
+  local check = Texture(row, "OVERLAY", LAYER_CHECKBOX.path)
+  if check then
+    pcall(check.SetTexCoord, check, LAYER_CHECKBOX.tick[1], LAYER_CHECKBOX.tick[2],
+          LAYER_CHECKBOX.tick[3], LAYER_CHECKBOX.tick[4])
+    if box then
+      check:SetAllPoints(box)
+    else
+      check:SetWidth(size * LAYER_CHECKBOX.aspect)
+      check:SetHeight(size)
+      check:SetPoint("RIGHT", row, "RIGHT", -layout.menuCheckX * s, 0)
+    end
+  end
+  row.unrealMapCheck = check
+  local line = Line(row)
+  if line then
+    line:SetHeight(math.max(2, math.floor(layout.menuRowLine * s + 0.5)))
+    pcall(line.SetVertexColor, line, 1, 1, 1, layout.menuRowLineAlpha)
+    line:SetPoint("BOTTOMLEFT", row, "BOTTOMLEFT", 0, 0)
+    line:SetPoint("BOTTOMRIGHT", row, "BOTTOMRIGHT", 0, 0)
+  end
+  row.unrealMapLine = line
+  row:SetScript("OnClick", function() FireLayer(i, false) end)
+  M.layerRows[i] = row
+  return row
+end
+
+function M.RefreshLayerRows()
+  if not M.layersOpen or not M.layersMenu then return end
+  local layout, s = M.layout, M.scale
+  local specs = LayerSpecs()
+  M.layerSpecs = specs
+  local rowHeight = math.floor(LAYER_ROW_HEIGHT * s + 0.5)
+  local top = math.floor((layout.menuPadTop + layout.menuTitleHeight) * s + 0.5)
+  local extra = (layout.menuTextX + layout.menuCheckGap + layout.menuCheck * 1.2 +
+                 layout.menuCheckX) * s
+  local width = math.max(LAYER_MIN_WIDTH * s, TextWidth(M.layersTitle) + extra)
+  local n, used, i = table.getn(specs), 0
+  local columnWidth = LAYER_MIN_WIDTH * s
+  -- With any icon in the menu every text starts after the icon column, so
+  -- the names line up.
+  local textX = layout.menuTextX
+  for i = 1, n do
+    if type(specs[i].icon) == "string" then
+      textX = layout.menuTextX + LAYER_ICON + LAYER_ICON_GAP
+      break
+    end
+  end
+  extra = extra + (textX - layout.menuTextX) * s
+  for i = 1, n do
+    local row = LayerRow(i)
+    if not row then break end
+    used = i
+    local ok, label = pcall(specs[i].label)
+    if row.unrealMapText then
+      row.unrealMapText:SetText(ok and tostring(label or "") or "")
+      row.unrealMapText:ClearAllPoints()
+      row.unrealMapText:SetPoint("LEFT", row, "LEFT", textX * s, 0)
+    end
+    if row.unrealMapIcon then
+      if type(specs[i].icon) == "string" then
+        pcall(row.unrealMapIcon.SetTexture, row.unrealMapIcon, specs[i].icon)
+        row.unrealMapIcon:Show()
+      else
+        row.unrealMapIcon:Hide()
+      end
+    end
+    local shown = LayerShown(specs[i])
+    if row.unrealMapCheck then
+      if shown then row.unrealMapCheck:Show() else row.unrealMapCheck:Hide() end
+    end
+    Paint(row.unrealMapText, shown and MENU_GOLD or MENU_WHITE)
+    columnWidth = math.max(columnWidth, TextWidth(row.unrealMapText) + extra)
+  end
+  for i = used + 1, table.getn(M.layerRows) do M.layerRows[i]:Hide() end
+  -- Rows per column: as many as fit between the header and the screen bottom.
+  local room = DESIGN_HEIGHT - layout.headerHeight - 2 * layout.menuMargin
+  local frame = layout.menuPadTop + layout.menuTitleHeight + layout.menuPadBottom
+  local fit = math.max(1, math.floor((room - frame) / LAYER_ROW_HEIGHT))
+  local columns = math.max(1, math.ceil(used / fit))
+  local perColumn = math.max(1, math.ceil(used / columns))
+  local gap = layout.menuZoneGap * s
+  local padX = layout.menuPadX * s
+  for i = 1, used do
+    local row = M.layerRows[i]
+    local column = math.floor((i - 1) / perColumn)
+    local slot = i - 1 - column * perColumn
+    row:ClearAllPoints()
+    row:SetPoint("TOPLEFT", M.layersMenu, "TOPLEFT",
+                 math.floor(padX + column * (columnWidth + gap) + 0.5),
+                 -(top + slot * rowHeight))
+    row:SetWidth(columnWidth)
+    if row.unrealMapLine then
+      if slot == perColumn - 1 or i == used then row.unrealMapLine:Hide()
+      else row.unrealMapLine:Show() end
+    end
+    row:Show()
+  end
+  width = math.max(width, columns * columnWidth + (columns - 1) * gap)
+  local rows = math.max(math.min(used, perColumn), 1)
+  local height = top + rows * rowHeight + layout.menuPadBottom * s
+  -- Centred on the layers button, slid to stay under the header and above
+  -- the screen bottom.
+  local half = height / (2 * s)
+  local centre = M.layersY or (DESIGN_HEIGHT / 2)
+  centre = math.min(centre, DESIGN_HEIGHT - layout.headerHeight - layout.menuMargin - half)
+  centre = math.max(centre, layout.menuMargin + half)
+  M.layersMenu:ClearAllPoints()
+  M.layersMenu:SetPoint("RIGHT", M.layers, "LEFT", -LAYER_GAP * s,
+                        (centre - (M.layersY or centre)) * s)
+  local k
+  for k = 1, 2 do
+    local line = M.layersTitleLines[k]
+    if line then
+      line:ClearAllPoints()
+      line:SetPoint("BOTTOMLEFT", M.layersMenu, "TOPLEFT", padX,
+                    -((layout.menuPadTop + layout.menuTitleHeight - layout.menuTitleLineGap) * s))
+      line:SetWidth(width)
+      line:SetHeight(layout.menuTitleLine * s)
+      line:Show()
+    end
+  end
+  M.layersMenu:SetWidth(width + 2 * padX)
+  M.layersMenu:SetHeight(height)
+end
+
+function M.OpenLayers()
+  if not M.BuildLayers() then return false end
+  M.CloseMenu()
+  M.layersOpen = true
+  M.layersCatcher:Show()
+  M.RefreshLayerRows()
+  M.RefreshLayers()
+  return true
+end
+
+function M.CloseLayers()
+  if not M.layersOpen then return end
+  M.layersOpen = false
+  if M.layersCatcher then M.layersCatcher:Hide() end
+  M.RefreshLayers()
+end
+
+-- The layers button: the fog of war alone toggles straight away.
+function M.OnLayersTap()
+  if table.getn(extraLayers) == 0 then
+    ToggleFog()
+  elseif M.layersOpen then
+    M.CloseLayers()
+  elseif not M.OpenLayers() then
+    ToggleFog()
+  end
+end
+
+-- A tap read from the cursor while the layers menu is open. True when it
+-- landed on the menu, a row or its padding.
+function M.TapLayerRow(x, y)
+  if not M.layersMenu or not HitsFrame(M.layersMenu, x, y) then return false end
+  local i
+  for i = 1, table.getn(M.layerRows or {}) do
+    local row = M.layerRows[i]
+    if row:IsVisible() and HitsFrame(row, x, y) then
+      FireLayer(i, true)
+      break
+    end
+  end
+  return true
+end
+
+-- ---------------------------------------------------------------------------
+-- Extension points for another addon's panels on this layout (unrealQuest's
+-- quest drawer, user request 2026-11-29). Touches are read from the cursor
+-- there as here (mobile.touch_drag_no_mouse_events).
+-- ---------------------------------------------------------------------------
+
+local blockers = {}
+
+-- A frame whose visible rectangle owns the touches on it: a touch landing
+-- there neither pans the map (MapZoom.lua StepTouch) nor taps it (OnMapTap).
+function W.MobileAddBlocker(frame)
+  if type(frame) ~= "table" or type(frame.IsVisible) ~= "function" then return false end
+  local i
+  for i = 1, table.getn(blockers) do
+    if blockers[i] == frame then return true end
+  end
+  table.insert(blockers, frame)
+  return true
+end
+
+-- Cursor pixels x, y on a shown blocker.
+function W.MobileTouchBlocked(x, y)
+  local i
+  for i = 1, table.getn(blockers) do
+    if HitsFrame(blockers[i], x, y) then return true end
+  end
+  return false
+end
+
+-- Cursor pixels x, y on this layout's own chrome (the header or a control),
+-- or a menu of it is open and owns every touch.
+function W.MobileOnChrome(x, y)
+  if not M.root then return false end
+  if M.menuOpen or M.layersOpen then return true end
+  if HitsFrame(M.header, x, y) then return true end
+  local controls, i = M.controls or {}
+  for i = 1, table.getn(controls) do
+    if HitsFrame(controls[i], x, y) then return true end
+  end
+  return false
+end
+
+-- Adds a switch to the layers menu: spec.label() -> its text, spec.get() ->
+-- shown, spec.set(shown), and optionally spec.icon, a texture path drawn
+-- before the text. From then on the layers button opens the menu.
+function W.MobileAddLayer(spec)
+  if type(spec) ~= "table" or type(spec.label) ~= "function" or
+     type(spec.get) ~= "function" or type(spec.set) ~= "function" then
+    return false
+  end
+  table.insert(extraLayers, spec)
+  M.layersMenuMode = true
+  M.RefreshLayerRows()
+  M.RefreshLayers()
+  return true
+end
+
+-- The built layout, or nil until the map's first show builds it. Sizes are
+-- in root's units: `scale` turns this file's 941-high design units into them;
+-- `controlsInset` is how far the round controls' column reaches in from the
+-- right edge. Panels go at `level` (the header's and controls'); the menus
+-- open at level + 4 and cover them. `art` prefixes this layout's textures
+-- (MEDIA: "locate", "arrow-next", "menu-active"...).
+function W.MobileHost()
+  if not M.root then return nil end
+  local layout, s = M.layout, M.scale
+  return {
+    root = M.root, header = M.header, scale = s, level = M.level or 0,
+    width = M.screenWidth, height = M.screenHeight,
+    headerHeight = layout.headerHeight * s,
+    controlsInset = (layout.controlX + layout.controlSize / 2) * s,
+    hintHeight = (layout.hintY + layout.hintIcon / 2) * s,
+    art = MEDIA,
+  }
 end
 
 -- The area the zoom fits the canvas into, with its size in its own units.
@@ -1490,6 +1890,26 @@ local function FadeNatives()
   end
 end
 
+-- The native scroll frame the canvas left stays over the left and middle of
+-- the screen and takes every moving touch landing on it: the cursor never
+-- moves there, so a zoomed map panned only from the top, the bottom edge and
+-- the right (user report 2026-11-30). Hiding it, disabling its mouse or
+-- parenting it to a hidden frame leaves it taking them; only its place or
+-- size counts (mobile.native_map_scrollframe_takes_drags). The client anchors
+-- it again when the map shows, so its place is checked every tick.
+local OFFSCREEN = 5000
+
+local function MoveNativeScroll()
+  if not W.ZoomView or not W.ZoomView() then return end
+  local scroll, map = _G["WorldMapScrollFrame"], _G["WorldMapFrame"]
+  if not scroll or not map then return end
+  if (Num(scroll, "GetLeft") or 0) > OFFSCREEN / 2 then return end
+  pcall(function()
+    scroll:ClearAllPoints()
+    scroll:SetPoint("TOPLEFT", map, "TOPLEFT", OFFSCREEN, 0)
+  end)
+end
+
 -- From MapWindow.lua's OnMapShow: the canvas goes into the fullscreen view
 -- at once, not on the first zoom.
 function W.MobileShow()
@@ -1497,7 +1917,9 @@ function W.MobileShow()
   M.shownAt, M.touch, M.cursorX, M.cursorY = W.Now(), nil, nil, nil
   if W.ZoomInstall then W.ZoomInstall() end
   M.CloseMenu()
+  M.CloseLayers()
   FadeNatives()
+  MoveNativeScroll()
   M.fadeAt = W.Now()
   M.RefreshNames()
   M.RefreshLayers()
@@ -1519,6 +1941,7 @@ function W.MobileTick()
   local now = W.Now()
   StepTap(now)
   RefreshZoomButtons()
+  MoveNativeScroll()
   if now - M.fadeAt < FADE_SECONDS then return end
   M.fadeAt = now
   FadeNatives()

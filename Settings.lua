@@ -856,9 +856,17 @@ end
 -- Standalone only; unrealUI already has a settings button that opens the
 -- window holding this page. A ringed round button on the minimap's rim.
 
-local function PlaceMinimapButton(button)
+local function DefaultMinimapAngle()
+  return IsMobileClient() and MINIMAP_RING.mobileAngle or MINIMAP_RING.angle
+end
+
+-- angle: degrees counter-clockwise from the right; nil reads the saved spot.
+local function PlaceMinimapButton(button, angle)
   local minimap = _G["Minimap"]
   if not minimap then return false end
+  if type(angle) ~= "number" then angle = Setting("minimapAngle") end
+  if type(angle) ~= "number" then angle = DefaultMinimapAngle() end
+  pcall(button.ClearAllPoints, button)
   local ok, width = pcall(minimap.GetWidth, minimap)
   if not ok or type(width) ~= "number" or width <= 0 then return false end
   local ratio = 1
@@ -868,11 +876,101 @@ local function PlaceMinimapButton(button)
       and ownScale > 0 then
     ratio = mapScale / ownScale
   end
-  local angle = IsMobileClient() and MINIMAP_RING.mobileAngle or MINIMAP_RING.angle
   local radians = angle * math.pi / 180
   local radius = (width / 2 + MINIMAP_RING.rimOffset) * ratio
   return pcall(button.SetPoint, button, "CENTER", minimap, "CENTER",
     math.cos(radians) * radius, math.sin(radians) * radius)
+end
+
+-- The cursor's angle around the minimap's centre, both in screen pixels: the
+-- map's own-unit edges times its effective scale against GetCursorPosition.
+local function CursorAngleAroundMinimap()
+  local minimap = _G["Minimap"]
+  if not minimap or type(GetCursorPosition) ~= "function" then return nil end
+  local okLeft, left = pcall(minimap.GetLeft, minimap)
+  local okBottom, bottom = pcall(minimap.GetBottom, minimap)
+  local okWidth, width = pcall(minimap.GetWidth, minimap)
+  local okHeight, height = pcall(minimap.GetHeight, minimap)
+  local okScale, scale = pcall(minimap.GetEffectiveScale, minimap)
+  local okCursor, x, y = pcall(GetCursorPosition)
+  if not (okLeft and okBottom and okWidth and okHeight and okScale and okCursor) then
+    return nil
+  end
+  if type(left) ~= "number" or type(bottom) ~= "number" or type(width) ~= "number"
+      or type(height) ~= "number" or type(scale) ~= "number" or scale <= 0
+      or type(x) ~= "number" or type(y) ~= "number" then
+    return nil
+  end
+  local dx = x - (left + width / 2) * scale
+  local dy = y - (bottom + height / 2) * scale
+  if dx == 0 and dy == 0 then return nil end
+  local degrees = math.atan2(dy, dx) * 180 / math.pi
+  if degrees < 0 then degrees = degrees + 360 end
+  return degrees
+end
+
+-- No documented mouse-button query: a missing one reads "still held" and
+-- OnMouseUp ends the drag.
+local function LeftButtonHeld()
+  if type(IsMouseButtonDown) ~= "function" then return true end
+  local ok, down = pcall(IsMouseButtonDown, "LeftButton")
+  if not ok then return true end
+  return down and down ~= 0 and true or false
+end
+
+-- Press and drag moves the button around the rim; the release saves the
+-- angle. Not the client's drag events: the button is a UIParent child, and
+-- OnDragStart is only proven for a Button handle parented to what it moves.
+-- OnUpdate stays set and is gated by `pressed`, since clearing a script is
+-- unreliable here. On mobile a press only arrives with its release, so a tap
+-- stays a tap and the button does not drag there.
+local MINIMAP_DRAG_THRESHOLD = 6
+
+local function AttachMinimapDrag(button)
+  local pressed, moved, startX, startY, angle = false, false, nil, nil, nil
+  local function Stop()
+    if not pressed then return end
+    pressed = false
+    if moved and type(angle) == "number" then
+      Store("minimapAngle", math.floor(angle + 0.5))
+    end
+  end
+  pcall(button.SetScript, button, "OnMouseDown", function()
+    if type(GetCursorPosition) ~= "function" then return end
+    local ok, x, y = pcall(GetCursorPosition)
+    if not ok or type(x) ~= "number" or type(y) ~= "number" then return end
+    pressed, moved, startX, startY, angle = true, false, x, y, nil
+  end)
+  pcall(button.SetScript, button, "OnMouseUp", Stop)
+  pcall(button.SetScript, button, "OnHide", Stop)
+  pcall(button.SetScript, button, "OnUpdate", function()
+    if not pressed then return end
+    if not LeftButtonHeld() then Stop() return end
+    if not moved then
+      local ok, x, y = pcall(GetCursorPosition)
+      if not ok or type(x) ~= "number" or type(y) ~= "number" then return end
+      if math.abs(x - startX) < MINIMAP_DRAG_THRESHOLD
+          and math.abs(y - startY) < MINIMAP_DRAG_THRESHOLD then
+        return
+      end
+      moved = true
+      local tooltip = _G["GameTooltip"]
+      if tooltip then pcall(tooltip.Hide, tooltip) end
+    end
+    local degrees = CursorAngleAroundMinimap()
+    if degrees then
+      angle = degrees
+      PlaceMinimapButton(button, degrees)
+    end
+  end)
+  -- The release that ends a drag is not a click.
+  return function()
+    if moved then
+      moved = false
+      return true
+    end
+    return false
+  end
 end
 
 local function EnsureMinimapButton()
@@ -924,7 +1022,11 @@ local function EnsureMinimapButton()
     pcall(button.SetPoint, button, "TOPRIGHT", UIParent, "TOPRIGHT", -8, -36)
   end
 
-  pcall(button.SetScript, button, "OnClick", function() Toggle() end)
+  local consumeDrag = AttachMinimapDrag(button)
+  pcall(button.SetScript, button, "OnClick", function()
+    if consumeDrag() then return end
+    Toggle()
+  end)
   pcall(button.SetScript, button, "OnEnter", function()
     if glow then pcall(glow.Show, glow) end
     local tooltip = _G["GameTooltip"]
@@ -932,6 +1034,7 @@ local function EnsureMinimapButton()
       pcall(tooltip.SetOwner, tooltip, button, "ANCHOR_LEFT")
       pcall(tooltip.SetText, tooltip, TAB_LABEL, ACCENT[1], ACCENT[2], ACCENT[3])
       pcall(tooltip.AddLine, tooltip, L("MINIMAP_TOOLTIP"), 0.7, 0.7, 0.7)
+      pcall(tooltip.AddLine, tooltip, L("MINIMAP_DRAG_HINT"), 0.7, 0.7, 0.7)
       pcall(tooltip.Show, tooltip)
     end
   end)

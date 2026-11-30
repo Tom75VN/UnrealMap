@@ -348,27 +348,35 @@ local OVERLAY_FILE_PREFIXED = {
 
 -- Keep only the active map's basename lookup. The geometry catalog is bounded,
 -- but duplicating every overlay name at startup wastes memory for maps that
--- are not being viewed.
+-- are not being viewed. Per lowercase native basename: the HD path, and that
+-- path normalized (NormalizePath's form) for comparing against GetTexture.
+-- Built once per map switch into the same two tables.
 local overlayLookupMap
-local overlayLookup = {}
-local function OverlayNames(mapName)
-  if overlayLookupMap == mapName then return overlayLookup end
+local overlayPath, overlayPathNorm = {}, {}
+local function OverlayPaths(mapName)
+  if overlayLookupMap == mapName then return overlayPath, overlayPathNorm end
   local key
-  for key in pairs(overlayLookup) do overlayLookup[key] = nil end
+  for key in pairs(overlayPath) do
+    overlayPath[key] = nil
+    overlayPathNorm[key] = nil
+  end
   local names = MAP_OVERLAYS[mapName] or {}
   local prefixed = OVERLAY_FILE_PREFIXED[mapName]
+  local root = AssetRoot(mapName)
   local i
   for i = 1, table.getn(names) do
     local key = string.lower(names[i])
     local stem = string.gsub(key, "%d+$", "")
-    if prefixed and prefixed[stem] then
-      overlayLookup[key] = mapName .. names[i]
-    else
-      overlayLookup[key] = names[i]
+    local file = names[i]
+    if prefixed and prefixed[stem] then file = mapName .. file end
+    if root then
+      local path = root .. "\\" .. file
+      overlayPath[key] = path
+      overlayPathNorm[key] = string.lower((string.gsub(path, "\\", "/")))
     end
   end
   overlayLookupMap = mapName
-  return overlayLookup
+  return overlayPath, overlayPathNorm
 end
 
 local activeMap
@@ -423,10 +431,55 @@ local function NormalizePath(path)
   return string.lower(string.gsub(path, "\\", "/"))
 end
 
+-- prefix: one of the normalized constants below.
 local function HasPrefix(path, prefix)
   path = NormalizePath(path)
-  prefix = NormalizePath(prefix)
-  return path and prefix and string.sub(path, 1, string.len(prefix)) == prefix
+  return path and string.sub(path, 1, string.len(prefix)) == prefix
+end
+
+-- Normalized once: the binding checks run several times a second.
+local PATH_PREFIX = {
+  pack = NormalizePath(PACK_PREFIX),
+  native = NormalizePath("Interface\\WorldMap\\"),
+}
+
+-- The client's tile and overlay regions, looked up by a name built once.
+-- Tiles exist with the map; overlays are created by the native updater as
+-- a map needs them, so a missing one is looked up again later. Regions are
+-- never destroyed: at most TILE_COUNT + MAX_OVERLAY_TILES entries.
+local mapRegions = { tiles = nil, overlays = {}, overlayNames = {} }
+do
+  local i
+  for i = 1, MAX_OVERLAY_TILES do
+    mapRegions.overlayNames[i] = "WorldMapOverlay" .. i
+  end
+end
+
+local function OverlayRegion(i)
+  local region = mapRegions.overlays[i]
+  if not region then
+    region = _G[mapRegions.overlayNames[i]]
+    if region then mapRegions.overlays[i] = region end
+  end
+  return region
+end
+
+-- The asset map's twelve HD tile paths and their normalized form, built
+-- once per map switch into the same two arrays. Pack presence and version
+-- are fixed for the session, so the paths depend on the map alone.
+local tilePaths = { map = nil, path = {}, norm = {} }
+local function TilePaths(assetMapName)
+  if tilePaths.map ~= assetMapName then
+    local root = AssetTileRoot(assetMapName) .. "\\" .. AssetTileStem(assetMapName)
+    local i
+    for i = 1, TILE_COUNT do
+      local path = root .. i
+      tilePaths.path[i] = path
+      tilePaths.norm[i] = NormalizePath(path)
+    end
+    tilePaths.map = assetMapName
+  end
+  return tilePaths.path, tilePaths.norm
 end
 
 local function TextureBasename(path)
@@ -439,6 +492,12 @@ local function SafeTexture(region)
   if not region or type(region.GetTexture) ~= "function" then return nil end
   local ok, value = pcall(region.GetTexture, region)
   return ok and value or nil
+end
+
+-- True when the region's texture is the path (raw or normalized form).
+local function HoldsPath(region, path, norm)
+  local current = SafeTexture(region)
+  return current == path or NormalizePath(current) == norm
 end
 
 local function IsShown(object)
@@ -484,7 +543,9 @@ local function RestoreDungeonWorldLayer()
   dungeonWorldLayerBaseline = nil
 end
 
+-- Read-only for callers; built once all twelve tiles exist.
 local function ResolveTiles()
+  if mapRegions.tiles then return mapRegions.tiles end
   local tiles = {}
   local i
   for i = 1, TILE_COUNT do
@@ -494,6 +555,7 @@ local function ResolveTiles()
     end
     tiles[i] = tile
   end
+  mapRegions.tiles = tiles
   return tiles
 end
 
@@ -649,8 +711,15 @@ local function RememberOutdoorContext()
   end
 end
 
+-- The instance maps SelectedMap last read. Reading them scans every location
+-- text against every instance name, so the open map's per-frame driver uses
+-- this copy; it is read again on each rebind tick (DRIVER_INTERVAL), map
+-- update and map open, and after any stored change (Store*Map).
+local instanceContext = { valid = false, dungeon = nil, raid = nil }
+
 local function StoreDungeonMap(mapName)
   if mapName and not IsDungeonMap(mapName) then return false end
+  instanceContext.valid = false
   activeDungeonMap = mapName
   Database().activeDungeonMap = mapName
   return true
@@ -666,6 +735,7 @@ end
 
 local function StoreRaidMap(mapName)
   if mapName and not IsRaidMap(mapName) then return false end
+  instanceContext.valid = false
   activeRaidMap = mapName
   Database().activeRaidMap = mapName
   return true
@@ -752,22 +822,27 @@ end
 local function HasActiveOverlayTexture()
   local i
   for i = 1, MAX_OVERLAY_TILES do
-    local overlay = _G["WorldMapOverlay" .. i]
-    local texture = SafeTexture(overlay)
+    local texture = SafeTexture(OverlayRegion(i))
     if type(texture) == "string" and texture ~= "" then return true end
   end
   return false
 end
 
 local function HasHDBaseTile()
-  return HasPrefix(SafeTexture(_G["WorldMapDetailTile1"]), PACK_PREFIX)
+  return HasPrefix(SafeTexture(_G["WorldMapDetailTile1"]), PATH_PREFIX.pack)
 end
 
-local function SelectedMap()
-  local dungeonMap = RefreshDungeonContext()
-  if dungeonMap then return dungeonMap end
-  local raidMap = RefreshRaidContext()
-  if raidMap then return raidMap end
+-- refresh: read the instance context again instead of the cached copy.
+local function SelectedMap(refresh)
+  local context = instanceContext
+  if refresh or not context.valid then
+    local dungeonMap = RefreshDungeonContext()
+    context.dungeon = dungeonMap
+    context.raid = not dungeonMap and RefreshRaidContext() or nil
+    context.valid = true
+  end
+  if context.dungeon then return context.dungeon end
+  if context.raid then return context.raid end
   local name = CurrentMapName()
   if IsSupportedMap(name) then return name end
   if activeMap and not IsInstanceMap(activeMap) and HasHDBaseTile() then
@@ -777,8 +852,8 @@ local function SelectedMap()
 end
 
 -- A map whose pack is missing stays native.
-local function BindingMap()
-  local mapName = SelectedMap()
+local function BindingMap(refresh)
+  local mapName = SelectedMap(refresh)
   if mapName and MapPacksInstalled(mapName) then return mapName end
   return nil
 end
@@ -823,12 +898,10 @@ local function CityTilesReady(mapName)
   end
   local tiles = ResolveTiles()
   if not tiles then return false end
-  local root = AssetTileRoot(assetMapName) .. "\\" .. AssetTileStem(assetMapName)
+  local paths, norms = TilePaths(assetMapName)
   local i
   for i = 1, TILE_COUNT do
-    if NormalizePath(SafeTexture(tiles[i])) ~= NormalizePath(root .. i) then
-      return false
-    end
+    if not HoldsPath(tiles[i], paths[i], norms[i]) then return false end
   end
   return true
 end
@@ -851,16 +924,16 @@ local function ClearBindings(keepConcealed)
   local i
   if tiles then
     for i = 1, TILE_COUNT do
-      if HasPrefix(SafeTexture(tiles[i]), PACK_PREFIX) then
+      if HasPrefix(SafeTexture(tiles[i]), PATH_PREFIX.pack) then
         pcall(tiles[i].SetTexture, tiles[i], "")
       end
     end
   end
 
   for i = 1, MAX_OVERLAY_TILES do
-    local overlay = _G["WorldMapOverlay" .. i]
+    local overlay = OverlayRegion(i)
     if overlay and type(overlay.SetTexture) == "function"
-        and HasPrefix(SafeTexture(overlay), PACK_PREFIX) then
+        and HasPrefix(SafeTexture(overlay), PATH_PREFIX.pack) then
       pcall(overlay.SetTexture, overlay, "")
     end
   end
@@ -871,20 +944,17 @@ end
 
 local function ApplyOverlays(mapName)
   if not overlayReplacementEnabled then return 0 end
-  local assetMapName = AssetMapName(mapName)
-  local names = OverlayNames(assetMapName)
-  local root = AssetRoot(assetMapName) .. "\\"
+  local paths, norms = OverlayPaths(AssetMapName(mapName))
   local bound = 0
   local i
   for i = 1, MAX_OVERLAY_TILES do
-    local overlay = _G["WorldMapOverlay" .. i]
+    local overlay = OverlayRegion(i)
     if overlay and type(overlay.SetTexture) == "function" then
-      local current = SafeTexture(overlay)
-      local basename = TextureBasename(current)
-      local replacement = basename and names[basename] or nil
-      if replacement then
-        local path = root .. replacement
-        if NormalizePath(current) ~= NormalizePath(path) then
+      local current = NormalizePath(SafeTexture(overlay))
+      local basename = current and string.match(current, "([^/]+)$")
+      local path = basename and paths[basename] or nil
+      if path then
+        if current ~= norms[basename] then
           pcall(overlay.SetTexture, overlay, path)
         end
         bound = bound + 1
@@ -896,7 +966,7 @@ end
 
 local function ApplyReplacement(force)
   if not presentationActive and not force then return false end
-  local mapName = BindingMap()
+  local mapName = BindingMap(true)
   if not mapName then
     ClearBindings()
     return false
@@ -907,9 +977,9 @@ local function ApplyReplacement(force)
   if activeMap and activeMap ~= mapName then
     local i
     for i = 1, MAX_OVERLAY_TILES do
-      local overlay = _G["WorldMapOverlay" .. i]
+      local overlay = OverlayRegion(i)
       if overlay and type(overlay.SetTexture) == "function" and not IsShown(overlay)
-          and HasPrefix(SafeTexture(overlay), PACK_PREFIX) then
+          and HasPrefix(SafeTexture(overlay), PATH_PREFIX.pack) then
         pcall(overlay.SetTexture, overlay, "")
       end
     end
@@ -923,12 +993,11 @@ local function ApplyReplacement(force)
   end
 
   local assetMapName = AssetMapName(mapName)
-  local root = AssetTileRoot(assetMapName) .. "\\" .. AssetTileStem(assetMapName)
+  local paths, norms = TilePaths(assetMapName)
   local i
   for i = 1, TILE_COUNT do
-    local path = root .. i
-    if NormalizePath(SafeTexture(tiles[i])) ~= NormalizePath(path) then
-      pcall(tiles[i].SetTexture, tiles[i], path)
+    if not HoldsPath(tiles[i], paths[i], norms[i]) then
+      pcall(tiles[i].SetTexture, tiles[i], paths[i])
     end
   end
   ApplyOverlays(mapName)
@@ -987,7 +1056,8 @@ end
 
 local function StartDriver(deferApply)
   if deferApply then
-    local mapName = BindingMap()
+    -- The instance context is read again when the map opens.
+    local mapName = BindingMap(not presentationActive)
     -- Tiles the update redirect already bound to HD need no concealing.
     if not CityTilesReady(mapName) then ConcealCityTiles(mapName) end
     -- Suspend before the first driver tick so no continent hover can flash.
@@ -1040,20 +1110,22 @@ end
 -- the mobile client) and no native texture memory for the map. Each tile and
 -- overlay region is wrapped once (at most TILE_COUNT + MAX_OVERLAY_TILES);
 -- outside the update every call passes through unchanged.
-local redirect = { map = nil, wrapped = {} }
+-- updating: inside the client's update. overlayRead: GetMapOverlayInfo ran
+-- there, so the driver starts once after it instead of once per overlay.
+local redirect = { map = nil, wrapped = {}, updating = false, overlayRead = false }
 
 -- Either slash: the fog reveal's own overlay paths use "/" (GetMapOverlayInfo
 -- below), and missing them drew the native unexplored pieces first (user
 -- report 2026-11-28: a flicker on zone open with fog of war off).
 function redirect.IsNative(path)
-  return HasPrefix(path, "Interface\\WorldMap\\")
+  return HasPrefix(path, PATH_PREFIX.native)
 end
 
 function redirect.Tile(path, index)
   local mapName = redirect.map
   if not mapName or not redirect.IsNative(path) then return path end
-  local asset = AssetMapName(mapName)
-  return AssetTileRoot(asset) .. "\\" .. AssetTileStem(asset) .. index
+  local paths = TilePaths(AssetMapName(mapName))
+  return paths[index] or path
 end
 
 function redirect.Overlay(path)
@@ -1061,11 +1133,9 @@ function redirect.Overlay(path)
   if not mapName or not overlayReplacementEnabled or not redirect.IsNative(path) then
     return path
   end
-  local asset = AssetMapName(mapName)
   local basename = TextureBasename(path)
-  local replacement = basename and OverlayNames(asset)[basename] or nil
-  if not replacement then return path end
-  return AssetRoot(asset) .. "\\" .. replacement
+  local paths = OverlayPaths(AssetMapName(mapName))
+  return basename and paths[basename] or path
 end
 
 function redirect.Wrap(region, map, index)
@@ -1085,18 +1155,24 @@ function redirect.WrapRegions()
     redirect.Wrap(_G["WorldMapDetailTile" .. i], redirect.Tile, i)
   end
   for i = 1, MAX_OVERLAY_TILES do
-    redirect.Wrap(_G["WorldMapOverlay" .. i], redirect.Overlay, nil)
+    redirect.Wrap(OverlayRegion(i), redirect.Overlay, nil)
   end
 end
 
 -- Runs the client's update with the redirect on for the map it draws.
 function redirect.Update(update)
   redirect.WrapRegions()
-  redirect.map = IsWorldMapVisible() and BindingMap() or nil
+  -- A map update may change the instance context (a dungeon map opened).
+  redirect.map = IsWorldMapVisible() and BindingMap(true) or nil
+  redirect.updating, redirect.overlayRead = true, false
   local ok, failure = pcall(update)
-  redirect.map = nil
+  redirect.map, redirect.updating = nil, false
   -- Overlay regions the update created are wrapped for the next one.
   redirect.WrapRegions()
+  if redirect.overlayRead then
+    redirect.overlayRead = false
+    redirect.StartForOverlays()
+  end
   if not ok then error(failure, 0) end
 end
 
@@ -1190,11 +1266,21 @@ if type(nativeGetNumMapOverlays) == "function" then
   end
 end
 
+-- Reading overlays is a map being drawn: the driver starts for a supported
+-- map. Inside the client's update this runs once, after it (redirect.Update).
+function redirect.StartForOverlays()
+  local currentMap = CurrentMapName()
+  if IsSupportedMap(currentMap) and MapPacksInstalled(currentMap) then
+    StartDriver(true)
+  end
+end
+
 if type(nativeGetMapOverlayInfo) == "function" then
   _G["GetMapOverlayInfo"] = function(index)
-    local currentMap = CurrentMapName()
-    if IsSupportedMap(currentMap) and MapPacksInstalled(currentMap) then
-      StartDriver(true)
+    if redirect.updating then
+      redirect.overlayRead = true
+    else
+      redirect.StartForOverlays()
     end
     if IsFogRevealEnabled() and type(index) == "number" then
       local nativeCount = NativeOverlayCount()
@@ -1340,7 +1426,7 @@ RefreshDungeonContext()
 RefreshRaidContext()
 
 unrealMap = {
-  version = "1.1.0",
+  version = "1.1.1",
   ApplyReplacement = ApplyReplacement,
   BindNow = BindNow,
   ClearBindings = ClearBindings,
