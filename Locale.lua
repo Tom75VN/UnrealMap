@@ -6,10 +6,10 @@ the language selection that drives it. Same contract as UnrealQuest's
 Core/Locale.lua, scaled down to three languages:
 
   * unrealUI installed -> unrealMap follows unrealUI's language and shows no
-    flag selector of its own. A language unrealUI offers but this addon does
+    selector of its own. A language unrealUI offers but this addon does
     not carry (French) falls back to English.
   * unrealUI absent -> unrealMap's own stored language (unrealMapDB.language),
-    picked with the flag row in the top-right of its own settings window.
+    picked with the dropdown on the General tab of its own settings window.
 
 Neither case is a dependency. unrealUI is detected by the same POLL that
 Settings.lua uses for its host (no load order, IsAddOnLoaded or ADDON_LOADED
@@ -31,8 +31,8 @@ Flag texture paths carry backslashes and are rebuilt here, never persisted.
 
 Locales/*.lua are UTF-8 without a BOM. Cyrillic and CJK rendering depends on
 the client's own font (fonts.setfont_silent_failure); the selector stays
-usable in every language because its choices are flags with an ASCII badge
-fallback.
+usable in every language because its choices start with a flag and an ASCII
+code.
 ]]
 
 local DEFAULT_LANGUAGE = "enUS"

@@ -8,9 +8,10 @@ UnrealQuest's Core/Settings.lua, scaled down to two pages: General, and Packs
   * If unrealUI is installed, the pages are registered with its settings window
     (U.RegisterSettingsTab) and use its shared checkbox component, so they look
     and open like every other unrealUI page.
-  * Otherwise unrealMap builds its own small window and hands the same builder
-    its content frame, both sections stacked on one page, with a button beside
-    the minimap to open it.
+  * Otherwise unrealMap builds its own window, the one UnrealQuest builds
+    without unrealUI (user request, 2026-11-30): the metal housing around
+    unrealUI's settings surfaces, General and Packs as tabs, and on the mobile
+    client the whole screen. A button beside the minimap opens it.
 
 Neither addon depends on the other. unrealUI is detected by POLLING for the
 UnrealUI global and type-checking RegisterSettingsTab, not by load order,
@@ -21,8 +22,8 @@ Nothing here touches map textures; the page only writes unrealMapDB and calls
 the unrealMap API.
 
 Language (Locale.lua) follows the same split: under unrealUI the page is drawn
-in unrealUI's language and has no selector; standalone, the window header
-carries an EN / CN / RU flag row. The same poll settles both decisions.
+in unrealUI's language and has no selector; standalone, the General tab ends
+with a language dropdown. The same poll settles both decisions.
 Every label is translated when it is built; a language change asks for a
 /reload instead of rebuilding anything.
 ]]
@@ -57,19 +58,25 @@ local MINIMAP_BUTTON_NAME = "unrealMapMinimapButton"
 local LOGO_TEXTURE = "Interface\\AddOns\\unrealMap\\Media\\Textures\\UI\\uM_logo"
 local PLAIN_TEXTURE = "Interface\\Buttons\\WHITE8X8"
 
--- Standalone window metrics, the same header/footer/padding UnrealQuest uses.
-local HEADER_HEIGHT = 32
+-- Standalone window metrics, UnrealQuest's: its header (38, mobile 53), footer
+-- and padding. WINDOW_INSET is the metal housing's border, where the page's
+-- plate starts; HOUSING_INSET its inner edge, where the visible header starts.
+local HEADER_HEIGHT = 38
 local FOOTER_HEIGHT = 46
 local PADDING = 12
-local CONTENT_WIDTH = 440
-local CONTENT_HEIGHT = 152
-local TEXT_WIDTH = CONTENT_WIDTH - 12
+local CONTENT_WIDTH = 496
+local CONTENT_HEIGHT = 180
+local WINDOW_INSET = 8
+local HOUSING_INSET = 5
+local TEXT_MARGIN = 12
+-- The page's text width under unrealUI; the standalone page takes its own
+-- window's (standaloneLayout).
+local TEXT_WIDTH = 428
 local PACK_HEADER_GAP = 12
 local PACK_ROW_HEIGHT = 46
 local PACK_ICON_SIZE = 18
 local PACK_NOTICE_SIZE = 16
 local PACK_STATUS_WIDTH = 92
-local PACK_STATUS_LEFT = TEXT_WIDTH - PACK_STATUS_WIDTH - PACK_ICON_SIZE - 6
 local PACK_COUNT_WIDTH = 200
 local NOTE_INDENT = 20
 local CHECKBOX_SIZE = 14
@@ -95,18 +102,59 @@ local MINIMAP_RING = {
   mobileFaceX = 4.5,
   mobileFaceY = -4,
 }
-local TITLE_LOGO_SIZE = 20
-local TITLE_LOGO_GAP = 5
+local TITLE_LOGO_SIZE = 26
+local TITLE_LOGO_GAP = 6
 
--- Standalone language flags, unrealUI/UnrealQuest's header row: opacity alone
--- marks the selection (full when active, dim when idle, near-full on hover).
-local FLAG_WIDTH = 18
-local FLAG_HEIGHT = 14
-local FLAG_GAP = 3
-local FLAG_RIGHT_INSET = 12
-local FLAG_SHADE_SELECTED = 1
-local FLAG_SHADE_IDLE = 0.3
-local FLAG_SHADE_HOVER = 0.95
+-- The standalone tab strip and language dropdown, UnrealQuest's.
+local TAB_TOP = 7
+local TAB_HEIGHT = 20
+local TAB_GAP = 6
+local TAB_BOTTOM = 12
+local DROPDOWN = {
+  path = UI_TEXTURES .. "unrealmap-dropdown-menu",
+  sheet = 512,
+  width = 200, height = 22, rowHeight = 20,
+  iconWidth = 16, iconHeight = 12, iconGap = 5,
+  -- common-dropdown-c-button states, in texels, and its stretched caps.
+  normal = { 431, 509, 1, 79 },
+  hover = { 401, 479, 85, 163 },
+  open = { 1, 79, 425, 503 },
+  cap = 22,
+  -- The bed's drawn height over the button's (Forever: 39 around 25).
+  bedRatio = 39 / 25,
+  arrow = { 321, 345, 165, 175 },
+  arrowWidth = 12, arrowHeight = 5, arrowY = -5,
+  textInset = 10, rowInset = 6, menuGap = 4, levelRaise = 40,
+  textColor = { 1.00, 0.82, 0.00 },
+  rowHover = { 0.35, 0.55, 1.0, 0.16 },
+  rowSelectedAlpha = 0.16,
+}
+
+-- unrealUI's settings surfaces: the panel fill and Forever's
+-- Options_InnerFrame recessed plate, a nine-slice of its rims, corners and
+-- page field (manifest ui.settingsplate).
+local PANEL_FILL = { 0.110, 0.153, 0.188, 0.95 }
+local PLATE = {
+  path = UI_TEXTURES .. "unrealmap-options-plate",
+  sheet = 1024,
+  originX = 1, originY = 150,
+  width = 886, height = 618,
+  left = 8, fieldLeft = 210, right = 30,
+  top = 8, bottom = 8,
+}
+
+-- Mobile: the window covers the screen and the page is laid out up to twice
+-- as big, held to what the screen's height allows; touch controls a little
+-- bigger still. designHeight is the tallest tab in desktop units.
+local MOBILE_LAYOUT = {
+  maxScale = 2,
+  controlBoost = 1.1,
+  designHeight = 320,
+  footer = 12,
+  padding = 40,
+  tabHeight = 28, tabMinHeight = 48,
+  tabText = 13, tabMinText = 22,
+}
 
 -- IsAndroidClient is the only mobile build check the client documents.
 local function IsMobileClient()
@@ -115,17 +163,15 @@ local function IsMobileClient()
   return ok and mobile and mobile ~= 0 and true or false
 end
 
--- Mobile header: doubled flags in a taller bar, and a square close button in
--- the top right corner, overlapping the frame border, that the flags make room
--- for (0: no such button).
+-- Mobile header: a square close button in the top right corner, overlapping
+-- the frame border (0: no such button). The full-screen window has no room
+-- past its edges: the X fills the header's visible band instead (BuildWindow).
 local HEADER_CLOSE_SIZE = 0
 -- How far that button reaches past the window's top and right edges.
 local HEADER_CLOSE_OVERHANG = 12
 if IsMobileClient() then
-  HEADER_HEIGHT = 44
+  HEADER_HEIGHT = 53
   HEADER_CLOSE_SIZE = 44
-  FLAG_WIDTH, FLAG_HEIGHT, FLAG_GAP = FLAG_WIDTH * 2, FLAG_HEIGHT * 2, FLAG_GAP * 2
-  FLAG_RIGHT_INSET = HEADER_CLOSE_SIZE - HEADER_CLOSE_OVERHANG + FLAG_RIGHT_INSET
 end
 
 -- The square red close X of SupportPopup.lua's button atlas (512x2048): the
@@ -156,8 +202,8 @@ local ACCENT_HEX = "f5ae0a"
 local INSTALLED = { 0.36, 0.84, 0.28 }
 local INSTALLED_HEX = "5cd648"
 local RULE = { 0.24, 0.24, 0.24, 1.00 }
-local BACKGROUND = { 0.06, 0.06, 0.06 }
-local BORDER = { 0.16, 0.16, 0.16, 1.00 }
+local TAB_FILL = { 0.06, 0.06, 0.06, 0.85 }
+local TAB_BORDER = { 0.16, 0.16, 0.16, 1.00 }
 local NOTE_GREY = 0.70
 
 local DEFAULTS = {
@@ -171,9 +217,13 @@ local hostPageId      -- the page unrealUI opens: the group's page or the tab
 local Close, Toggle   -- defined with the window lifecycle below
 local hostWaited = 0
 local window, content
-local page            -- the standalone page: { widgets = {}, refresh = fn }
+-- The standalone page: { refresh, groups = { id = widgets }, tabs = { id = tab } }.
+local page
 local chrome = {}     -- standalone window parts shown/hidden explicitly
-local flagButtons = {} -- standalone language flags, created once with the window
+local activeTab = "general"
+local fullScreen = false -- the mobile window covering the screen
+-- The standalone page's width and scale, set with the window (BuildWindow).
+local standaloneLayout = { textWidth = CONTENT_WIDTH - TEXT_MARGIN, scale = 1, control = 1 }
 local minimapButton
 
 -- Saved settings ------------------------------------------------------------
@@ -254,11 +304,45 @@ local function Solid(parent, layer, r, g, b, a)
   return texture
 end
 
--- 1px edges drawn as textures; this client does not rasterize fractional
--- backdrop edges.
+-- The mobile full-screen page's text: `scale` times each template's desktop
+-- size, on its own face. FontString:SetFont first, then a Font object of its
+-- own (fonts.setfont_silent_failure). nil: every label keeps its template.
+local pageText = {
+  scale = nil,
+  count = 0,
+  sizes = { GameFontNormal = 12, GameFontHighlight = 12,
+            GameFontNormalSmall = 10, GameFontHighlightSmall = 10 },
+}
+
+local function SizeLabel(label, height)
+  if not label then return end
+  height = math.floor(height + 0.5)
+  local path = "Fonts\\FRIZQT__.TTF"
+  if type(label.GetFont) == "function" then
+    local ok, read = pcall(label.GetFont, label)
+    if ok and type(read) == "string" and string.find(string.lower(read), "^fonts[\\/]") then
+      path = read
+    end
+  end
+  if type(label.SetFont) == "function" then
+    local ok, accepted = pcall(label.SetFont, label, path, height)
+    if ok and accepted ~= false then return end
+  end
+  if type(CreateFont) ~= "function" or type(label.SetFontObject) ~= "function" then return end
+  pageText.count = pageText.count + 1
+  local ok, font = pcall(CreateFont, "unrealMapSettingsFont" .. pageText.count)
+  if ok and font and pcall(font.SetFont, font, path, height) then
+    pcall(label.SetFontObject, label, font)
+  end
+end
+
 local function FontString(parent, template, x, y, width, text, grey)
   local ok, label = pcall(parent.CreateFontString, parent, nil, "OVERLAY", template)
   if not ok or not label then return nil end
+  -- Before any text is set or measured: the page reads its height.
+  if pageText.scale then
+    SizeLabel(label, (pageText.sizes[template] or 10) * pageText.scale)
+  end
   pcall(label.SetPoint, label, "TOPLEFT", parent, "TOPLEFT", x, y)
   pcall(label.SetJustifyH, label, "LEFT")
   if width then pcall(label.SetWidth, label, width) end
@@ -268,14 +352,14 @@ local function FontString(parent, template, x, y, width, text, grey)
   return label
 end
 
--- The standalone checkbox: the Modern WoW box and gold tick. Twice the size
--- on mobile.
+-- The standalone checkbox: the Modern WoW box and gold tick. Bigger on the
+-- mobile page (standaloneLayout).
 local function CreateFlatCheckbox(parent, name, text, x, y, width, onChange)
   local ok, box = pcall(CreateFrame, "Button", name, parent)
   if not ok or not box then return nil end
-  local scale = IsMobileClient() and 2 or 1
-  pcall(box.SetWidth, box, CHECKBOX_SIZE * scale)
-  pcall(box.SetHeight, box, CHECKBOX_SIZE * scale)
+  local size = math.floor(CHECKBOX_SIZE * standaloneLayout.control + 0.5)
+  pcall(box.SetWidth, box, size)
+  pcall(box.SetHeight, box, size)
   pcall(box.SetPoint, box, "TOPLEFT", parent, "TOPLEFT", x, y)
   pcall(box.EnableMouse, box, true)
   pcall(box.RegisterForClicks, box, "LeftButtonUp")
@@ -316,12 +400,17 @@ end
 -- on every open. The standalone window honours the same contract.
 --
 -- sections selects what the page holds: { general = true, packs = true }.
--- The third return value is the page's bottom offset, used to size the
--- standalone window.
+-- startY is the standalone tab's first offset. The third return value is the
+-- page's bottom offset, used to size the standalone window.
 
-local function BuildPage(parent, standalone, sections)
+local CreateDropdown -- defined with the standalone widgets below
+
+local function BuildPage(parent, standalone, sections, startY)
   local widgets, syncs = {}, {}
-  local y = standalone and -10 or 0
+  local y = startY or 0
+  local scale = standalone and standaloneLayout.scale or 1
+  local textWidth = standalone and standaloneLayout.textWidth or TEXT_WIDTH
+  local function S(value) return math.floor(value * scale + 0.5) end
   -- Where option notes start and how tall an option row is; both grow with
   -- the standalone checkbox (see CreateFlatCheckbox).
   local noteIndent, rowHeight = NOTE_INDENT, 18
@@ -346,7 +435,7 @@ local function BuildPage(parent, standalone, sections)
       local ok, created = pcall(hostUI.CreateCheckbox, parent, {
         name = WINDOW_NAME .. key,
         text = text,
-        textWidth = TEXT_WIDTH - NOTE_INDENT,
+        textWidth = textWidth - NOTE_INDENT,
         value = Setting(key) and true or false,
         onChange = Changed,
       })
@@ -357,11 +446,12 @@ local function BuildPage(parent, standalone, sections)
       end
     end
     if not control then
-      if IsMobileClient() then
-        noteIndent, rowHeight = NOTE_INDENT + CHECKBOX_SIZE, 18 + CHECKBOX_SIZE
+      if standalone then
+        noteIndent = math.floor(CHECKBOX_SIZE * standaloneLayout.control + 0.5) + 6
+        rowHeight = S(18)
       end
       control = CreateFlatCheckbox(parent, WINDOW_NAME .. key, text, 0, y,
-        TEXT_WIDTH - noteIndent, Changed)
+        textWidth - noteIndent, Changed)
       if not control then return end
       Add(control.box)
     end
@@ -380,14 +470,14 @@ local function BuildPage(parent, standalone, sections)
 
   local function Note(text)
     local label = Add(FontString(parent, "GameFontHighlightSmall", noteIndent, y,
-      TEXT_WIDTH - noteIndent, text, NOTE_GREY))
-    y = y - Measured(label, 26) - 12
+      textWidth - noteIndent, text, NOTE_GREY))
+    y = y - Measured(label, S(26)) - S(12)
   end
 
   local function Heading(text)
     local heading = Add(FontString(parent, "GameFontNormal", 0, y, nil, text))
     if heading then pcall(heading.SetTextColor, heading, ACCENT[1], ACCENT[2], ACCENT[3]) end
-    y = y - 22
+    y = y - S(22)
   end
 
   -- A 1px separator across the text column at the current offset.
@@ -395,7 +485,7 @@ local function BuildPage(parent, standalone, sections)
     local rule = Add(Solid(parent, "ARTWORK", RULE[1], RULE[2], RULE[3], RULE[4]))
     if rule then
       pcall(rule.SetPoint, rule, "TOPLEFT", parent, "TOPLEFT", 0, y)
-      pcall(rule.SetWidth, rule, TEXT_WIDTH)
+      pcall(rule.SetWidth, rule, textWidth)
       pcall(rule.SetHeight, rule, 1)
     end
     y = y - 1
@@ -422,25 +512,26 @@ local function BuildPage(parent, standalone, sections)
   local function PackRow(pack)
     local info = PACK_INFO[pack]
     local top = y
-    local textWidth = PACK_STATUS_LEFT - 8
+    local iconSize, statusWidth = S(PACK_ICON_SIZE), S(PACK_STATUS_WIDTH)
+    local statusLeft = textWidth - statusWidth - iconSize - 6
+    local nameWidth = statusLeft - 8
     local packName = info and L(info.name) or pack
-    local title = Add(FontString(parent, "GameFontHighlight", 0, top - 8, textWidth, packName))
-    local height = PACK_ROW_HEIGHT
+    local title = Add(FontString(parent, "GameFontHighlight", 0, top - S(8), nameWidth, packName))
+    local height = S(PACK_ROW_HEIGHT)
     if info then
-      local note = Add(FontString(parent, "GameFontHighlightSmall", NOTE_INDENT, top - 26,
-        textWidth - NOTE_INDENT, L(info.note), NOTE_GREY))
-      local needed = 26 + Measured(note, 12) + 9
+      local note = Add(FontString(parent, "GameFontHighlightSmall", S(NOTE_INDENT), top - S(26),
+        nameWidth - S(NOTE_INDENT), L(info.note), NOTE_GREY))
+      local needed = S(26) + Measured(note, S(12)) + S(9)
       if needed > height then height = needed end
     end
     -- Whole pixels, so the icon is not resampled between screen pixels.
     local middle = math.floor(top - height / 2)
-    local icon = Icon(PACK_ICON_MISSING, PACK_STATUS_LEFT, middle + PACK_ICON_SIZE / 2,
-      PACK_ICON_SIZE)
-    local status = Add(FontString(parent, "GameFontHighlightSmall", 0, 0, PACK_STATUS_WIDTH, ""))
+    local icon = Icon(PACK_ICON_MISSING, statusLeft, middle + iconSize / 2, iconSize)
+    local status = Add(FontString(parent, "GameFontHighlightSmall", 0, 0, statusWidth, ""))
     if status then
       pcall(status.ClearAllPoints, status)
       pcall(status.SetPoint, status, "LEFT", parent, "TOPLEFT",
-        PACK_STATUS_LEFT + PACK_ICON_SIZE + 6, middle)
+        statusLeft + iconSize + 6, middle)
     end
     y = top - height
     Rule()
@@ -488,20 +579,55 @@ local function BuildPage(parent, standalone, sections)
         Store("minimapButton", checked and true or false)
         Show(minimapButton, checked)
       end)
+
+      -- Standalone only: with unrealUI the language is set there. Each entry
+      -- starts with its ASCII code, so a player in a language the client font
+      -- cannot draw still finds the way back.
+      if not unrealMapLocale.IsFollowingUnrealUI() then
+        y = y - S(8)
+        local label = Add(FontString(parent, "GameFontHighlightSmall", 0, y, textWidth,
+          L("SETTINGS_LANGUAGE"), NOTE_GREY))
+        y = y - Measured(label, S(13)) - S(6)
+        local items, languages, i = {}, unrealMapLocale.GetLanguages()
+        for i = 1, table.getn(languages) do
+          local entry = languages[i]
+          items[i] = { value = entry.code, text = entry.short .. "  " .. entry.label,
+                       icon = unrealMapLocale.FlagTexture(entry.code) }
+        end
+        local control = CreateDropdown(parent, WINDOW_NAME .. "Language", items, 0, y,
+          function(code)
+            if not unrealMapLocale.SetLanguage(code) then return end
+            -- Printed in the language just chosen: an unreadable line is the
+            -- fastest sign the client font lacks its glyphs.
+            Print(L("SETTINGS_LANGUAGE_CHANGED", unrealMapLocale.GetLanguageLabel(code)))
+            Print(L("SETTINGS_LANGUAGE_RELOAD"))
+          end)
+        if control then
+          Add(control)
+          y = y - control.height - S(8)
+          table.insert(syncs, function() control.SetValue(unrealMapLocale.GetLanguage()) end)
+        end
+      end
     end
   end
 
   if sections.packs then
     -- Gap above the header: clear of the host's title rule on its own page,
-    -- or of the General options when stacked below them.
-    if sections.general then y = y - 14 else y = y - PACK_HEADER_GAP end
+    -- or of the General options when stacked below them. The standalone tab
+    -- strip leaves its own.
+    if sections.general then
+      y = y - 14
+    elseif not standalone then
+      y = y - PACK_HEADER_GAP
+    end
     local packs = unrealMap and type(unrealMap.GetPacks) == "function"
       and unrealMap.GetPacks() or {}
     local total = table.getn(packs)
 
     -- Header: the heading on the left, "N of M packs installed" on the right.
+    local countWidth = S(PACK_COUNT_WIDTH)
     local count = Add(FontString(parent, "GameFontHighlightSmall",
-      TEXT_WIDTH - PACK_COUNT_WIDTH, y - 2, PACK_COUNT_WIDTH, "", NOTE_GREY))
+      textWidth - countWidth, y - 2, countWidth, "", NOTE_GREY))
     if count then pcall(count.SetJustifyH, count, "RIGHT") end
     Heading(L("SETTINGS_HEADING_PACKS"))
     Rule()
@@ -519,11 +645,12 @@ local function BuildPage(parent, standalone, sections)
     for i = 1, total do PackRow(packs[i]) end
 
     -- Footer: a notice icon and the install hint, left-aligned.
-    y = y - 12
-    Icon(PACK_ICON_NOTICE, 0, y + 3, PACK_NOTICE_SIZE)
-    local hint = Add(FontString(parent, "GameFontHighlightSmall", PACK_NOTICE_SIZE + 6, y,
-      TEXT_WIDTH - PACK_NOTICE_SIZE - 6, L("SETTINGS_PACKS_NOTE"), NOTE_GREY))
-    y = y - Measured(hint, 12) - 12
+    y = y - S(12)
+    local noticeSize = S(PACK_NOTICE_SIZE)
+    Icon(PACK_ICON_NOTICE, 0, y + S(3), noticeSize)
+    local hint = Add(FontString(parent, "GameFontHighlightSmall", noticeSize + 6, y,
+      textWidth - noticeSize - 6, L("SETTINGS_PACKS_NOTE"), NOTE_GREY))
+    y = y - Measured(hint, S(12)) - S(12)
   end
 
   local function Refresh()
@@ -536,6 +663,12 @@ end
 -- Standalone window ---------------------------------------------------------
 
 local function ApplyStoredPosition()
+  -- The full-screen window covers the screen; the saved spot is left alone.
+  if fullScreen then
+    pcall(window.ClearAllPoints, window)
+    pcall(window.SetPoint, window, "CENTER", UIParent, "CENTER", 0, 0)
+    return
+  end
   local point, x, y = Setting("settingsPoint"), Setting("settingsX"), Setting("settingsY")
   if type(point) ~= "string" or type(x) ~= "number" or type(y) ~= "number" then
     point, x, y = "CENTER", 0, 0
@@ -553,94 +686,325 @@ local function CapturePosition()
   end
 end
 
--- Language flags --------------------------------------------------------------
---
--- Standalone window only: with unrealUI installed the language is set there,
--- and a second selector would be two controls writing one value. A flag whose
--- artwork will not load keeps its ASCII badge, so the way back to a readable
--- language is always visible.
+-- Standalone widgets ----------------------------------------------------------
 
-local function ShadeFlag(button, shade, selected)
-  if button.unrealMapIcon then
-    pcall(button.unrealMapIcon.SetVertexColor, button.unrealMapIcon, 1, 1, 1, shade)
+-- One tab of the strip: a flat box whose outline, wash and label turn to the
+-- accent while selected, the outline alone on hover.
+local function CreateTab(parent, name, text, x, y, width, height, onClick)
+  local ok, button = pcall(CreateFrame, "Button", name, parent)
+  if not ok or not button then return nil end
+  pcall(button.SetWidth, button, width)
+  pcall(button.SetHeight, button, height)
+  pcall(button.SetPoint, button, "TOPLEFT", parent, "TOPLEFT", x, y)
+  pcall(button.EnableMouse, button, true)
+  pcall(button.RegisterForClicks, button, "LeftButtonUp")
+  local fill = Solid(button, "BACKGROUND", TAB_FILL[1], TAB_FILL[2], TAB_FILL[3], TAB_FILL[4])
+  if fill then pcall(fill.SetAllPoints, fill, button) end
+  -- 1px edges drawn as textures; this client does not rasterize fractional
+  -- backdrop edges.
+  local sides = { { "TOPLEFT", "TOPRIGHT", "SetHeight" }, { "BOTTOMLEFT", "BOTTOMRIGHT", "SetHeight" },
+                  { "TOPLEFT", "BOTTOMLEFT", "SetWidth" }, { "TOPRIGHT", "BOTTOMRIGHT", "SetWidth" } }
+  local edges, i = {}
+  for i = 1, 4 do
+    local edge = Solid(button, "BORDER", TAB_BORDER[1], TAB_BORDER[2], TAB_BORDER[3], 1)
+    if edge then
+      pcall(edge.SetPoint, edge, sides[i][1], button, sides[i][1], 0, 0)
+      pcall(edge.SetPoint, edge, sides[i][2], button, sides[i][2], 0, 0)
+      pcall(edge[sides[i][3]], edge, 1)
+      table.insert(edges, edge)
+    end
   end
-  local badge = button.unrealMapBadge
-  if badge then
-    if selected then
-      pcall(badge.SetTextColor, badge, ACCENT[1], ACCENT[2], ACCENT[3])
-    else
-      pcall(badge.SetTextColor, badge, 0.6, 0.6, 0.6)
+  local label = FontString(button, "GameFontHighlightSmall", 0, 0, nil, text)
+  if label then
+    if fullScreen then
+      SizeLabel(label, math.max(MOBILE_LAYOUT.tabText * standaloneLayout.scale,
+        MOBILE_LAYOUT.tabMinText))
+    end
+    pcall(label.ClearAllPoints, label)
+    pcall(label.SetPoint, label, "CENTER", button, "CENTER", 0, -2)
+    pcall(label.SetJustifyH, label, "CENTER")
+  end
+  local tab = { button = button, selected = false }
+  local function Paint(over)
+    local outline = (tab.selected or over) and ACCENT or TAB_BORDER
+    local wash = tab.selected and ACCENT or TAB_FILL
+    local k
+    for k = 1, table.getn(edges) do
+      pcall(edges[k].SetVertexColor, edges[k], outline[1], outline[2], outline[3], 1)
+    end
+    if fill then
+      pcall(fill.SetVertexColor, fill, wash[1], wash[2], wash[3],
+        tab.selected and 0.10 or TAB_FILL[4])
+    end
+    if label then
+      if tab.selected then
+        pcall(label.SetTextColor, label, 0.95, 0.78, 0.12)
+      else
+        pcall(label.SetTextColor, label, 0.90, 0.90, 0.90)
+      end
+    end
+  end
+  tab.SetSelected = function(selected)
+    tab.selected = selected and true or false
+    Paint(false)
+  end
+  pcall(button.SetScript, button, "OnEnter", function() Paint(true) end)
+  pcall(button.SetScript, button, "OnLeave", function() Paint(false) end)
+  pcall(button.SetScript, button, "OnClick", function() onClick() end)
+  Paint(false)
+  return tab
+end
+
+-- The recessed plate the page sits on, between the header and the footer.
+-- left / top / right / bottom: its insets from the frame's edges.
+local function DrawPlate(frame, left, top, right, bottom)
+  local t = PLATE
+  local function U(texel) return (t.originX + texel) / t.sheet end
+  local function V(texel) return (t.originY + texel) / t.sheet end
+  local columns = {
+    { U(0), U(t.left), "LEFT", left, "LEFT", left + t.left },
+    { U(t.fieldLeft), U(t.width - t.right), "LEFT", left + t.left, "RIGHT", -(right + t.right) },
+    { U(t.width - t.right), U(t.width), "RIGHT", -(right + t.right), "RIGHT", -right },
+  }
+  local rows = {
+    { V(0), V(t.top), "TOP", -top, "TOP", -(top + t.top) },
+    { V(t.top), V(t.height - t.bottom), "TOP", -(top + t.top), "BOTTOM", bottom + t.bottom },
+    { V(t.height - t.bottom), V(t.height), "BOTTOM", bottom + t.bottom, "BOTTOM", bottom },
+  }
+  local column, row
+  for column = 1, 3 do
+    for row = 1, 3 do
+      local c, r = columns[column], rows[row]
+      local ok, piece = pcall(frame.CreateTexture, frame, nil, "ARTWORK")
+      if ok and piece then
+        pcall(piece.SetTexture, piece, t.path)
+        pcall(piece.SetTexCoord, piece, c[1], c[2], r[1], r[2])
+        pcall(piece.SetPoint, piece, "TOPLEFT", frame, r[3] .. c[3], c[4], r[4])
+        pcall(piece.SetPoint, piece, "BOTTOMRIGHT", frame, r[5] .. c[5], c[6], r[6])
+      end
     end
   end
 end
 
-local function RefreshLanguageFlags()
-  local active = unrealMapLocale.GetLanguage()
-  local i
-  for i = 1, table.getn(flagButtons) do
-    local button = flagButtons[i]
-    button.unrealMapSelected = button.unrealMapLanguage == active
-    ShadeFlag(button, button.unrealMapSelected and FLAG_SHADE_SELECTED or FLAG_SHADE_IDLE,
-      button.unrealMapSelected)
+-- The language dropdown: Forever's settings dropdown face over a list of rows
+-- on its menu bed, owned regions only. items: { value, text, icon }, the icon
+-- (a flag) drawn before the text. SetRegionShown drives it through
+-- uuiSetShown; parent visibility is not relied on.
+CreateDropdown = function(parent, name, items, x, y, onSelect)
+  local ok, face = pcall(CreateFrame, "Button", name, parent)
+  if not ok or not face then return nil end
+  local menuOk, menu = pcall(CreateFrame, "Frame", name .. "Menu", parent)
+  if not menuOk or not menu then return nil end
+  local art = DROPDOWN
+  local function C(value) return math.floor(value * standaloneLayout.control + 0.5) end
+  local width, height, rowHeight = C(art.width), C(art.height), C(art.rowHeight)
+  local iconWidth, iconHeight, iconGap = C(art.iconWidth), C(art.iconHeight), C(art.iconGap)
+  pcall(face.SetWidth, face, width)
+  pcall(face.SetHeight, face, height)
+  pcall(face.SetPoint, face, "TOPLEFT", parent, "TOPLEFT", x, y)
+  pcall(face.EnableMouse, face, true)
+  pcall(face.RegisterForClicks, face, "LeftButtonUp")
+  local control = { button = face, height = height, rows = {}, open = false, shown = true,
+                    over = false }
+
+  local function Piece(layer)
+    local made, texture = pcall(face.CreateTexture, face, nil, layer)
+    if not made or not texture then return nil end
+    pcall(texture.SetTexture, texture, art.path)
+    return texture
   end
-end
+  local function Cut(texture, x0, x1, y0, y1)
+    if texture then
+      pcall(texture.SetTexCoord, texture, x0 / art.sheet, x1 / art.sheet,
+        y0 / art.sheet, y1 / art.sheet)
+    end
+  end
+  local bed = height * art.bedRatio
+  local overhang = (bed - height) / 2
+  local cap = art.cap * bed / (art.normal[4] - art.normal[3])
+  local left, middle, right = Piece("BACKGROUND"), Piece("BACKGROUND"), Piece("BACKGROUND")
+  pcall(function()
+    left:SetWidth(cap)
+    left:SetHeight(bed)
+    left:SetPoint("TOPLEFT", face, "TOPLEFT", -overhang, overhang)
+    right:SetWidth(cap)
+    right:SetHeight(bed)
+    right:SetPoint("TOPRIGHT", face, "TOPRIGHT", overhang, overhang)
+    middle:SetPoint("TOPLEFT", left, "TOPRIGHT", 0, 0)
+    middle:SetPoint("BOTTOMRIGHT", right, "BOTTOMLEFT", 0, 0)
+  end)
+  local arrow = Piece("OVERLAY")
+  Cut(arrow, art.arrow[1], art.arrow[2], art.arrow[3], art.arrow[4])
+  pcall(function()
+    local scale = height / 25
+    arrow:SetWidth(art.arrowWidth * scale)
+    arrow:SetHeight(art.arrowHeight * scale)
+    arrow:SetPoint("BOTTOM", face, "BOTTOM", 0, art.arrowY * scale)
+    arrow:Hide()
+  end)
 
-local function BuildLanguageFlags(frame)
-  if unrealMapLocale.IsFollowingUnrealUI() then return end
-  local languages = unrealMapLocale.GetLanguages()
-  local count = table.getn(languages)
-  local level = 0
-  local levelOk, frameLevel = pcall(frame.GetFrameLevel, frame)
-  if levelOk and type(frameLevel) == "number" then level = frameLevel end
-  local i
-  for i = 1, count do
-    local entry = languages[i]
-    local code, label = entry.code, entry.label
-    local ok, button = pcall(CreateFrame, "Button", WINDOW_NAME .. "Language" .. code, frame)
-    if ok and button then
-      pcall(button.SetWidth, button, FLAG_WIDTH)
-      pcall(button.SetHeight, button, FLAG_HEIGHT)
-      pcall(button.SetPoint, button, "TOPRIGHT", frame, "TOPRIGHT",
-        -FLAG_RIGHT_INSET - (count - i) * (FLAG_WIDTH + FLAG_GAP),
-        -(HEADER_HEIGHT - FLAG_HEIGHT) / 2)
-      pcall(button.SetFrameLevel, button, level + 20)
-      pcall(button.EnableMouse, button, true)
-      pcall(button.RegisterForClicks, button, "LeftButtonUp")
+  -- A flag and a label on a button; returns the painter for an item and the
+  -- label.
+  local function Entry(button, inset, template)
+    local made, icon = pcall(button.CreateTexture, button, nil, "OVERLAY")
+    if not made then icon = nil end
+    if icon then
+      pcall(icon.SetWidth, icon, iconWidth)
+      pcall(icon.SetHeight, icon, iconHeight)
+      pcall(icon.SetPoint, icon, "LEFT", button, "LEFT", inset, 0)
+    end
+    local label = FontString(button, template, 0, 0, nil, "")
+    local function Set(item)
+      local drawn = icon and item.icon and pcall(icon.SetTexture, icon, item.icon)
+      Show(icon, drawn)
+      if not label then return end
+      pcall(label.ClearAllPoints, label)
+      pcall(label.SetPoint, label, "LEFT", button, "LEFT",
+        drawn and inset + iconWidth + iconGap or inset, 0)
+      pcall(label.SetText, label, item.text)
+    end
+    return Set, label
+  end
+  local SetFace, faceLabel = Entry(face, art.textInset, "GameFontNormalSmall")
+  if faceLabel then
+    pcall(faceLabel.SetTextColor, faceLabel, art.textColor[1], art.textColor[2], art.textColor[3])
+  end
 
-      local iconOk, icon = pcall(button.CreateTexture, button, nil, "ARTWORK")
-      if iconOk and icon and pcall(icon.SetTexture, icon, unrealMapLocale.FlagTexture(code)) then
-        pcall(icon.SetAllPoints, icon, button)
-        button.unrealMapIcon = icon
-      else
-        if iconOk and icon then pcall(icon.Hide, icon) end
-        local badge = FontString(button, "GameFontHighlightSmall", 0, 0, nil, entry.short)
-        if badge then
-          pcall(badge.ClearAllPoints, badge)
-          pcall(badge.SetPoint, badge, "CENTER", button, "CENTER", 0, 0)
-          button.unrealMapBadge = badge
+  pcall(menu.SetWidth, menu, width)
+  pcall(menu.SetHeight, menu, table.getn(items) * rowHeight)
+  pcall(menu.SetPoint, menu, "TOPLEFT", face, "BOTTOMLEFT", 0, -art.menuGap)
+  pcall(menu.EnableMouse, menu, false)
+  local menuArt
+  if unrealMap and type(unrealMap.MenuNineSlice) == "function" then
+    menuArt = unrealMap.MenuNineSlice(menu, menu, 0.5)
+  end
+
+  local function Paint()
+    local cell = art.normal
+    if control.open then cell = art.open elseif control.over then cell = art.hover end
+    Cut(left, cell[1], cell[1] + art.cap, cell[3], cell[4])
+    Cut(middle, cell[1] + art.cap, cell[2] - art.cap, cell[3], cell[4])
+    Cut(right, cell[2] - art.cap, cell[2], cell[3], cell[4])
+    Show(arrow, control.shown and (control.open or control.over))
+    local i
+    for i = 1, table.getn(control.rows) do
+      local row = control.rows[i]
+      local selected = row.item.value == control.value
+      Show(row.bar, selected)
+      if row.label then
+        if selected then
+          pcall(row.label.SetTextColor, row.label, ACCENT[1], ACCENT[2], ACCENT[3])
+        else
+          pcall(row.label.SetTextColor, row.label, 1, 1, 1)
         end
       end
-
-      button.unrealMapLanguage = code
-      pcall(button.SetScript, button, "OnClick", function()
-        if not unrealMapLocale.SetLanguage(code) then return end
-        RefreshLanguageFlags()
-        -- Printed in the language just chosen: an unreadable line is the
-        -- fastest sign the client font lacks its glyphs.
-        Print(L("SETTINGS_LANGUAGE_CHANGED", label))
-        Print(L("SETTINGS_LANGUAGE_RELOAD"))
-      end)
-      pcall(button.SetScript, button, "OnEnter", function()
-        if not button.unrealMapSelected then ShadeFlag(button, FLAG_SHADE_HOVER, false) end
-      end)
-      pcall(button.SetScript, button, "OnLeave", function()
-        if not button.unrealMapSelected then ShadeFlag(button, FLAG_SHADE_IDLE, false) end
-      end)
-      table.insert(flagButtons, button)
-      table.insert(chrome, button)
+      if selected then SetFace(row.item) end
     end
   end
-  RefreshLanguageFlags()
+
+  local function ShowMenu()
+    local shown = control.open and control.shown
+    Show(menu, shown)
+    Show(menuArt, shown)
+    local i
+    for i = 1, table.getn(control.rows) do Show(control.rows[i].button, shown) end
+  end
+
+  local function SetOpen(open)
+    control.open = open and true or false
+    if control.open then
+      -- Over the options below it, the bed one level under its rows.
+      local levelOk, level = pcall(face.GetFrameLevel, face)
+      if levelOk and type(level) == "number" then
+        level = level + art.levelRaise
+        pcall(menu.SetFrameLevel, menu, level - 2)
+        if menuArt then pcall(menuArt.SetFrameLevel, menuArt, level - 1) end
+        local i
+        for i = 1, table.getn(control.rows) do
+          pcall(control.rows[i].button.SetFrameLevel, control.rows[i].button, level)
+        end
+      end
+    end
+    Paint()
+    ShowMenu()
+  end
+
+  local i
+  for i = 1, table.getn(items) do
+    local item = items[i]
+    local rowOk, button = pcall(CreateFrame, "Button", name .. "Item" .. i, parent)
+    if rowOk and button then
+      pcall(button.SetWidth, button, width)
+      pcall(button.SetHeight, button, rowHeight)
+      pcall(button.SetPoint, button, "TOPLEFT", menu, "TOPLEFT", 0, -(i - 1) * rowHeight)
+      pcall(button.EnableMouse, button, true)
+      pcall(button.RegisterForClicks, button, "LeftButtonUp")
+      local row = { button = button, item = item }
+      row.bar = Solid(button, "BORDER", ACCENT[1], ACCENT[2], ACCENT[3], art.rowSelectedAlpha)
+      if row.bar then pcall(row.bar.SetAllPoints, row.bar, button) end
+      local glow = Solid(button, "ARTWORK", art.rowHover[1], art.rowHover[2], art.rowHover[3],
+        art.rowHover[4])
+      if glow then pcall(glow.SetAllPoints, glow, button) end
+      Show(glow, false)
+      local SetRow
+      SetRow, row.label = Entry(button, art.rowInset, "GameFontHighlightSmall")
+      SetRow(item)
+      pcall(button.SetScript, button, "OnEnter", function() Show(glow, true) end)
+      pcall(button.SetScript, button, "OnLeave", function() Show(glow, false) end)
+      pcall(button.SetScript, button, "OnClick", function()
+        local changed = control.value ~= item.value
+        control.value = item.value
+        Show(glow, false)
+        SetOpen(false)
+        if changed then onSelect(item.value) end
+      end)
+      table.insert(control.rows, row)
+    end
+  end
+
+  -- The face, menu and rows as wide as the longest entry, up to `width`.
+  local function Fit()
+    local widest, k = 0
+    for k = 1, table.getn(control.rows) do
+      local label = control.rows[k].label
+      if label and type(label.GetStringWidth) == "function" then
+        local measured, value = pcall(label.GetStringWidth, label)
+        if measured and type(value) == "number" and value > widest then widest = value end
+      end
+    end
+    if widest <= 0 then return end
+    local fitted = math.ceil(widest + iconWidth + iconGap + art.textInset * 2 + 4)
+    if fitted > width then fitted = width end
+    pcall(face.SetWidth, face, fitted)
+    pcall(menu.SetWidth, menu, fitted)
+    for k = 1, table.getn(control.rows) do
+      pcall(control.rows[k].button.SetWidth, control.rows[k].button, fitted)
+    end
+  end
+
+  pcall(face.SetScript, face, "OnEnter", function()
+    control.over = true
+    Paint()
+  end)
+  pcall(face.SetScript, face, "OnLeave", function()
+    control.over = false
+    Paint()
+  end)
+  pcall(face.SetScript, face, "OnClick", function() SetOpen(not control.open) end)
+  control.SetValue = function(value)
+    control.value = value
+    Fit()
+    Paint()
+  end
+  control.uuiSetShown = function(shown)
+    control.shown = shown and true or false
+    if not control.shown then control.open, control.over = false, false end
+    Show(face, control.shown)
+    Paint()
+    ShowMenu()
+  end
+  ShowMenu()
+  return control
 end
 
 -- Mobile drag: the window follows the cursor from press to release, without
@@ -683,67 +1047,98 @@ local function AttachTouchDrag(handle, frame)
   pcall(handle.SetScript, handle, "OnHide", Stop)
 end
 
+-- UIParent's size in its own units; nil while it cannot be read.
+local function ScreenSize()
+  local function Read(method)
+    local ok, value = pcall(function() return UIParent[method](UIParent) end)
+    return ok and tonumber(value) or nil
+  end
+  local left, right = Read("GetLeft"), Read("GetRight")
+  local top, bottom = Read("GetTop"), Read("GetBottom")
+  local width, height
+  if left and right and top and bottom then
+    width, height = right - left, top - bottom
+  else
+    width, height = Read("GetWidth"), Read("GetHeight")
+  end
+  if not width or not height or width <= 0 or height <= 0 then return nil end
+  return width, height
+end
+
 local function BuildWindow()
   if window then return window end
+  local width = CONTENT_WIDTH + PADDING * 2
+  local height = CONTENT_HEIGHT + HEADER_HEIGHT + FOOTER_HEIGHT
+  local footer, padding = FOOTER_HEIGHT, PADDING
+  -- Mobile: the window covers the whole screen, without a footer (its corner
+  -- X closes it), and the page is laid out bigger. A screen that cannot be
+  -- measured, or is no bigger than the desktop window, keeps the latter.
+  if IsMobileClient() then
+    local mobile = MOBILE_LAYOUT
+    local screenWidth, screenHeight = ScreenSize()
+    if screenWidth and screenWidth > width and screenHeight > height then
+      local contentHeight = math.floor(screenHeight) - HEADER_HEIGHT - mobile.footer
+      local scale = math.min(mobile.maxScale, contentHeight / mobile.designHeight)
+      if scale > 1 then
+        fullScreen = true
+        width, height = math.floor(screenWidth), math.floor(screenHeight)
+        footer, padding = mobile.footer, mobile.padding
+        standaloneLayout = { textWidth = width - padding * 2, scale = scale,
+                             control = scale * mobile.controlBoost }
+        -- The X fills the header's visible band, the housing's inner edge to
+        -- the plate.
+        HEADER_CLOSE_SIZE = (HEADER_HEIGHT - HOUSING_INSET) / CLOSE_ATLAS.aspect
+        HEADER_CLOSE_OVERHANG = -HOUSING_INSET
+      end
+    end
+  end
+
   local ok, frame = pcall(CreateFrame, "Frame", WINDOW_NAME, UIParent)
   if not ok or not frame then
     Print(L("SETTINGS_WINDOW_FAILED"))
     return nil
   end
   window = frame
-  pcall(frame.SetFrameStrata, frame, "HIGH")
+  -- The highest strata below TOOLTIP: over the mobile HUD and other dialogs.
+  pcall(frame.SetFrameStrata, frame, "FULLSCREEN_DIALOG")
   pcall(frame.EnableMouse, frame, true)
-  pcall(frame.SetWidth, frame, CONTENT_WIDTH + PADDING * 2)
-  pcall(frame.SetHeight, frame, CONTENT_HEIGHT + HEADER_HEIGHT + FOOTER_HEIGHT)
+  pcall(frame.SetWidth, frame, width)
+  pcall(frame.SetHeight, frame, height)
 
-  -- The diamond-metal housing of SupportPopup.lua.
+  -- The diamond-metal housing of SupportPopup.lua around unrealUI's settings
+  -- surfaces: the blue-grey fill and the recessed plate under the page.
   local createMetal = unrealMap and unrealMap.CreateMetalFrame
-  if createMetal then
-    createMetal(frame, CONTENT_WIDTH + PADDING * 2,
-      CONTENT_HEIGHT + HEADER_HEIGHT + FOOTER_HEIGHT)
-  end
-  -- The header and footer rules stop at the metal border.
-  local RULE_INSET = 8
-  local rules = { { "TOP", -HEADER_HEIGHT }, { "BOTTOM", FOOTER_HEIGHT } }
-  local i
-  for i = 1, 2 do
-    local rule = Solid(frame, "ARTWORK", BORDER[1], BORDER[2], BORDER[3], 1)
-    if rule then
-      pcall(rule.SetPoint, rule, rules[i][1] .. "LEFT", frame, rules[i][1] .. "LEFT", RULE_INSET, rules[i][2])
-      pcall(rule.SetPoint, rule, rules[i][1] .. "RIGHT", frame, rules[i][1] .. "RIGHT", -RULE_INSET, rules[i][2])
-      pcall(rule.SetHeight, rule, 1)
-    end
-  end
+  if createMetal then createMetal(frame, width, height, PANEL_FILL) end
+  DrawPlate(frame, WINDOW_INSET, HEADER_HEIGHT, WINDOW_INSET, footer)
+  -- Centred in the header's visible band, under the housing's inner edge.
+  local titleY = -(HOUSING_INSET + (HEADER_HEIGHT - HOUSING_INSET) / 2)
   local titleLeft = 2 + PADDING
   local logoOk, logo = pcall(frame.CreateTexture, frame, nil, "OVERLAY")
   if logoOk and logo and pcall(logo.SetTexture, logo, LOGO_TEXTURE) then
     pcall(logo.SetWidth, logo, TITLE_LOGO_SIZE)
     pcall(logo.SetHeight, logo, TITLE_LOGO_SIZE)
-    pcall(logo.SetPoint, logo, "LEFT", frame, "TOPLEFT", titleLeft,
-      -HEADER_HEIGHT / 2)
+    pcall(logo.SetPoint, logo, "LEFT", frame, "TOPLEFT", titleLeft, titleY)
     titleLeft = titleLeft + TITLE_LOGO_SIZE + TITLE_LOGO_GAP
   elseif logoOk and logo then
     pcall(logo.Hide, logo)
   end
-  local title = FontString(frame, "GameFontNormal", 0, 0, nil, PageTitle())
+  local title = FontString(frame, "GameFontNormalLarge", 0, 0, nil, PageTitle())
   if title then
     pcall(title.ClearAllPoints, title)
-    pcall(title.SetPoint, title, "LEFT", frame, "TOPLEFT", titleLeft,
-      -HEADER_HEIGHT / 2)
+    pcall(title.SetPoint, title, "LEFT", frame, "TOPLEFT", titleLeft, titleY)
   end
 
   -- Drag handle over the header: a Button child raised by frame level, never
   -- by strata, moved with the warm-up StartMoving/StopMovingOrSizing pair
   -- (frames.movable_drag_requires_button_handle).
-  -- The handle stops short of the flag row so the flags stay clickable; when
-  -- unrealUI owns the language there is no row and it spans the header.
+  -- The handle stops short of the corner close button. A full-screen window
+  -- has nowhere to go and no handle.
   local handleInset = HEADER_CLOSE_SIZE > 0
     and HEADER_CLOSE_SIZE - HEADER_CLOSE_OVERHANG or 0
-  if not unrealMapLocale.IsFollowingUnrealUI() then
-    handleInset = FLAG_RIGHT_INSET
-      + table.getn(unrealMapLocale.GetLanguages()) * (FLAG_WIDTH + FLAG_GAP)
+  local handleOk, handle
+  if not fullScreen then
+    handleOk, handle = pcall(CreateFrame, "Button", WINDOW_NAME .. "Handle", frame)
   end
-  local handleOk, handle = pcall(CreateFrame, "Button", WINDOW_NAME .. "Handle", frame)
   if handleOk and handle then
     pcall(handle.SetPoint, handle, "TOPLEFT", frame, "TOPLEFT", 0, 0)
     pcall(handle.SetPoint, handle, "TOPRIGHT", frame, "TOPRIGHT", -handleInset, 0)
@@ -773,7 +1168,6 @@ local function BuildWindow()
     end
     table.insert(chrome, handle)
   end
-  BuildLanguageFlags(frame)
 
   if HEADER_CLOSE_SIZE > 0 then
     local crossOk, cross = pcall(CreateFrame, "Button", WINDOW_NAME .. "HeaderClose", frame)
@@ -821,9 +1215,9 @@ local function BuildWindow()
     end
   end
 
-  -- The red three-slice face of SupportPopup.lua.
+  -- The red three-slice face of SupportPopup.lua, in the desktop footer.
   local createRed = unrealMap and unrealMap.CreateRedButton
-  local close = createRed and createRed(frame, L("COMMON_CLOSE"), 100,
+  local close = not fullScreen and createRed and createRed(frame, L("COMMON_CLOSE"), 100,
     function() Close() end, WINDOW_NAME .. "Close")
   if close then
     pcall(close.SetPoint, close, "BOTTOMRIGHT", frame, "BOTTOMRIGHT", -PADDING, 10)
@@ -833,22 +1227,80 @@ local function BuildWindow()
   local contentOk, frameContent = pcall(CreateFrame, "Frame", WINDOW_NAME .. "Content", frame)
   if contentOk and frameContent then
     content = frameContent
-    pcall(content.SetPoint, content, "TOPLEFT", frame, "TOPLEFT", PADDING, -HEADER_HEIGHT)
-    pcall(content.SetPoint, content, "BOTTOMRIGHT", frame, "BOTTOMRIGHT", -PADDING, FOOTER_HEIGHT)
+    pcall(content.SetPoint, content, "TOPLEFT", frame, "TOPLEFT", padding, -HEADER_HEIGHT)
+    pcall(content.SetPoint, content, "BOTTOMRIGHT", frame, "BOTTOMRIGHT", -padding, footer)
     pcall(content.EnableMouse, content, false)
   end
+  -- From here on, only the page's labels are made.
+  if fullScreen then pageText.scale = standaloneLayout.scale end
 
   ApplyStoredPosition()
   pcall(frame.Hide, frame)
   return frame
 end
 
+-- The shown tab's widgets only.
+local function ApplyTab()
+  local id, tab, widgets, i
+  for id, widgets in pairs(page.groups) do
+    for i = 1, table.getn(widgets) do SetRegionShown(widgets[i], id == activeTab) end
+  end
+  for id, tab in pairs(page.tabs) do tab.SetSelected(id == activeTab) end
+end
+
 local function SetPageShown(shown)
-  local i
+  local id, tab, widgets, i
   if page then
-    for i = 1, table.getn(page.widgets) do SetRegionShown(page.widgets[i], shown) end
+    for id, tab in pairs(page.tabs) do Show(tab.button, shown) end
+    if shown then
+      ApplyTab()
+    else
+      for id, widgets in pairs(page.groups) do
+        for i = 1, table.getn(widgets) do SetRegionShown(widgets[i], false) end
+      end
+    end
   end
   for i = 1, table.getn(chrome) do Show(chrome[i], shown) end
+end
+
+-- The standalone page: the tab strip, then each section at the same offset.
+-- The desktop window grows to fit the taller one, never below its base size.
+local function EnsurePage()
+  if page then return page end
+  local scale, textWidth = standaloneLayout.scale, standaloneLayout.textWidth
+  local tabHeight = TAB_HEIGHT
+  if fullScreen then
+    tabHeight = math.max(math.floor(MOBILE_LAYOUT.tabHeight * scale), MOBILE_LAYOUT.tabMinHeight)
+  end
+  page = { groups = {}, tabs = {} }
+  local refreshes = {}
+  local specs = { { "general", "SETTINGS_PAGE_GENERAL" }, { "packs", "SETTINGS_PAGE_PACKS" } }
+  local count = table.getn(specs)
+  local tabWidth = math.floor((textWidth - TAB_GAP * (count - 1)) / count)
+  local tabTop = -math.floor(TAB_TOP * scale)
+  local top = tabTop - tabHeight - math.floor(TAB_BOTTOM * scale)
+  local lowest, i = 0
+  for i = 1, count do
+    local id = specs[i][1]
+    page.tabs[id] = CreateTab(content, WINDOW_NAME .. "Tab" .. i, L(specs[i][2]),
+      (i - 1) * (tabWidth + TAB_GAP), tabTop, tabWidth, tabHeight, function()
+        activeTab = id
+        ApplyTab()
+      end)
+    local widgets, refresh, bottom = BuildPage(content, true, { [id] = true }, top)
+    page.groups[id] = widgets
+    table.insert(refreshes, refresh)
+    if type(bottom) == "number" and bottom < lowest then lowest = bottom end
+  end
+  page.refresh = function()
+    local k
+    for k = 1, table.getn(refreshes) do refreshes[k]() end
+  end
+  if not fullScreen then
+    pcall(window.SetHeight, window,
+      math.max(CONTENT_HEIGHT, PADDING - lowest) + HEADER_HEIGHT + FOOTER_HEIGHT)
+  end
+  return page
 end
 
 -- Minimap button ------------------------------------------------------------
@@ -1138,7 +1590,7 @@ end)
 
 local function Open()
   local resolved = ResolveHost(true)
-  -- Final before any label or the flag row is built.
+  -- Final before any label or the language dropdown is built.
   unrealMapLocale.Resolve(true)
   if resolved == "unrealui" then
     local hostUI = UnrealUI()
@@ -1155,14 +1607,7 @@ local function Open()
   end
 
   if not BuildWindow() or not content then return false end
-  if not page then
-    local widgets, refresh, bottom = BuildPage(content, true, { general = true, packs = true })
-    page = { widgets = widgets or {}, refresh = refresh }
-    -- Grows the window to fit both stacked sections, never below its base size.
-    local height = CONTENT_HEIGHT
-    if type(bottom) == "number" and PADDING - bottom > height then height = PADDING - bottom end
-    pcall(window.SetHeight, window, height + HEADER_HEIGHT + FOOTER_HEIGHT)
-  end
+  EnsurePage()
   SetPageShown(true)
   if type(page.refresh) == "function" then page.refresh() end
   Show(window, true)

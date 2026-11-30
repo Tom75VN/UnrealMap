@@ -10,6 +10,7 @@ unrealMapLocale.Register("ruRU", {
   ["SETTINGS_HIDE_MARKERS_ON_MOVE"] = "Скрывать метки при перемещении карты",
   ["SETTINGS_HIDE_MARKERS_ON_MOVE_NOTE"] = "Карта двигается плавнее.",
   ["SETTINGS_MINIMAP_BUTTON"] = "Показывать кнопку у миникарты",
+  ["SETTINGS_LANGUAGE"] = "Язык аддона",
   ["SETTINGS_LANGUAGE_CHANGED"] = "язык установлен на %s.",
   ["SETTINGS_LANGUAGE_RELOAD"] = "введите /reload, чтобы перерисовать интерфейс на этом языке.",
   ["SETTINGS_WINDOW_FAILED"] = "не удалось создать окно настроек.",

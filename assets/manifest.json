@@ -988,7 +988,7 @@
     {
       "id": "ui.dropdownmenu",
       "name": "World map continent / zone list menu art (not a map surface)",
-      "bindingKey": "MapMenu.lua",
+      "bindingKey": "MapMenu.lua / Settings.lua",
       "files": [
         {
           "runtime": "Media/Textures/UI/unrealmap-dropdown-menu.tga",
@@ -996,7 +996,7 @@
           "originalSource": "Blizzard FileDataID 5412379 common-dropdown atlas",
           "dimensions": "512x512",
           "sha256": "0a8f7b356f23246368f9e3e13a9ac93c6c5382f1ed9a25b41d0ecbb14b72a2a4",
-          "use": "Only the common-dropdown-c-bg cell (x 1..181, y 1..181), nine-sliced at 0.5 unit per texel as unrealUI M.modernWow.settingMenu"
+          "use": "Only the common-dropdown-c-bg cell (x 1..181, y 1..181), nine-sliced at 0.5 unit per texel as unrealUI M.modernWow.settingMenu; the standalone settings language dropdown also draws its button states and hover arrow"
         }
       ],
       "provenance": "Copied byte-for-byte from UnrealUI by explicit user request (2026-11-28: the Modern WoW dropdown menu art for the world map's lists). Upstream: Blizzard Entertainment UI art. See unrealUI/media/Textures/modern-wow/ATTRIBUTION.md.",
@@ -1332,6 +1332,36 @@
       "validation": {
         "offline": "PASS 2026-11-28: all sixteen TGAs decoded at declared dimensions and RGBA color mode; image type 10, 32 bpp and alpha descriptors verified; the header has no bright border pixels across the central top band, its dark fill is alpha 184 from the first through the last unobstructed top-panel row, and the bottom rule and both end ornaments remain intact; the 1024x128 nine-slice preview was visually checked",
         "inGame": "NOT_TESTED"
+      }
+    },
+    {
+      "id": "ui.settingsplate",
+      "name": "Standalone settings window plate (not a map surface)",
+      "bindingKey": "Settings.lua",
+      "files": [
+        {
+          "runtime": "Media/Textures/UI/unrealmap-options-plate.tga",
+          "copiedFrom": "unrealUI/media/Textures/forever-wow/settings/options.tga (through unrealQuest/media/Textures/Settings/options-plate.tga)",
+          "originalSource": "Blizzard FileDataID 1318750 (WoW Forever build 1.60.1.69913, Blizzard_Settings_Shared)",
+          "dimensions": "1024x1024",
+          "sha256": "0836f231e4dfed9febb6690a51543024328d616aea28de9945f28f0cbb3c717b",
+          "use": "Options_InnerFrame (x 1..887, y 150..768): rims, corners and page field, nine-sliced as unrealQuest Client.ApplySettingsPlate"
+        }
+      ],
+      "provenance": "Copied byte-for-byte by explicit user request (2026-11-30: the settings window as unrealQuest draws it without unrealUI). Upstream: Blizzard Entertainment UI art. See unrealUI/media/Textures/forever-wow/ATTRIBUTION.md.",
+      "licenseOrPermission": "Not supplied: derived from Blizzard UI assets. Not a licence grant; redistribution rights are undocumented.",
+      "runtime": {
+        "activeFormat": "32-bit RLE TGA (image type 10, descriptor 0x08), as shipped and drawn by UnrealUI",
+        "conversion": "none; renamed to a unique basename because the client resolves addon textures by basename (textures.addon_paths_resolved_by_basename)",
+        "pathPattern": "Interface/AddOns/unrealMap/Media/Textures/UI/unrealmap-options-plate",
+        "startupBindings": 0,
+        "binding": "Bound when the standalone settings window is first opened; never with unrealUI",
+        "addonOwnedTextureRegions": 9,
+        "addonOwnedFrames": 0
+      },
+      "validation": {
+        "offline": "PASS 2026-11-30: byte-identical copy (sha256 above); TGA header type 10, 1024x1024, 32 bpp",
+        "inGame": "PASS 2026-11-30: drawn on the mobile client (MuMu emulator)"
       }
     },
     {

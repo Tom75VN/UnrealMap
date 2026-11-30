@@ -196,13 +196,15 @@ local function Label(parent, template, text)
   return label
 end
 
-local function MetalFrame(frame, width, height)
+-- fillColor: the panel inside the housing; the popup's own dark fill if nil.
+local function MetalFrame(frame, width, height, fillColor)
   local t = METAL
+  fillColor = fillColor or t.fill
   local aw, ah, s, inset, e = t.atlasWidth, t.atlasHeight, t.scale, t.inset, t.outer
 
   local fill = Texture(frame, "BACKGROUND", PLAIN_TEXTURE)
   if fill then
-    pcall(fill.SetVertexColor, fill, t.fill[1], t.fill[2], t.fill[3], t.fill[4])
+    pcall(fill.SetVertexColor, fill, fillColor[1], fillColor[2], fillColor[3], fillColor[4])
     pcall(fill.SetPoint, fill, "TOPLEFT", frame, "TOPLEFT", inset, -inset)
     pcall(fill.SetPoint, fill, "BOTTOMRIGHT", frame, "BOTTOMRIGHT", -inset, inset)
   end

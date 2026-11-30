@@ -10,6 +10,7 @@ unrealMapLocale.Register("enUS", {
   ["SETTINGS_HIDE_MARKERS_ON_MOVE"] = "Hide map markers while moving the map",
   ["SETTINGS_HIDE_MARKERS_ON_MOVE_NOTE"] = "Smoother map dragging and zoom.",
   ["SETTINGS_MINIMAP_BUTTON"] = "Show minimap button",
+  ["SETTINGS_LANGUAGE"] = "Addon language",
   ["SETTINGS_LANGUAGE_CHANGED"] = "language set to %s.",
   ["SETTINGS_LANGUAGE_RELOAD"] = "type /reload to redraw the interface in it.",
   ["SETTINGS_WINDOW_FAILED"] = "could not create the settings window.",

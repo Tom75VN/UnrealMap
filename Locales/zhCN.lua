@@ -10,6 +10,7 @@ unrealMapLocale.Register("zhCN", {
   ["SETTINGS_HIDE_MARKERS_ON_MOVE"] = "移动地图时隐藏标记",
   ["SETTINGS_HIDE_MARKERS_ON_MOVE_NOTE"] = "拖动和缩放更流畅。",
   ["SETTINGS_MINIMAP_BUTTON"] = "显示小地图按钮",
+  ["SETTINGS_LANGUAGE"] = "插件语言",
   ["SETTINGS_LANGUAGE_CHANGED"] = "语言已设为 %s。",
   ["SETTINGS_LANGUAGE_RELOAD"] = "输入 /reload 以用该语言重绘界面。",
   ["SETTINGS_WINDOW_FAILED"] = "无法创建设置窗口。",
