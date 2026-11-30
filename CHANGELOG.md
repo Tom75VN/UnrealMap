@@ -4,10 +4,6 @@ Player-visible unrealMap changes, newest first. Keep every bullet short, clear a
 
 ## [Unreleased]
 
-### Changed
-
-- Settings: without Unreal UI, new design with General and Packs tabs and a language list; full screen on mobile.
-
 ## [1.1.1] - 2026-11-30
 
 ### Added
@@ -16,6 +12,7 @@ Player-visible unrealMap changes, newest first. Keep every bullet short, clear a
 
 ### Changed
 
+- Settings: without Unreal UI, new design with General and Packs tabs and a language list; full screen on mobile.
 - World map: smoother and lighter on performance while it is open.
 - Minimap: drag the settings button to move it around the minimap; its spot is remembered.
 
