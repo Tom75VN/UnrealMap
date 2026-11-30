@@ -4,6 +4,12 @@ Player-visible unrealMap changes, newest first. Keep every bullet short, clear a
 
 ## [Unreleased]
 
+## [1.1.2] - 2026-11-30
+
+### Fixed
+
+- World map: on mobile, the zone list was cut off at the right edge of narrow screens.
+
 ## [1.1.1] - 2026-11-30
 
 ### Added

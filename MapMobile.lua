@@ -1162,9 +1162,34 @@ local function ShowZone(continent, index)
   M.RefreshNames()
 end
 
+-- Keeps the menu inside the screen: under the pill, moved left by what would
+-- pass the right edge. On narrow (tablet, foldable) screens the zone columns
+-- ran off it (user report, 2026-11-30). Wider than the screen, it is scaled
+-- down. The pill and root share one scale, so their edges compare directly.
+local function PlaceMenu(width)
+  local layout, s = M.layout, M.scale
+  local margin = layout.menuMargin * s
+  local screen = M.screenWidth
+  local scale = math.min(1, (screen - 2 * margin) / width)
+  local shift = 0
+  local crumbLeft, rootLeft = Num(M.crumb, "GetLeft"), Num(M.root, "GetLeft")
+  if crumbLeft and rootLeft then
+    local left = crumbLeft - rootLeft
+    local fitted = math.max(margin, screen - margin - width * scale)
+    shift = math.floor(math.min(0, fitted - left))
+  end
+  if scale < 1 then pcall(M.menu.SetScale, M.menu, scale) end
+  M.menu:ClearAllPoints()
+  -- Offsets are in the menu's own units (frames.ui_scale_frame_anchor_space_ratio).
+  M.menu:SetPoint("TOPLEFT", M.crumb, "BOTTOMLEFT", shift / scale,
+                  -layout.menuGap * s / scale)
+end
+
 -- Fills, measures and places every row for the map on show.
 function M.RefreshMenu()
   if not M.menuOpen or not M.menu then return end
+  -- Measured unscaled; PlaceMenu scales it down when it must.
+  pcall(M.menu.SetScale, M.menu, 1)
   local layout, s = M.layout, M.scale
   local continent = Current(GetCurrentMapContinent)
   local zone = Current(GetCurrentMapZone)
@@ -1268,8 +1293,10 @@ function M.RefreshMenu()
     divider:SetPoint("TOP", M.menu, "TOPLEFT", zoneX - layout.menuColumnGap * s / 2, -titleY)
     divider:SetHeight(titleHeight + rows * rowHeight)
   end
-  M.menu:SetWidth(zoneX + zonesWidth + padX)
+  local width = zoneX + zonesWidth + padX
+  M.menu:SetWidth(width)
   M.menu:SetHeight(top + rows * rowHeight + layout.menuPadBottom * s)
+  PlaceMenu(width)
 end
 
 function M.OpenMenu()
