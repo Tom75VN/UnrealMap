@@ -544,11 +544,18 @@ local function BuildPage(parent, standalone, sections, startY)
         pcall(title.SetText, title, version
           and packName .. "  |cffb3b3b3" .. L("PACK_VERSION", version) .. "|r" or packName)
       end
+      -- Switched off in the addon list: its textures are not used.
+      local disabled = installed and unrealMap and type(unrealMap.IsPackDisabled) == "function"
+        and unrealMap.IsPackDisabled(pack)
       if icon then
-        pcall(icon.SetTexture, icon, installed and PACK_ICON_INSTALLED or PACK_ICON_MISSING)
+        pcall(icon.SetTexture, icon,
+          installed and not disabled and PACK_ICON_INSTALLED or PACK_ICON_MISSING)
       end
       if not status then return end
-      if installed then
+      if disabled then
+        pcall(status.SetText, status, L("PACK_DISABLED"))
+        pcall(status.SetTextColor, status, NOTE_GREY, NOTE_GREY, NOTE_GREY)
+      elseif installed then
         pcall(status.SetText, status, L("PACK_INSTALLED"))
         pcall(status.SetTextColor, status, INSTALLED[1], INSTALLED[2], INSTALLED[3])
       else

@@ -58,6 +58,7 @@ unrealMapLocale.Register("enUS", {
   ["SETTINGS_PACKS_NOTE"] = "Install from the launcher, then restart.",
   ["PACK_INSTALLED"] = "Installed",
   ["PACK_NOT_INSTALLED"] = "Not installed",
+  ["PACK_DISABLED"] = "Disabled",
   ["PACK_VERSION"] = "v%s",
   ["PACK_WORLD_NAME"] = "World Maps",
   ["PACK_WORLD_NOTE"] = "Zones, cities and battlegrounds.",

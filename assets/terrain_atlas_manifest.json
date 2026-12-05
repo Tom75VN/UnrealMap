@@ -15,7 +15,7 @@
   },
   "pipeline": {
     "generator": "python -B tools/import_terrain_atlas.py",
-    "format": "BLP2 DXT5",
+    "format": "BLP2 DXT1 (opaque; rewritten losslessly from DXT5 by tools/convert_dxt1.py, 2026-12-02)",
     "tileSize": 512,
     "mipLevels": 11,
     "edgePolicy": "Opaque black padding outside the logical source dimensions",
@@ -47,7 +47,7 @@
       "runtimeBudget": {
         "maxBoundPages": 12,
         "worstWindow": "The Barrens at zoom 3.5: 4x3 pages",
-        "estimatedActiveBytes": "12 x 512x512 DXT5 with mips, about 4 MB",
+        "estimatedActiveBytes": "12 x 512x512 DXT1 with mips, about 2 MB",
         "boundWhile": "Last zoom step of a zone map only; cleared when the fade ends, on map change and on map close"
       }
     }

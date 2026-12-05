@@ -58,6 +58,7 @@ unrealMapLocale.Register("ruRU", {
   ["SETTINGS_PACKS_NOTE"] = "Установите в лаунчере и перезапустите игру.",
   ["PACK_INSTALLED"] = "Установлен",
   ["PACK_NOT_INSTALLED"] = "Не установлен",
+  ["PACK_DISABLED"] = "Отключён",
   ["PACK_VERSION"] = "v%s",
   ["PACK_WORLD_NAME"] = "Карты мира",
   ["PACK_WORLD_NOTE"] = "Зоны, города и поля боя.",

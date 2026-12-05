@@ -12,7 +12,7 @@
   },
   "pipeline": {
     "transform": "Registered zone PNG masters generate the complete 12-tile base with tools/import_zone_masters.py. A declared unexplored master supplies the entire base while its explored pair supplies color through native reveal alpha; otherwise native color is retained only beneath a declared active-zone fog footprint. City, continent, cosmic world, and battleground base tiles are generated from registered full-map masters with tools/slice_full_map.py",
-    "tool": "Deterministic PNG-to-BLP2 DXT5 import tools",
+    "tool": "Deterministic PNG-to-BLP2 import tools: DXT5 for alpha, DXT1 for opaque tiles (tools/convert_dxt1.py, tools/build_explored_bases.py)",
     "orientation": "Preserved as supplied",
     "tileOrder": "Native row-major WorldMapDetailTile1 through WorldMapDetailTile12",
     "runtimeBinding": "Extensionless Interface path"
@@ -55,7 +55,7 @@
         "registration": "ECC affine against the native AlteracValley1-12 sprites (verification reference): median local residual 0,0 HD px, p90 scatter 2 HD px, worst 3 HD px; the remaining local scatter is inherent to the repaint"
       },
       "runtime": {
-        "activeFormat": "BLP2 DXT5",
+        "activeFormat": "BLP2 DXT1",
         "role": "shipped runtime output",
         "colorMode": "RGBA encoded as DXT5 from the opaque RGB master",
         "alphaMode": "opaque 255",
@@ -82,7 +82,8 @@
         "maximumSimultaneouslyBoundTiles": 12,
         "startupBindings": 0,
         "addonOwnedTextureRegions": 0,
-        "nativeTextureRegionsReused": "WorldMapDetailTile1 through WorldMapDetailTile12"
+        "nativeTextureRegionsReused": "WorldMapDetailTile1 through WorldMapDetailTile12",
+        "formatHistory": "BLP2 DXT5 until 2026-12-02; colour blocks rewritten losslessly as DXT1 by tools/convert_dxt1.py (decoded colour bit-identical)"
       },
       "validation": {
         "offline": "PASS 2026-10-04: 12/12 base tiles and eight transparent native-overlay suppressions are BLP2 DXT5 with valid mip bounds and exact inventory; the 2004x1336 stitched preview has no blank, duplicate, or discontinuous tile",
@@ -162,7 +163,7 @@
         "registration": "ECC affine against the native ArathiBasin1-12 sprites (verification reference): median local residual 0,0 HD px, p90 and worst local scatter 4 HD px across six reliable samples; the remaining scatter is inherent to the repaint"
       },
       "runtime": {
-        "activeFormat": "BLP2 DXT5",
+        "activeFormat": "BLP2 DXT1",
         "role": "shipped runtime output",
         "colorMode": "RGBA encoded as DXT5 from the opaque RGB master",
         "alphaMode": "opaque 255",
@@ -177,7 +178,8 @@
         "maximumSimultaneouslyBoundTiles": 12,
         "startupBindings": 0,
         "addonOwnedTextureRegions": 0,
-        "nativeTextureRegionsReused": "WorldMapDetailTile1 through WorldMapDetailTile12"
+        "nativeTextureRegionsReused": "WorldMapDetailTile1 through WorldMapDetailTile12",
+        "formatHistory": "BLP2 DXT5 until 2026-12-02; colour blocks rewritten losslessly as DXT1 by tools/convert_dxt1.py (decoded colour bit-identical)"
       },
       "validation": {
         "offline": "PASS 2026-10-04: 12/12 BLP2 DXT5 tiles, 512x512 dimensions, mip bounds, exact inventory, 2004x1336 stitched preview, registration, and lifecycle binding simulation validated; no blank, duplicate, or discontinuous visible tile was found",
@@ -222,7 +224,7 @@
         "registration": "ECC affine against the native WarsongGulch1-12 sprites (verification reference): median local residual 0,0 HD px, p90 and worst local scatter 1 HD px; no systematic offset remains"
       },
       "runtime": {
-        "activeFormat": "BLP2 DXT5",
+        "activeFormat": "BLP2 DXT1",
         "role": "shipped runtime output",
         "colorMode": "RGBA encoded as DXT5 from the opaque RGB master",
         "alphaMode": "opaque 255",
@@ -237,7 +239,8 @@
         "maximumSimultaneouslyBoundTiles": 12,
         "startupBindings": 0,
         "addonOwnedTextureRegions": 0,
-        "nativeTextureRegionsReused": "WorldMapDetailTile1 through WorldMapDetailTile12"
+        "nativeTextureRegionsReused": "WorldMapDetailTile1 through WorldMapDetailTile12",
+        "formatHistory": "BLP2 DXT5 until 2026-12-02; colour blocks rewritten losslessly as DXT1 by tools/convert_dxt1.py (decoded colour bit-identical)"
       },
       "validation": {
         "offline": "PASS 2026-10-04: 12/12 BLP2 DXT5 tiles, 512x512 dimensions, mip bounds, exact inventory, 2004x1336 stitched preview, registration, and lifecycle binding simulation validated; no blank, duplicate, or discontinuous visible tile was found",
@@ -281,7 +284,7 @@
         "notShipped": "C:/Games/Azeroth Launcher/unrealMap-sources/Stormwind/unused-supplied-blp: 12 supplied 512x512 BLPs of a later, differently framed Stormwind map (e.g. Little Silvermoon); not aligned with this client's map"
       },
       "runtime": {
-        "activeFormat": "BLP2 DXT5",
+        "activeFormat": "BLP2 DXT1",
         "pathPattern": "Interface/AddOns/unrealMap_World/Capitals/Stormwind/Stormwind{1..12}",
         "dimensionsPerTile": "512x512",
         "mipPolicy": "11-level layout of the validated base tiles",
@@ -289,7 +292,8 @@
         "exploration": "none (city map)",
         "estimatedPeakDecodedBytes": 12582912,
         "startupBindings": 0,
-        "addonOwnedTextureRegions": 0
+        "addonOwnedTextureRegions": 0,
+        "formatHistory": "BLP2 DXT5 until 2026-12-02; colour blocks rewritten losslessly as DXT1 by tools/convert_dxt1.py (decoded colour bit-identical)"
       },
       "validation": {
         "offline": "PASS 2026-10-01: 12/12 BLP2 DXT5 tiles, 512x512 dimensions, mip bounds, stitched preview, and lifecycle binding simulation validated",
@@ -334,7 +338,7 @@
         "registration": "ECC affine against the native Undercity1-12 sprites (verification reference): median local residual 0,0 HD px (was -1,0 without warp), p90 magnitude 2 HD px, with one isolated 7 HD px repaint outlier; no systematic offset remains"
       },
       "runtime": {
-        "activeFormat": "BLP2 DXT5",
+        "activeFormat": "BLP2 DXT1",
         "role": "shipped runtime output",
         "colorMode": "RGBA encoded as DXT5 from the opaque RGB master",
         "alphaMode": "opaque 255",
@@ -348,7 +352,8 @@
         "estimatedPeakCompressedMipChainBytes": 4194816,
         "maximumSimultaneouslyBoundTiles": 12,
         "startupBindings": 0,
-        "addonOwnedTextureRegions": 0
+        "addonOwnedTextureRegions": 0,
+        "formatHistory": "BLP2 DXT5 until 2026-12-02; colour blocks rewritten losslessly as DXT1 by tools/convert_dxt1.py (decoded colour bit-identical)"
       },
       "validation": {
         "offline": "PASS 2026-10-02: 12/12 BLP2 DXT5 tiles, 512x512 dimensions, mip bounds, exact inventory, stitched preview, and lifecycle binding simulation validated; no blank, duplicate, or discontinuous visible tile was found in the composite",
@@ -393,7 +398,7 @@
         "registration": "ECC affine against the native Ogrimmar1-12 sprites (verification reference): median local x/y residual 0,0 HD px, p90 magnitude 2 HD px, with one isolated 6 HD px repaint outlier; no systematic offset remains"
       },
       "runtime": {
-        "activeFormat": "BLP2 DXT5",
+        "activeFormat": "BLP2 DXT1",
         "role": "shipped runtime output",
         "colorMode": "RGBA encoded as DXT5 from the opaque RGB master",
         "alphaMode": "opaque 255",
@@ -407,7 +412,8 @@
         "estimatedPeakCompressedMipChainBytes": 4194816,
         "maximumSimultaneouslyBoundTiles": 12,
         "startupBindings": 0,
-        "addonOwnedTextureRegions": 0
+        "addonOwnedTextureRegions": 0,
+        "formatHistory": "BLP2 DXT5 until 2026-12-02; colour blocks rewritten losslessly as DXT1 by tools/convert_dxt1.py (decoded colour bit-identical)"
       },
       "validation": {
         "offline": "PASS 2026-10-01: 12/12 BLP2 DXT5 tiles, 512x512 dimensions, mip bounds, exact inventory, stitched preview, and lifecycle binding simulation validated; no blank, duplicate, or discontinuous visible tile was found in the composite",
@@ -453,7 +459,7 @@
         "registration": "ECC affine against the native Darnassis1-12 sprites (verification reference): median local residual 0,-1 HD px (was -1,-1 without warp), p90 magnitude 1 HD px, worst 2 HD px; the client's alternate Darnassus1-12 set has the same framing (median 0,-1, p90 2 HD px)"
       },
       "runtime": {
-        "activeFormat": "BLP2 DXT5",
+        "activeFormat": "BLP2 DXT1",
         "role": "shipped runtime output",
         "colorMode": "RGBA encoded as DXT5 from the opaque RGB master",
         "alphaMode": "opaque 255",
@@ -467,7 +473,8 @@
         "estimatedPeakCompressedMipChainBytes": 4194816,
         "maximumSimultaneouslyBoundTiles": 12,
         "startupBindings": 0,
-        "addonOwnedTextureRegions": 0
+        "addonOwnedTextureRegions": 0,
+        "formatHistory": "BLP2 DXT5 until 2026-12-02; colour blocks rewritten losslessly as DXT1 by tools/convert_dxt1.py (decoded colour bit-identical)"
       },
       "validation": {
         "offline": "PASS 2026-10-04: 12/12 BLP2 DXT5 tiles, 512x512 dimensions, mip bounds, exact inventory, unique basenames, 2004x1336 stitched preview, registration, and lifecycle binding simulation validated; no blank, duplicate, or discontinuous visible tile was found",
@@ -517,7 +524,7 @@
         "registration": "ECC affine against the native Ironforge1-12 sprites (verification reference): median local residual 0,0 HD px (was -1,0 without warp), p90 magnitude 2 HD px, worst 2 HD px; no systematic offset remains"
       },
       "runtime": {
-        "activeFormat": "BLP2 DXT5",
+        "activeFormat": "BLP2 DXT1",
         "role": "shipped runtime output",
         "colorMode": "RGBA encoded as DXT5 from the opaque RGB master",
         "alphaMode": "opaque 255",
@@ -531,7 +538,8 @@
         "estimatedPeakCompressedMipChainBytes": 4194816,
         "maximumSimultaneouslyBoundTiles": 12,
         "startupBindings": 0,
-        "addonOwnedTextureRegions": 0
+        "addonOwnedTextureRegions": 0,
+        "formatHistory": "BLP2 DXT5 until 2026-12-02; colour blocks rewritten losslessly as DXT1 by tools/convert_dxt1.py (decoded colour bit-identical)"
       },
       "validation": {
         "offline": "PASS 2026-10-04: 12/12 BLP2 DXT5 tiles, 512x512 dimensions, mip bounds, exact inventory, unique basenames, 2004x1336 stitched preview, registration, and lifecycle binding simulation validated; no blank, duplicate, or discontinuous visible tile was found",
@@ -577,7 +585,7 @@
         "registration": "ECC affine against the native ThunderBluff1-12 sprites (verification reference): median local residual 0,0 HD px (was -1,0 without warp), p90 magnitude 2 HD px, worst 2 HD px; no systematic offset remains"
       },
       "runtime": {
-        "activeFormat": "BLP2 DXT5",
+        "activeFormat": "BLP2 DXT1",
         "role": "shipped runtime output",
         "colorMode": "RGBA encoded as DXT5 from the opaque RGB master",
         "alphaMode": "opaque 255",
@@ -591,7 +599,8 @@
         "estimatedPeakCompressedMipChainBytes": 4194816,
         "maximumSimultaneouslyBoundTiles": 12,
         "startupBindings": 0,
-        "addonOwnedTextureRegions": 0
+        "addonOwnedTextureRegions": 0,
+        "formatHistory": "BLP2 DXT5 until 2026-12-02; colour blocks rewritten losslessly as DXT1 by tools/convert_dxt1.py (decoded colour bit-identical)"
       },
       "validation": {
         "offline": "PASS 2026-10-04: 12/12 BLP2 DXT5 tiles, 512x512 dimensions, mip bounds, exact inventory, unique basenames, 2004x1336 stitched preview, registration, and lifecycle binding simulation validated; no blank, duplicate, or discontinuous visible tile was found",
@@ -714,7 +723,7 @@
         "registration": "ECC affine against the native World1-12 sprites (verification reference): median local residual 0,0 HD px, p90 magnitude 2 HD px, worst 2 HD px; no systematic offset remains"
       },
       "runtime": {
-        "activeFormat": "BLP2 DXT5",
+        "activeFormat": "BLP2 DXT1",
         "role": "shipped runtime output",
         "colorMode": "RGBA encoded as DXT5 from the opaque RGB master",
         "alphaMode": "opaque 255",
@@ -728,7 +737,8 @@
         "estimatedPeakCompressedMipChainBytes": 4194816,
         "maximumSimultaneouslyBoundTiles": 12,
         "startupBindings": 0,
-        "addonOwnedTextureRegions": 0
+        "addonOwnedTextureRegions": 0,
+        "formatHistory": "BLP2 DXT5 until 2026-12-02; colour blocks rewritten losslessly as DXT1 by tools/convert_dxt1.py (decoded colour bit-identical)"
       },
       "validation": {
         "offline": "PASS 2026-10-04: 12/12 BLP2 DXT5 tiles, 512x512 dimensions, mip bounds, exact inventory, 2004x1336 stitched preview, registration, and lifecycle binding simulation validated; no blank, duplicate, or discontinuous visible tile was found",
@@ -773,7 +783,7 @@
         "registration": "ECC affine against the native Kalimdor1-12 sprites (verification reference): median local residual 0,0 HD px, p90 magnitude 2 HD px, worst 2 HD px; no systematic offset remains"
       },
       "runtime": {
-        "activeFormat": "BLP2 DXT5",
+        "activeFormat": "BLP2 DXT1",
         "role": "shipped runtime output",
         "colorMode": "RGBA encoded as DXT5 from the opaque RGB master",
         "alphaMode": "opaque 255",
@@ -787,7 +797,8 @@
         "estimatedPeakCompressedMipChainBytes": 4194816,
         "maximumSimultaneouslyBoundTiles": 12,
         "startupBindings": 0,
-        "addonOwnedTextureRegions": 0
+        "addonOwnedTextureRegions": 0,
+        "formatHistory": "BLP2 DXT5 until 2026-12-02; colour blocks rewritten losslessly as DXT1 by tools/convert_dxt1.py (decoded colour bit-identical)"
       },
       "validation": {
         "offline": "PASS 2026-10-04: 12/12 BLP2 DXT5 tiles, 512x512 dimensions, mip bounds, exact inventory, 2004x1336 stitched preview, registration, and lifecycle binding simulation validated; no blank, duplicate, or discontinuous visible tile was found",
@@ -832,7 +843,7 @@
         "registration": "ECC affine against the native Azeroth1-12 sprites (verification reference): median local residual 0,0 HD px, p90 magnitude 1 HD px, worst 2 HD px; no systematic offset remains"
       },
       "runtime": {
-        "activeFormat": "BLP2 DXT5",
+        "activeFormat": "BLP2 DXT1",
         "role": "shipped runtime output",
         "colorMode": "RGBA encoded as DXT5 from the opaque RGB master",
         "alphaMode": "opaque 255",
@@ -846,7 +857,8 @@
         "estimatedPeakCompressedMipChainBytes": 4194816,
         "maximumSimultaneouslyBoundTiles": 12,
         "startupBindings": 0,
-        "addonOwnedTextureRegions": 0
+        "addonOwnedTextureRegions": 0,
+        "formatHistory": "BLP2 DXT5 until 2026-12-02; colour blocks rewritten losslessly as DXT1 by tools/convert_dxt1.py (decoded colour bit-identical)"
       },
       "validation": {
         "offline": "PASS 2026-10-04: 12/12 BLP2 DXT5 tiles, 512x512 dimensions, mip bounds, exact inventory, 2004x1336 stitched preview, registration, and lifecycle binding simulation validated; no blank, duplicate, or discontinuous visible tile was found",
@@ -1485,7 +1497,7 @@
         ]
       },
       "runtime": {
-        "activeFormat": "BLP2 DXT5",
+        "activeFormat": "BLP2 DXT1",
         "role": "shipped runtime output",
         "pathPattern": "Interface/AddOns/unrealMap_World/World/Alterac/Alterac{1..12}",
         "dimensionsPerTile": "512x512",
@@ -1495,7 +1507,8 @@
         "addonOwnedTextureRegions": 0,
         "estimatedPeakDecodedBytesIncludingExploration": 32800768,
         "estimatedPeakCompressedMipBytesIncludingExploration": 10935504,
-        "maximumSimultaneouslyBoundTilesIncludingExploration": 45
+        "maximumSimultaneouslyBoundTilesIncludingExploration": 45,
+        "formatHistory": "BLP2 DXT5 until 2026-12-02; colour blocks rewritten losslessly as DXT1 by tools/convert_dxt1.py (decoded colour bit-identical)"
       },
       "validation": {
         "offline": "PASS",
@@ -1536,7 +1549,7 @@
         "role": "authoritative full-map unexplored themed master"
       },
       "runtime": {
-        "activeFormat": "BLP2 DXT5",
+        "activeFormat": "BLP2 DXT1",
         "role": "optional shipped runtime output: bound instead of the standard base tiles when the unrealMap_Unexplored pack is installed; the exploration overlays are shared",
         "pathPattern": "Interface/AddOns/unrealMap_Unexplored/World_Unexplored/Alterac/Alterac_Unexplored{1..12}",
         "dimensionsPerTile": "512x512",
@@ -1544,7 +1557,8 @@
         "generator": "python -B tools/import_zone_masters.py --map Alterac --unexplored-only",
         "startupBindings": 0,
         "addonOwnedTextureRegions": 0,
-        "maximumSimultaneouslyBoundTilesIncludingExploration": 45
+        "maximumSimultaneouslyBoundTilesIncludingExploration": 45,
+        "formatHistory": "BLP2 DXT5 until 2026-12-02; colour blocks rewritten losslessly as DXT1 by tools/convert_dxt1.py (decoded colour bit-identical)"
       },
       "validation": {
         "offline": "PASS",
@@ -1675,7 +1689,7 @@
         ]
       },
       "runtime": {
-        "activeFormat": "BLP2 DXT5",
+        "activeFormat": "BLP2 DXT1",
         "role": "shipped runtime output",
         "pathPattern": "Interface/AddOns/unrealMap_World/World/Arathi/Arathi{1..12}",
         "dimensionsPerTile": "512x512",
@@ -1685,7 +1699,8 @@
         "addonOwnedTextureRegions": 0,
         "estimatedPeakDecodedBytesIncludingExploration": 29622272,
         "estimatedPeakCompressedMipBytesIncludingExploration": 9874864,
-        "maximumSimultaneouslyBoundTilesIncludingExploration": 29
+        "maximumSimultaneouslyBoundTilesIncludingExploration": 29,
+        "formatHistory": "BLP2 DXT5 until 2026-12-02; colour blocks rewritten losslessly as DXT1 by tools/convert_dxt1.py (decoded colour bit-identical)"
       },
       "validation": {
         "offline": "PASS",
@@ -1726,7 +1741,7 @@
         "role": "authoritative full-map unexplored themed master"
       },
       "runtime": {
-        "activeFormat": "BLP2 DXT5",
+        "activeFormat": "BLP2 DXT1",
         "role": "optional shipped runtime output: bound instead of the standard base tiles when the unrealMap_Unexplored pack is installed; the exploration overlays are shared",
         "pathPattern": "Interface/AddOns/unrealMap_Unexplored/World_Unexplored/Arathi/Arathi_Unexplored{1..12}",
         "dimensionsPerTile": "512x512",
@@ -1734,7 +1749,8 @@
         "generator": "python -B tools/import_zone_masters.py --map Arathi --unexplored-only",
         "startupBindings": 0,
         "addonOwnedTextureRegions": 0,
-        "maximumSimultaneouslyBoundTilesIncludingExploration": 29
+        "maximumSimultaneouslyBoundTilesIncludingExploration": 29,
+        "formatHistory": "BLP2 DXT5 until 2026-12-02; colour blocks rewritten losslessly as DXT1 by tools/convert_dxt1.py (decoded colour bit-identical)"
       },
       "validation": {
         "offline": "PASS",
@@ -1849,7 +1865,7 @@
         ]
       },
       "runtime": {
-        "activeFormat": "BLP2 DXT5",
+        "activeFormat": "BLP2 DXT1",
         "role": "shipped runtime output",
         "pathPattern": "Interface/AddOns/unrealMap_World/World/Ashenvale/Ashenvale{1..12}",
         "dimensionsPerTile": "512x512",
@@ -1859,7 +1875,8 @@
         "addonOwnedTextureRegions": 0,
         "estimatedPeakDecodedBytesIncludingExploration": 31719424,
         "estimatedPeakCompressedMipBytesIncludingExploration": 10574240,
-        "maximumSimultaneouslyBoundTilesIncludingExploration": 34
+        "maximumSimultaneouslyBoundTilesIncludingExploration": 34,
+        "formatHistory": "BLP2 DXT5 until 2026-12-02; colour blocks rewritten losslessly as DXT1 by tools/convert_dxt1.py (decoded colour bit-identical)"
       },
       "validation": {
         "offline": "PASS",
@@ -1900,7 +1917,7 @@
         "role": "authoritative full-map unexplored themed master"
       },
       "runtime": {
-        "activeFormat": "BLP2 DXT5",
+        "activeFormat": "BLP2 DXT1",
         "role": "optional shipped runtime output: bound instead of the standard base tiles when the unrealMap_Unexplored pack is installed; the exploration overlays are shared",
         "pathPattern": "Interface/AddOns/unrealMap_Unexplored/World_Unexplored/Ashenvale/Ashenvale_Unexplored{1..12}",
         "dimensionsPerTile": "512x512",
@@ -1908,7 +1925,8 @@
         "generator": "python -B tools/import_zone_masters.py --map Ashenvale --unexplored-only",
         "startupBindings": 0,
         "addonOwnedTextureRegions": 0,
-        "maximumSimultaneouslyBoundTilesIncludingExploration": 34
+        "maximumSimultaneouslyBoundTilesIncludingExploration": 34,
+        "formatHistory": "BLP2 DXT5 until 2026-12-02; colour blocks rewritten losslessly as DXT1 by tools/convert_dxt1.py (decoded colour bit-identical)"
       },
       "validation": {
         "offline": "PASS",
@@ -2028,7 +2046,7 @@
         ]
       },
       "runtime": {
-        "activeFormat": "BLP2 DXT5",
+        "activeFormat": "BLP2 DXT1",
         "role": "shipped runtime output",
         "pathPattern": "Interface/AddOns/unrealMap_World/World/Aszhara/Aszhara{1..12}",
         "dimensionsPerTile": "512x512",
@@ -2038,7 +2056,8 @@
         "addonOwnedTextureRegions": 0,
         "estimatedPeakDecodedBytesIncludingExploration": 34430976,
         "estimatedPeakCompressedMipBytesIncludingExploration": 11478912,
-        "maximumSimultaneouslyBoundTilesIncludingExploration": 44
+        "maximumSimultaneouslyBoundTilesIncludingExploration": 44,
+        "formatHistory": "BLP2 DXT5 until 2026-12-02; colour blocks rewritten losslessly as DXT1 by tools/convert_dxt1.py (decoded colour bit-identical)"
       },
       "validation": {
         "offline": "PASS",
@@ -2077,7 +2096,7 @@
         "role": "authoritative full-map unexplored themed master"
       },
       "runtime": {
-        "activeFormat": "BLP2 DXT5",
+        "activeFormat": "BLP2 DXT1",
         "role": "optional shipped runtime output: bound instead of the standard base tiles when the unrealMap_Unexplored pack is installed; the exploration overlays are shared",
         "pathPattern": "Interface/AddOns/unrealMap_Unexplored/World_Unexplored/Aszhara/Aszhara_Unexplored{1..12}",
         "dimensionsPerTile": "512x512",
@@ -2085,7 +2104,8 @@
         "generator": "copied byte-for-byte from C:/Games/Wow-Octo/Interface/AddOns/pandaMap/Packs/PandaMap_Unexplored/World_Unexplored/Aszhara",
         "startupBindings": 0,
         "addonOwnedTextureRegions": 0,
-        "maximumSimultaneouslyBoundTilesIncludingExploration": 44
+        "maximumSimultaneouslyBoundTilesIncludingExploration": 44,
+        "formatHistory": "BLP2 DXT5 until 2026-12-02; colour blocks rewritten losslessly as DXT1 by tools/convert_dxt1.py (decoded colour bit-identical)"
       },
       "validation": {
         "offline": "PASS",
@@ -2215,7 +2235,7 @@
         ]
       },
       "runtime": {
-        "activeFormat": "BLP2 DXT5",
+        "activeFormat": "BLP2 DXT1",
         "role": "shipped runtime output",
         "pathPattern": "Interface/AddOns/unrealMap_World/World/Badlands/Badlands{1..12}",
         "dimensionsPerTile": "512x512",
@@ -2225,7 +2245,8 @@
         "addonOwnedTextureRegions": 0,
         "estimatedPeakDecodedBytesIncludingExploration": 30224384,
         "estimatedPeakCompressedMipBytesIncludingExploration": 10076544,
-        "maximumSimultaneouslyBoundTilesIncludingExploration": 38
+        "maximumSimultaneouslyBoundTilesIncludingExploration": 38,
+        "formatHistory": "BLP2 DXT5 until 2026-12-02; colour blocks rewritten losslessly as DXT1 by tools/convert_dxt1.py (decoded colour bit-identical)"
       },
       "validation": {
         "offline": "PASS",
@@ -2264,7 +2285,7 @@
         "role": "authoritative full-map unexplored themed master"
       },
       "runtime": {
-        "activeFormat": "BLP2 DXT5",
+        "activeFormat": "BLP2 DXT1",
         "role": "optional shipped runtime output: bound instead of the standard base tiles when the unrealMap_Unexplored pack is installed; the exploration overlays are shared",
         "pathPattern": "Interface/AddOns/unrealMap_Unexplored/World_Unexplored/Badlands/Badlands_Unexplored{1..12}",
         "dimensionsPerTile": "512x512",
@@ -2272,7 +2293,8 @@
         "generator": "copied byte-for-byte from C:/Games/Wow-Octo/Interface/AddOns/pandaMap/Packs/PandaMap_Unexplored/World_Unexplored/Badlands",
         "startupBindings": 0,
         "addonOwnedTextureRegions": 0,
-        "maximumSimultaneouslyBoundTilesIncludingExploration": 38
+        "maximumSimultaneouslyBoundTilesIncludingExploration": 38,
+        "formatHistory": "BLP2 DXT5 until 2026-12-02; colour blocks rewritten losslessly as DXT1 by tools/convert_dxt1.py (decoded colour bit-identical)"
       },
       "validation": {
         "offline": "PASS",
@@ -2396,7 +2418,7 @@
         ]
       },
       "runtime": {
-        "activeFormat": "BLP2 DXT5",
+        "activeFormat": "BLP2 DXT1",
         "role": "shipped runtime output",
         "pathPattern": "Interface/AddOns/unrealMap_World/World/Barrens/Barrens{1..12}",
         "dimensionsPerTile": "512x512",
@@ -2406,7 +2428,8 @@
         "addonOwnedTextureRegions": 0,
         "estimatedPeakDecodedBytesIncludingExploration": 25690112,
         "estimatedPeakCompressedMipBytesIncludingExploration": 8564480,
-        "maximumSimultaneouslyBoundTilesIncludingExploration": 38
+        "maximumSimultaneouslyBoundTilesIncludingExploration": 38,
+        "formatHistory": "BLP2 DXT5 until 2026-12-02; colour blocks rewritten losslessly as DXT1 by tools/convert_dxt1.py (decoded colour bit-identical)"
       },
       "validation": {
         "offline": "PASS",
@@ -2445,7 +2468,7 @@
         "role": "authoritative full-map unexplored themed master"
       },
       "runtime": {
-        "activeFormat": "BLP2 DXT5",
+        "activeFormat": "BLP2 DXT1",
         "role": "optional shipped runtime output: bound instead of the standard base tiles when the unrealMap_Unexplored pack is installed; the exploration overlays are shared",
         "pathPattern": "Interface/AddOns/unrealMap_Unexplored/World_Unexplored/Barrens/Barrens_Unexplored{1..12}",
         "dimensionsPerTile": "512x512",
@@ -2453,7 +2476,8 @@
         "generator": "copied byte-for-byte from C:/Games/Wow-Octo/Interface/AddOns/pandaMap/Packs/PandaMap_Unexplored/World_Unexplored/Barrens",
         "startupBindings": 0,
         "addonOwnedTextureRegions": 0,
-        "maximumSimultaneouslyBoundTilesIncludingExploration": 38
+        "maximumSimultaneouslyBoundTilesIncludingExploration": 38,
+        "formatHistory": "BLP2 DXT5 until 2026-12-02; colour blocks rewritten losslessly as DXT1 by tools/convert_dxt1.py (decoded colour bit-identical)"
       },
       "validation": {
         "offline": "PASS",
@@ -2577,7 +2601,7 @@
         ]
       },
       "runtime": {
-        "activeFormat": "BLP2 DXT5",
+        "activeFormat": "BLP2 DXT1",
         "role": "shipped runtime output",
         "pathPattern": "Interface/AddOns/unrealMap_World/World/BlastedLands/BlastedLands{1..12}",
         "dimensionsPerTile": "512x512",
@@ -2587,7 +2611,8 @@
         "addonOwnedTextureRegions": 0,
         "estimatedPeakDecodedBytesIncludingExploration": 24444928,
         "estimatedPeakCompressedMipBytesIncludingExploration": 8149184,
-        "maximumSimultaneouslyBoundTilesIncludingExploration": 26
+        "maximumSimultaneouslyBoundTilesIncludingExploration": 26,
+        "formatHistory": "BLP2 DXT5 until 2026-12-02; colour blocks rewritten losslessly as DXT1 by tools/convert_dxt1.py (decoded colour bit-identical)"
       },
       "validation": {
         "offline": "PASS",
@@ -2626,7 +2651,7 @@
         "role": "authoritative full-map unexplored themed master"
       },
       "runtime": {
-        "activeFormat": "BLP2 DXT5",
+        "activeFormat": "BLP2 DXT1",
         "role": "optional shipped runtime output: bound instead of the standard base tiles when the unrealMap_Unexplored pack is installed; the exploration overlays are shared",
         "pathPattern": "Interface/AddOns/unrealMap_Unexplored/World_Unexplored/BlastedLands/BlastedLands_Unexplored{1..12}",
         "dimensionsPerTile": "512x512",
@@ -2634,7 +2659,8 @@
         "generator": "copied byte-for-byte from C:/Games/Wow-Octo/Interface/AddOns/pandaMap/Packs/PandaMap_Unexplored/World_Unexplored/BlastedLands",
         "startupBindings": 0,
         "addonOwnedTextureRegions": 0,
-        "maximumSimultaneouslyBoundTilesIncludingExploration": 26
+        "maximumSimultaneouslyBoundTilesIncludingExploration": 26,
+        "formatHistory": "BLP2 DXT5 until 2026-12-02; colour blocks rewritten losslessly as DXT1 by tools/convert_dxt1.py (decoded colour bit-identical)"
       },
       "validation": {
         "offline": "PASS",
@@ -2751,7 +2777,7 @@
         ]
       },
       "runtime": {
-        "activeFormat": "BLP2 DXT5",
+        "activeFormat": "BLP2 DXT1",
         "role": "shipped runtime output",
         "pathPattern": "Interface/AddOns/unrealMap_World/World/BurningSteppes/BurningSteppes{1..12}",
         "dimensionsPerTile": "512x512",
@@ -2761,7 +2787,8 @@
         "addonOwnedTextureRegions": 0,
         "estimatedPeakDecodedBytesIncludingExploration": 27058176,
         "estimatedPeakCompressedMipBytesIncludingExploration": 9021872,
-        "maximumSimultaneouslyBoundTilesIncludingExploration": 43
+        "maximumSimultaneouslyBoundTilesIncludingExploration": 43,
+        "formatHistory": "BLP2 DXT5 until 2026-12-02; colour blocks rewritten losslessly as DXT1 by tools/convert_dxt1.py (decoded colour bit-identical)"
       },
       "validation": {
         "offline": "PASS",
@@ -2800,7 +2827,7 @@
         "role": "authoritative full-map unexplored themed master"
       },
       "runtime": {
-        "activeFormat": "BLP2 DXT5",
+        "activeFormat": "BLP2 DXT1",
         "role": "optional shipped runtime output: bound instead of the standard base tiles when the unrealMap_Unexplored pack is installed; the exploration overlays are shared",
         "pathPattern": "Interface/AddOns/unrealMap_Unexplored/World_Unexplored/BurningSteppes/BurningSteppes_Unexplored{1..12}",
         "dimensionsPerTile": "512x512",
@@ -2808,7 +2835,8 @@
         "generator": "copied byte-for-byte from C:/Games/Wow-Octo/Interface/AddOns/pandaMap/Packs/PandaMap_Unexplored/World_Unexplored/BurningSteppes",
         "startupBindings": 0,
         "addonOwnedTextureRegions": 0,
-        "maximumSimultaneouslyBoundTilesIncludingExploration": 43
+        "maximumSimultaneouslyBoundTilesIncludingExploration": 43,
+        "formatHistory": "BLP2 DXT5 until 2026-12-02; colour blocks rewritten losslessly as DXT1 by tools/convert_dxt1.py (decoded colour bit-identical)"
       },
       "validation": {
         "offline": "PASS",
@@ -2941,7 +2969,7 @@
         ]
       },
       "runtime": {
-        "activeFormat": "BLP2 DXT5",
+        "activeFormat": "BLP2 DXT1",
         "role": "shipped runtime output",
         "pathPattern": "Interface/AddOns/unrealMap_World/World/Darkshore/Darkshore{1..12}",
         "dimensionsPerTile": "512x512",
@@ -2951,7 +2979,8 @@
         "addonOwnedTextureRegions": 0,
         "estimatedPeakDecodedBytesIncludingExploration": 22282240,
         "estimatedPeakCompressedMipBytesIncludingExploration": 7428000,
-        "maximumSimultaneouslyBoundTilesIncludingExploration": 22
+        "maximumSimultaneouslyBoundTilesIncludingExploration": 22,
+        "formatHistory": "BLP2 DXT5 until 2026-12-02; colour blocks rewritten losslessly as DXT1 by tools/convert_dxt1.py (decoded colour bit-identical)"
       },
       "validation": {
         "offline": "PASS",
@@ -2990,7 +3019,7 @@
         "role": "authoritative full-map unexplored themed master"
       },
       "runtime": {
-        "activeFormat": "BLP2 DXT5",
+        "activeFormat": "BLP2 DXT1",
         "role": "optional shipped runtime output: bound instead of the standard base tiles when the unrealMap_Unexplored pack is installed; the exploration overlays are shared",
         "pathPattern": "Interface/AddOns/unrealMap_Unexplored/World_Unexplored/Darkshore/Darkshore_Unexplored{1..12}",
         "dimensionsPerTile": "512x512",
@@ -2998,7 +3027,8 @@
         "generator": "copied byte-for-byte from C:/Games/Wow-Octo/Interface/AddOns/pandaMap/Packs/PandaMap_Unexplored/World_Unexplored/Darkshore",
         "startupBindings": 0,
         "addonOwnedTextureRegions": 0,
-        "maximumSimultaneouslyBoundTilesIncludingExploration": 22
+        "maximumSimultaneouslyBoundTilesIncludingExploration": 22,
+        "formatHistory": "BLP2 DXT5 until 2026-12-02; colour blocks rewritten losslessly as DXT1 by tools/convert_dxt1.py (decoded colour bit-identical)"
       },
       "validation": {
         "offline": "PASS",
@@ -3106,7 +3136,7 @@
         ]
       },
       "runtime": {
-        "activeFormat": "BLP2 DXT5",
+        "activeFormat": "BLP2 DXT1",
         "role": "shipped runtime output",
         "pathPattern": "Interface/AddOns/unrealMap_World/World/DeadwindPass/DeadwindPass{1..12}",
         "dimensionsPerTile": "512x512",
@@ -3116,7 +3146,8 @@
         "addonOwnedTextureRegions": 0,
         "estimatedPeakDecodedBytesIncludingExploration": 15204352,
         "estimatedPeakCompressedMipBytesIncludingExploration": 5068592,
-        "maximumSimultaneouslyBoundTilesIncludingExploration": 17
+        "maximumSimultaneouslyBoundTilesIncludingExploration": 17,
+        "formatHistory": "BLP2 DXT5 until 2026-12-02; colour blocks rewritten losslessly as DXT1 by tools/convert_dxt1.py (decoded colour bit-identical)"
       },
       "validation": {
         "offline": "PASS",
@@ -3155,7 +3186,7 @@
         "role": "authoritative full-map unexplored themed master"
       },
       "runtime": {
-        "activeFormat": "BLP2 DXT5",
+        "activeFormat": "BLP2 DXT1",
         "role": "optional shipped runtime output: bound instead of the standard base tiles when the unrealMap_Unexplored pack is installed; the exploration overlays are shared",
         "pathPattern": "Interface/AddOns/unrealMap_Unexplored/World_Unexplored/DeadwindPass/DeadwindPass_Unexplored{1..12}",
         "dimensionsPerTile": "512x512",
@@ -3163,7 +3194,8 @@
         "generator": "copied byte-for-byte from C:/Games/Wow-Octo/Interface/AddOns/pandaMap/Packs/PandaMap_Unexplored/World_Unexplored/DeadwindPass",
         "startupBindings": 0,
         "addonOwnedTextureRegions": 0,
-        "maximumSimultaneouslyBoundTilesIncludingExploration": 17
+        "maximumSimultaneouslyBoundTilesIncludingExploration": 17,
+        "formatHistory": "BLP2 DXT5 until 2026-12-02; colour blocks rewritten losslessly as DXT1 by tools/convert_dxt1.py (decoded colour bit-identical)"
       },
       "validation": {
         "offline": "PASS",
@@ -3273,7 +3305,7 @@
         ]
       },
       "runtime": {
-        "activeFormat": "BLP2 DXT5",
+        "activeFormat": "BLP2 DXT1",
         "role": "shipped runtime output",
         "pathPattern": "Interface/AddOns/unrealMap_World/World/Desolace/Desolace{1..12}",
         "dimensionsPerTile": "512x512",
@@ -3283,7 +3315,8 @@
         "addonOwnedTextureRegions": 0,
         "estimatedPeakDecodedBytesIncludingExploration": 28590080,
         "estimatedPeakCompressedMipBytesIncludingExploration": 9531408,
-        "maximumSimultaneouslyBoundTilesIncludingExploration": 35
+        "maximumSimultaneouslyBoundTilesIncludingExploration": 35,
+        "formatHistory": "BLP2 DXT5 until 2026-12-02; colour blocks rewritten losslessly as DXT1 by tools/convert_dxt1.py (decoded colour bit-identical)"
       },
       "validation": {
         "offline": "PASS",
@@ -3322,7 +3355,7 @@
         "role": "authoritative full-map unexplored themed master"
       },
       "runtime": {
-        "activeFormat": "BLP2 DXT5",
+        "activeFormat": "BLP2 DXT1",
         "role": "optional shipped runtime output: bound instead of the standard base tiles when the unrealMap_Unexplored pack is installed; the exploration overlays are shared",
         "pathPattern": "Interface/AddOns/unrealMap_Unexplored/World_Unexplored/Desolace/Desolace_Unexplored{1..12}",
         "dimensionsPerTile": "512x512",
@@ -3330,7 +3363,8 @@
         "generator": "copied byte-for-byte from C:/Games/Wow-Octo/Interface/AddOns/pandaMap/Packs/PandaMap_Unexplored/World_Unexplored/Desolace",
         "startupBindings": 0,
         "addonOwnedTextureRegions": 0,
-        "maximumSimultaneouslyBoundTilesIncludingExploration": 35
+        "maximumSimultaneouslyBoundTilesIncludingExploration": 35,
+        "formatHistory": "BLP2 DXT5 until 2026-12-02; colour blocks rewritten losslessly as DXT1 by tools/convert_dxt1.py (decoded colour bit-identical)"
       },
       "validation": {
         "offline": "PASS",
@@ -3451,7 +3485,7 @@
         ]
       },
       "runtime": {
-        "activeFormat": "BLP2 DXT5",
+        "activeFormat": "BLP2 DXT1",
         "role": "shipped runtime output",
         "pathPattern": "Interface/AddOns/unrealMap_World/World/DunMorogh/DunMorogh{1..12}",
         "dimensionsPerTile": "512x512",
@@ -3461,7 +3495,8 @@
         "addonOwnedTextureRegions": 0,
         "estimatedPeakDecodedBytesIncludingExploration": 25165824,
         "estimatedPeakCompressedMipBytesIncludingExploration": 8389568,
-        "maximumSimultaneouslyBoundTilesIncludingExploration": 32
+        "maximumSimultaneouslyBoundTilesIncludingExploration": 32,
+        "formatHistory": "BLP2 DXT5 until 2026-12-02; colour blocks rewritten losslessly as DXT1 by tools/convert_dxt1.py (decoded colour bit-identical)"
       },
       "validation": {
         "offline": "PASS",
@@ -3500,7 +3535,7 @@
         "role": "authoritative full-map unexplored themed master"
       },
       "runtime": {
-        "activeFormat": "BLP2 DXT5",
+        "activeFormat": "BLP2 DXT1",
         "role": "optional shipped runtime output: bound instead of the standard base tiles when the unrealMap_Unexplored pack is installed; the exploration overlays are shared",
         "pathPattern": "Interface/AddOns/unrealMap_Unexplored/World_Unexplored/DunMorogh/DunMorogh_Unexplored{1..12}",
         "dimensionsPerTile": "512x512",
@@ -3508,7 +3543,8 @@
         "generator": "copied byte-for-byte from C:/Games/Wow-Octo/Interface/AddOns/pandaMap/Packs/PandaMap_Unexplored/World_Unexplored/DunMorogh",
         "startupBindings": 0,
         "addonOwnedTextureRegions": 0,
-        "maximumSimultaneouslyBoundTilesIncludingExploration": 32
+        "maximumSimultaneouslyBoundTilesIncludingExploration": 32,
+        "formatHistory": "BLP2 DXT5 until 2026-12-02; colour blocks rewritten losslessly as DXT1 by tools/convert_dxt1.py (decoded colour bit-identical)"
       },
       "validation": {
         "offline": "PASS",
@@ -3631,7 +3667,7 @@
         ]
       },
       "runtime": {
-        "activeFormat": "BLP2 DXT5",
+        "activeFormat": "BLP2 DXT1",
         "role": "shipped runtime output",
         "pathPattern": "Interface/AddOns/unrealMap_World/World/Durotar/Durotar{1..12}",
         "dimensionsPerTile": "512x512",
@@ -3641,7 +3677,8 @@
         "addonOwnedTextureRegions": 0,
         "estimatedPeakDecodedBytesIncludingExploration": 24117248,
         "estimatedPeakCompressedMipBytesIncludingExploration": 8039760,
-        "maximumSimultaneouslyBoundTilesIncludingExploration": 25
+        "maximumSimultaneouslyBoundTilesIncludingExploration": 25,
+        "formatHistory": "BLP2 DXT5 until 2026-12-02; colour blocks rewritten losslessly as DXT1 by tools/convert_dxt1.py (decoded colour bit-identical)"
       },
       "validation": {
         "offline": "PASS",
@@ -3682,7 +3719,7 @@
         "role": "authoritative full-map unexplored themed master"
       },
       "runtime": {
-        "activeFormat": "BLP2 DXT5",
+        "activeFormat": "BLP2 DXT1",
         "role": "optional shipped runtime output: bound instead of the standard base tiles when the unrealMap_Unexplored pack is installed; the exploration overlays are shared",
         "pathPattern": "Interface/AddOns/unrealMap_Unexplored/World_Unexplored/Durotar/Durotar_Unexplored{1..12}",
         "dimensionsPerTile": "512x512",
@@ -3690,7 +3727,8 @@
         "generator": "python -B tools/import_zone_masters.py --map Durotar --unexplored-only",
         "startupBindings": 0,
         "addonOwnedTextureRegions": 0,
-        "maximumSimultaneouslyBoundTilesIncludingExploration": 25
+        "maximumSimultaneouslyBoundTilesIncludingExploration": 25,
+        "formatHistory": "BLP2 DXT5 until 2026-12-02; colour blocks rewritten losslessly as DXT1 by tools/convert_dxt1.py (decoded colour bit-identical)"
       },
       "validation": {
         "offline": "PASS",
@@ -3801,7 +3839,7 @@
         ]
       },
       "runtime": {
-        "activeFormat": "BLP2 DXT5",
+        "activeFormat": "BLP2 DXT1",
         "role": "shipped runtime output",
         "pathPattern": "Interface/AddOns/unrealMap_World/World/Duskwood/Duskwood{1..12}",
         "dimensionsPerTile": "512x512",
@@ -3811,7 +3849,8 @@
         "addonOwnedTextureRegions": 0,
         "estimatedPeakDecodedBytesIncludingExploration": 34373632,
         "estimatedPeakCompressedMipBytesIncludingExploration": 11459360,
-        "maximumSimultaneouslyBoundTilesIncludingExploration": 42
+        "maximumSimultaneouslyBoundTilesIncludingExploration": 42,
+        "formatHistory": "BLP2 DXT5 until 2026-12-02; colour blocks rewritten losslessly as DXT1 by tools/convert_dxt1.py (decoded colour bit-identical)"
       },
       "validation": {
         "offline": "PASS",
@@ -3850,7 +3889,7 @@
         "role": "authoritative full-map unexplored themed master"
       },
       "runtime": {
-        "activeFormat": "BLP2 DXT5",
+        "activeFormat": "BLP2 DXT1",
         "role": "optional shipped runtime output: bound instead of the standard base tiles when the unrealMap_Unexplored pack is installed; the exploration overlays are shared",
         "pathPattern": "Interface/AddOns/unrealMap_Unexplored/World_Unexplored/Duskwood/Duskwood_Unexplored{1..12}",
         "dimensionsPerTile": "512x512",
@@ -3858,7 +3897,8 @@
         "generator": "copied byte-for-byte from C:/Games/Wow-Octo/Interface/AddOns/pandaMap/Packs/PandaMap_Unexplored/World_Unexplored/Duskwood",
         "startupBindings": 0,
         "addonOwnedTextureRegions": 0,
-        "maximumSimultaneouslyBoundTilesIncludingExploration": 42
+        "maximumSimultaneouslyBoundTilesIncludingExploration": 42,
+        "formatHistory": "BLP2 DXT5 until 2026-12-02; colour blocks rewritten losslessly as DXT1 by tools/convert_dxt1.py (decoded colour bit-identical)"
       },
       "validation": {
         "offline": "PASS",
@@ -3986,7 +4026,7 @@
         ]
       },
       "runtime": {
-        "activeFormat": "BLP2 DXT5",
+        "activeFormat": "BLP2 DXT1",
         "role": "shipped runtime output",
         "pathPattern": "Interface/AddOns/unrealMap_World/World/Dustwallow/Dustwallow{1..12}",
         "dimensionsPerTile": "512x512",
@@ -3996,7 +4036,8 @@
         "addonOwnedTextureRegions": 0,
         "estimatedPeakDecodedBytesIncludingExploration": 21831680,
         "estimatedPeakCompressedMipBytesIncludingExploration": 7278272,
-        "maximumSimultaneouslyBoundTilesIncludingExploration": 26
+        "maximumSimultaneouslyBoundTilesIncludingExploration": 26,
+        "formatHistory": "BLP2 DXT5 until 2026-12-02; colour blocks rewritten losslessly as DXT1 by tools/convert_dxt1.py (decoded colour bit-identical)"
       },
       "validation": {
         "offline": "PASS",
@@ -4035,7 +4076,7 @@
         "role": "authoritative full-map unexplored themed master"
       },
       "runtime": {
-        "activeFormat": "BLP2 DXT5",
+        "activeFormat": "BLP2 DXT1",
         "role": "optional shipped runtime output: bound instead of the standard base tiles when the unrealMap_Unexplored pack is installed; the exploration overlays are shared",
         "pathPattern": "Interface/AddOns/unrealMap_Unexplored/World_Unexplored/Dustwallow/Dustwallow_Unexplored{1..12}",
         "dimensionsPerTile": "512x512",
@@ -4043,7 +4084,8 @@
         "generator": "copied byte-for-byte from C:/Games/Wow-Octo/Interface/AddOns/pandaMap/Packs/PandaMap_Unexplored/World_Unexplored/Dustwallow",
         "startupBindings": 0,
         "addonOwnedTextureRegions": 0,
-        "maximumSimultaneouslyBoundTilesIncludingExploration": 26
+        "maximumSimultaneouslyBoundTilesIncludingExploration": 26,
+        "formatHistory": "BLP2 DXT5 until 2026-12-02; colour blocks rewritten losslessly as DXT1 by tools/convert_dxt1.py (decoded colour bit-identical)"
       },
       "validation": {
         "offline": "PASS",
@@ -4155,7 +4197,7 @@
         ]
       },
       "runtime": {
-        "activeFormat": "BLP2 DXT5",
+        "activeFormat": "BLP2 DXT1",
         "role": "shipped runtime output",
         "pathPattern": "Interface/AddOns/unrealMap_World/World/EasternPlaguelands/EasternPlaguelands{1..12}",
         "dimensionsPerTile": "512x512",
@@ -4165,7 +4207,8 @@
         "addonOwnedTextureRegions": 0,
         "estimatedPeakDecodedBytesIncludingExploration": 37191680,
         "estimatedPeakCompressedMipBytesIncludingExploration": 12398624,
-        "maximumSimultaneouslyBoundTilesIncludingExploration": 40
+        "maximumSimultaneouslyBoundTilesIncludingExploration": 40,
+        "formatHistory": "BLP2 DXT5 until 2026-12-02; colour blocks rewritten losslessly as DXT1 by tools/convert_dxt1.py (decoded colour bit-identical)"
       },
       "validation": {
         "offline": "PASS",
@@ -4204,7 +4247,7 @@
         "role": "authoritative full-map unexplored themed master"
       },
       "runtime": {
-        "activeFormat": "BLP2 DXT5",
+        "activeFormat": "BLP2 DXT1",
         "role": "optional shipped runtime output: bound instead of the standard base tiles when the unrealMap_Unexplored pack is installed; the exploration overlays are shared",
         "pathPattern": "Interface/AddOns/unrealMap_Unexplored/World_Unexplored/EasternPlaguelands/EasternPlaguelands_Unexplored{1..12}",
         "dimensionsPerTile": "512x512",
@@ -4212,7 +4255,8 @@
         "generator": "copied byte-for-byte from C:/Games/Wow-Octo/Interface/AddOns/pandaMap/Packs/PandaMap_Unexplored/World_Unexplored/EasternPlaguelands",
         "startupBindings": 0,
         "addonOwnedTextureRegions": 0,
-        "maximumSimultaneouslyBoundTilesIncludingExploration": 40
+        "maximumSimultaneouslyBoundTilesIncludingExploration": 40,
+        "formatHistory": "BLP2 DXT5 until 2026-12-02; colour blocks rewritten losslessly as DXT1 by tools/convert_dxt1.py (decoded colour bit-identical)"
       },
       "validation": {
         "offline": "PASS",
@@ -4343,7 +4387,7 @@
         ]
       },
       "runtime": {
-        "activeFormat": "BLP2 DXT5",
+        "activeFormat": "BLP2 DXT1",
         "role": "shipped runtime output",
         "pathPattern": "Interface/AddOns/unrealMap_World/World/Elwynn/Elwynn{1..12}",
         "dimensionsPerTile": "512x512",
@@ -4353,7 +4397,8 @@
         "addonOwnedTextureRegions": 0,
         "estimatedPeakDecodedBytesIncludingExploration": 29622272,
         "estimatedPeakCompressedMipBytesIncludingExploration": 9874992,
-        "maximumSimultaneouslyBoundTilesIncludingExploration": 31
+        "maximumSimultaneouslyBoundTilesIncludingExploration": 31,
+        "formatHistory": "BLP2 DXT5 until 2026-12-02; colour blocks rewritten losslessly as DXT1 by tools/convert_dxt1.py (decoded colour bit-identical)"
       },
       "validation": {
         "offline": "PASS",
@@ -4394,7 +4439,7 @@
         "role": "authoritative full-map unexplored themed master"
       },
       "runtime": {
-        "activeFormat": "BLP2 DXT5",
+        "activeFormat": "BLP2 DXT1",
         "role": "optional shipped runtime output: bound instead of the standard base tiles when the unrealMap_Unexplored pack is installed; the exploration overlays are shared",
         "pathPattern": "Interface/AddOns/unrealMap_Unexplored/World_Unexplored/Elwynn/Elwynn_Unexplored{1..12}",
         "dimensionsPerTile": "512x512",
@@ -4402,7 +4447,8 @@
         "generator": "python -B tools/import_zone_masters.py --map Elwynn --unexplored-only",
         "startupBindings": 0,
         "addonOwnedTextureRegions": 0,
-        "maximumSimultaneouslyBoundTilesIncludingExploration": 31
+        "maximumSimultaneouslyBoundTilesIncludingExploration": 31,
+        "formatHistory": "BLP2 DXT5 until 2026-12-02; colour blocks rewritten losslessly as DXT1 by tools/convert_dxt1.py (decoded colour bit-identical)"
       },
       "validation": {
         "offline": "PASS",
@@ -4526,7 +4572,7 @@
         ]
       },
       "runtime": {
-        "activeFormat": "BLP2 DXT5",
+        "activeFormat": "BLP2 DXT1",
         "role": "shipped runtime output",
         "pathPattern": "Interface/AddOns/unrealMap_World/World/Felwood/Felwood{1..12}",
         "dimensionsPerTile": "512x512",
@@ -4536,7 +4582,8 @@
         "addonOwnedTextureRegions": 0,
         "estimatedPeakDecodedBytesIncludingExploration": 24903680,
         "estimatedPeakCompressedMipBytesIncludingExploration": 8301904,
-        "maximumSimultaneouslyBoundTilesIncludingExploration": 25
+        "maximumSimultaneouslyBoundTilesIncludingExploration": 25,
+        "formatHistory": "BLP2 DXT5 until 2026-12-02; colour blocks rewritten losslessly as DXT1 by tools/convert_dxt1.py (decoded colour bit-identical)"
       },
       "validation": {
         "offline": "PASS",
@@ -4575,7 +4622,7 @@
         "role": "authoritative full-map unexplored themed master"
       },
       "runtime": {
-        "activeFormat": "BLP2 DXT5",
+        "activeFormat": "BLP2 DXT1",
         "role": "optional shipped runtime output: bound instead of the standard base tiles when the unrealMap_Unexplored pack is installed; the exploration overlays are shared",
         "pathPattern": "Interface/AddOns/unrealMap_Unexplored/World_Unexplored/Felwood/Felwood_Unexplored{1..12}",
         "dimensionsPerTile": "512x512",
@@ -4583,7 +4630,8 @@
         "generator": "copied byte-for-byte from C:/Games/Wow-Octo/Interface/AddOns/pandaMap/Packs/PandaMap_Unexplored/World_Unexplored/Felwood",
         "startupBindings": 0,
         "addonOwnedTextureRegions": 0,
-        "maximumSimultaneouslyBoundTilesIncludingExploration": 25
+        "maximumSimultaneouslyBoundTilesIncludingExploration": 25,
+        "formatHistory": "BLP2 DXT5 until 2026-12-02; colour blocks rewritten losslessly as DXT1 by tools/convert_dxt1.py (decoded colour bit-identical)"
       },
       "validation": {
         "offline": "PASS",
@@ -4694,7 +4742,7 @@
         ]
       },
       "runtime": {
-        "activeFormat": "BLP2 DXT5",
+        "activeFormat": "BLP2 DXT1",
         "role": "shipped runtime output",
         "pathPattern": "Interface/AddOns/unrealMap_World/World/Feralas/Feralas{1..12}",
         "dimensionsPerTile": "512x512",
@@ -4704,7 +4752,8 @@
         "addonOwnedTextureRegions": 0,
         "estimatedPeakDecodedBytesIncludingExploration": 27131904,
         "estimatedPeakCompressedMipBytesIncludingExploration": 9044992,
-        "maximumSimultaneouslyBoundTilesIncludingExploration": 32
+        "maximumSimultaneouslyBoundTilesIncludingExploration": 32,
+        "formatHistory": "BLP2 DXT5 until 2026-12-02; colour blocks rewritten losslessly as DXT1 by tools/convert_dxt1.py (decoded colour bit-identical)"
       },
       "validation": {
         "offline": "PASS",
@@ -4743,7 +4792,7 @@
         "role": "authoritative full-map unexplored themed master"
       },
       "runtime": {
-        "activeFormat": "BLP2 DXT5",
+        "activeFormat": "BLP2 DXT1",
         "role": "optional shipped runtime output: bound instead of the standard base tiles when the unrealMap_Unexplored pack is installed; the exploration overlays are shared",
         "pathPattern": "Interface/AddOns/unrealMap_Unexplored/World_Unexplored/Feralas/Feralas_Unexplored{1..12}",
         "dimensionsPerTile": "512x512",
@@ -4751,7 +4800,8 @@
         "generator": "copied byte-for-byte from C:/Games/Wow-Octo/Interface/AddOns/pandaMap/Packs/PandaMap_Unexplored/World_Unexplored/Feralas",
         "startupBindings": 0,
         "addonOwnedTextureRegions": 0,
-        "maximumSimultaneouslyBoundTilesIncludingExploration": 32
+        "maximumSimultaneouslyBoundTilesIncludingExploration": 32,
+        "formatHistory": "BLP2 DXT5 until 2026-12-02; colour blocks rewritten losslessly as DXT1 by tools/convert_dxt1.py (decoded colour bit-identical)"
       },
       "validation": {
         "offline": "PASS",
@@ -4869,7 +4919,7 @@
         ]
       },
       "runtime": {
-        "activeFormat": "BLP2 DXT5",
+        "activeFormat": "BLP2 DXT1",
         "role": "shipped runtime output",
         "pathPattern": "Interface/AddOns/unrealMap_World/World/Hilsbrad/Hilsbrad{1..12}",
         "dimensionsPerTile": "512x512",
@@ -4879,7 +4929,8 @@
         "addonOwnedTextureRegions": 0,
         "estimatedPeakDecodedBytesIncludingExploration": 27361280,
         "estimatedPeakCompressedMipBytesIncludingExploration": 9122000,
-        "maximumSimultaneouslyBoundTilesIncludingExploration": 37
+        "maximumSimultaneouslyBoundTilesIncludingExploration": 37,
+        "formatHistory": "BLP2 DXT5 until 2026-12-02; colour blocks rewritten losslessly as DXT1 by tools/convert_dxt1.py (decoded colour bit-identical)"
       },
       "validation": {
         "offline": "PASS",
@@ -4918,7 +4969,7 @@
         "role": "authoritative full-map unexplored themed master"
       },
       "runtime": {
-        "activeFormat": "BLP2 DXT5",
+        "activeFormat": "BLP2 DXT1",
         "role": "optional shipped runtime output: bound instead of the standard base tiles when the unrealMap_Unexplored pack is installed; the exploration overlays are shared",
         "pathPattern": "Interface/AddOns/unrealMap_Unexplored/World_Unexplored/Hilsbrad/Hilsbrad_Unexplored{1..12}",
         "dimensionsPerTile": "512x512",
@@ -4926,7 +4977,8 @@
         "generator": "copied byte-for-byte from C:/Games/Wow-Octo/Interface/AddOns/pandaMap/Packs/PandaMap_Unexplored/World_Unexplored/Hilsbrad",
         "startupBindings": 0,
         "addonOwnedTextureRegions": 0,
-        "maximumSimultaneouslyBoundTilesIncludingExploration": 37
+        "maximumSimultaneouslyBoundTilesIncludingExploration": 37,
+        "formatHistory": "BLP2 DXT5 until 2026-12-02; colour blocks rewritten losslessly as DXT1 by tools/convert_dxt1.py (decoded colour bit-identical)"
       },
       "validation": {
         "offline": "PASS",
@@ -5049,7 +5101,7 @@
         ]
       },
       "runtime": {
-        "activeFormat": "BLP2 DXT5",
+        "activeFormat": "BLP2 DXT1",
         "role": "shipped runtime output",
         "pathPattern": "Interface/AddOns/unrealMap_World/World/Hinterlands/Hinterlands{1..12}",
         "dimensionsPerTile": "512x512",
@@ -5059,7 +5111,8 @@
         "addonOwnedTextureRegions": 0,
         "estimatedPeakDecodedBytesIncludingExploration": 28327936,
         "estimatedPeakCompressedMipBytesIncludingExploration": 9443856,
-        "maximumSimultaneouslyBoundTilesIncludingExploration": 33
+        "maximumSimultaneouslyBoundTilesIncludingExploration": 33,
+        "formatHistory": "BLP2 DXT5 until 2026-12-02; colour blocks rewritten losslessly as DXT1 by tools/convert_dxt1.py (decoded colour bit-identical)"
       },
       "validation": {
         "offline": "PASS",
@@ -5098,7 +5151,7 @@
         "role": "authoritative full-map unexplored themed master"
       },
       "runtime": {
-        "activeFormat": "BLP2 DXT5",
+        "activeFormat": "BLP2 DXT1",
         "role": "optional shipped runtime output: bound instead of the standard base tiles when the unrealMap_Unexplored pack is installed; the exploration overlays are shared",
         "pathPattern": "Interface/AddOns/unrealMap_Unexplored/World_Unexplored/Hinterlands/Hinterlands_Unexplored{1..12}",
         "dimensionsPerTile": "512x512",
@@ -5106,7 +5159,8 @@
         "generator": "copied byte-for-byte from C:/Games/Wow-Octo/Interface/AddOns/pandaMap/Packs/PandaMap_Unexplored/World_Unexplored/Hinterlands",
         "startupBindings": 0,
         "addonOwnedTextureRegions": 0,
-        "maximumSimultaneouslyBoundTilesIncludingExploration": 33
+        "maximumSimultaneouslyBoundTilesIncludingExploration": 33,
+        "formatHistory": "BLP2 DXT5 until 2026-12-02; colour blocks rewritten losslessly as DXT1 by tools/convert_dxt1.py (decoded colour bit-identical)"
       },
       "validation": {
         "offline": "PASS",
@@ -5226,7 +5280,7 @@
         ]
       },
       "runtime": {
-        "activeFormat": "BLP2 DXT5",
+        "activeFormat": "BLP2 DXT1",
         "role": "shipped runtime output",
         "pathPattern": "Interface/AddOns/unrealMap_World/World/LochModan/LochModan{1..12}",
         "dimensionsPerTile": "512x512",
@@ -5236,7 +5290,8 @@
         "addonOwnedTextureRegions": 0,
         "estimatedPeakDecodedBytesIncludingExploration": 29294592,
         "estimatedPeakCompressedMipBytesIncludingExploration": 9766416,
-        "maximumSimultaneouslyBoundTilesIncludingExploration": 39
+        "maximumSimultaneouslyBoundTilesIncludingExploration": 39,
+        "formatHistory": "BLP2 DXT5 until 2026-12-02; colour blocks rewritten losslessly as DXT1 by tools/convert_dxt1.py (decoded colour bit-identical)"
       },
       "validation": {
         "offline": "PASS",
@@ -5275,7 +5330,7 @@
         "role": "authoritative full-map unexplored themed master"
       },
       "runtime": {
-        "activeFormat": "BLP2 DXT5",
+        "activeFormat": "BLP2 DXT1",
         "role": "optional shipped runtime output: bound instead of the standard base tiles when the unrealMap_Unexplored pack is installed; the exploration overlays are shared",
         "pathPattern": "Interface/AddOns/unrealMap_Unexplored/World_Unexplored/LochModan/LochModan_Unexplored{1..12}",
         "dimensionsPerTile": "512x512",
@@ -5283,7 +5338,8 @@
         "generator": "copied byte-for-byte from C:/Games/Wow-Octo/Interface/AddOns/pandaMap/Packs/PandaMap_Unexplored/World_Unexplored/LochModan",
         "startupBindings": 0,
         "addonOwnedTextureRegions": 0,
-        "maximumSimultaneouslyBoundTilesIncludingExploration": 39
+        "maximumSimultaneouslyBoundTilesIncludingExploration": 39,
+        "formatHistory": "BLP2 DXT5 until 2026-12-02; colour blocks rewritten losslessly as DXT1 by tools/convert_dxt1.py (decoded colour bit-identical)"
       },
       "validation": {
         "offline": "PASS",
@@ -5408,7 +5464,7 @@
         ]
       },
       "runtime": {
-        "activeFormat": "BLP2 DXT5",
+        "activeFormat": "BLP2 DXT1",
         "role": "shipped runtime output",
         "pathPattern": "Interface/AddOns/unrealMap_World/World/Moonglade/Moonglade{1..12}",
         "dimensionsPerTile": "512x512",
@@ -5418,7 +5474,8 @@
         "addonOwnedTextureRegions": 0,
         "estimatedPeakDecodedBytesIncludingExploration": 17563648,
         "estimatedPeakCompressedMipBytesIncludingExploration": 5855120,
-        "maximumSimultaneouslyBoundTilesIncludingExploration": 19
+        "maximumSimultaneouslyBoundTilesIncludingExploration": 19,
+        "formatHistory": "BLP2 DXT5 until 2026-12-02; colour blocks rewritten losslessly as DXT1 by tools/convert_dxt1.py (decoded colour bit-identical)"
       },
       "validation": {
         "offline": "PASS",
@@ -5457,7 +5514,7 @@
         "role": "authoritative full-map unexplored themed master"
       },
       "runtime": {
-        "activeFormat": "BLP2 DXT5",
+        "activeFormat": "BLP2 DXT1",
         "role": "optional shipped runtime output: bound instead of the standard base tiles when the unrealMap_Unexplored pack is installed; the exploration overlays are shared",
         "pathPattern": "Interface/AddOns/unrealMap_Unexplored/World_Unexplored/Moonglade/Moonglade_Unexplored{1..12}",
         "dimensionsPerTile": "512x512",
@@ -5465,7 +5522,8 @@
         "generator": "copied byte-for-byte from C:/Games/Wow-Octo/Interface/AddOns/pandaMap/Packs/PandaMap_Unexplored/World_Unexplored/Moonglade",
         "startupBindings": 0,
         "addonOwnedTextureRegions": 0,
-        "maximumSimultaneouslyBoundTilesIncludingExploration": 19
+        "maximumSimultaneouslyBoundTilesIncludingExploration": 19,
+        "formatHistory": "BLP2 DXT5 until 2026-12-02; colour blocks rewritten losslessly as DXT1 by tools/convert_dxt1.py (decoded colour bit-identical)"
       },
       "validation": {
         "offline": "PASS",
@@ -5570,7 +5628,7 @@
         ]
       },
       "runtime": {
-        "activeFormat": "BLP2 DXT5",
+        "activeFormat": "BLP2 DXT1",
         "role": "shipped runtime output",
         "pathPattern": "Interface/AddOns/unrealMap_World/World/Mulgore/Mulgore{1..12}",
         "dimensionsPerTile": "512x512",
@@ -5580,7 +5638,8 @@
         "addonOwnedTextureRegions": 0,
         "estimatedPeakDecodedBytesIncludingExploration": 25296896,
         "estimatedPeakCompressedMipBytesIncludingExploration": 8433200,
-        "maximumSimultaneouslyBoundTilesIncludingExploration": 29
+        "maximumSimultaneouslyBoundTilesIncludingExploration": 29,
+        "formatHistory": "BLP2 DXT5 until 2026-12-02; colour blocks rewritten losslessly as DXT1 by tools/convert_dxt1.py (decoded colour bit-identical)"
       },
       "validation": {
         "offline": "PASS",
@@ -5619,7 +5678,7 @@
         "role": "authoritative full-map unexplored themed master"
       },
       "runtime": {
-        "activeFormat": "BLP2 DXT5",
+        "activeFormat": "BLP2 DXT1",
         "role": "optional shipped runtime output: bound instead of the standard base tiles when the unrealMap_Unexplored pack is installed; the exploration overlays are shared",
         "pathPattern": "Interface/AddOns/unrealMap_Unexplored/World_Unexplored/Mulgore/Mulgore_Unexplored{1..12}",
         "dimensionsPerTile": "512x512",
@@ -5627,7 +5686,8 @@
         "generator": "copied byte-for-byte from C:/Games/Wow-Octo/Interface/AddOns/pandaMap/Packs/PandaMap_Unexplored/World_Unexplored/Mulgore",
         "startupBindings": 0,
         "addonOwnedTextureRegions": 0,
-        "maximumSimultaneouslyBoundTilesIncludingExploration": 29
+        "maximumSimultaneouslyBoundTilesIncludingExploration": 29,
+        "formatHistory": "BLP2 DXT5 until 2026-12-02; colour blocks rewritten losslessly as DXT1 by tools/convert_dxt1.py (decoded colour bit-identical)"
       },
       "validation": {
         "offline": "PASS",
@@ -5747,7 +5807,7 @@
         ]
       },
       "runtime": {
-        "activeFormat": "BLP2 DXT5",
+        "activeFormat": "BLP2 DXT1",
         "role": "shipped runtime output",
         "pathPattern": "Interface/AddOns/unrealMap_World/World/Redridge/Redridge{1..12}",
         "dimensionsPerTile": "512x512",
@@ -5757,7 +5817,8 @@
         "addonOwnedTextureRegions": 0,
         "estimatedPeakDecodedBytesIncludingExploration": 31539200,
         "estimatedPeakCompressedMipBytesIncludingExploration": 10514816,
-        "maximumSimultaneouslyBoundTilesIncludingExploration": 42
+        "maximumSimultaneouslyBoundTilesIncludingExploration": 42,
+        "formatHistory": "BLP2 DXT5 until 2026-12-02; colour blocks rewritten losslessly as DXT1 by tools/convert_dxt1.py (decoded colour bit-identical)"
       },
       "validation": {
         "offline": "PASS",
@@ -5796,7 +5857,7 @@
         "role": "authoritative full-map unexplored themed master"
       },
       "runtime": {
-        "activeFormat": "BLP2 DXT5",
+        "activeFormat": "BLP2 DXT1",
         "role": "optional shipped runtime output: bound instead of the standard base tiles when the unrealMap_Unexplored pack is installed; the exploration overlays are shared",
         "pathPattern": "Interface/AddOns/unrealMap_Unexplored/World_Unexplored/Redridge/Redridge_Unexplored{1..12}",
         "dimensionsPerTile": "512x512",
@@ -5804,7 +5865,8 @@
         "generator": "copied byte-for-byte from C:/Games/Wow-Octo/Interface/AddOns/pandaMap/Packs/PandaMap_Unexplored/World_Unexplored/Redridge",
         "startupBindings": 0,
         "addonOwnedTextureRegions": 0,
-        "maximumSimultaneouslyBoundTilesIncludingExploration": 42
+        "maximumSimultaneouslyBoundTilesIncludingExploration": 42,
+        "formatHistory": "BLP2 DXT5 until 2026-12-02; colour blocks rewritten losslessly as DXT1 by tools/convert_dxt1.py (decoded colour bit-identical)"
       },
       "validation": {
         "offline": "PASS",
@@ -5932,7 +5994,7 @@
         ]
       },
       "runtime": {
-        "activeFormat": "BLP2 DXT5",
+        "activeFormat": "BLP2 DXT1",
         "role": "shipped runtime output",
         "pathPattern": "Interface/AddOns/unrealMap_World/World/SearingGorge/SearingGorge{1..12}",
         "dimensionsPerTile": "512x512",
@@ -5942,7 +6004,8 @@
         "addonOwnedTextureRegions": 0,
         "estimatedPeakDecodedBytesIncludingExploration": 28901376,
         "estimatedPeakCompressedMipBytesIncludingExploration": 9635024,
-        "maximumSimultaneouslyBoundTilesIncludingExploration": 35
+        "maximumSimultaneouslyBoundTilesIncludingExploration": 35,
+        "formatHistory": "BLP2 DXT5 until 2026-12-02; colour blocks rewritten losslessly as DXT1 by tools/convert_dxt1.py (decoded colour bit-identical)"
       },
       "validation": {
         "offline": "PASS",
@@ -5981,7 +6044,7 @@
         "role": "authoritative full-map unexplored themed master"
       },
       "runtime": {
-        "activeFormat": "BLP2 DXT5",
+        "activeFormat": "BLP2 DXT1",
         "role": "optional shipped runtime output: bound instead of the standard base tiles when the unrealMap_Unexplored pack is installed; the exploration overlays are shared",
         "pathPattern": "Interface/AddOns/unrealMap_Unexplored/World_Unexplored/SearingGorge/SearingGorge_Unexplored{1..12}",
         "dimensionsPerTile": "512x512",
@@ -5989,7 +6052,8 @@
         "generator": "copied byte-for-byte from C:/Games/Wow-Octo/Interface/AddOns/pandaMap/Packs/PandaMap_Unexplored/World_Unexplored/SearingGorge",
         "startupBindings": 0,
         "addonOwnedTextureRegions": 0,
-        "maximumSimultaneouslyBoundTilesIncludingExploration": 35
+        "maximumSimultaneouslyBoundTilesIncludingExploration": 35,
+        "formatHistory": "BLP2 DXT5 until 2026-12-02; colour blocks rewritten losslessly as DXT1 by tools/convert_dxt1.py (decoded colour bit-identical)"
       },
       "validation": {
         "offline": "PASS",
@@ -6110,7 +6174,7 @@
         ]
       },
       "runtime": {
-        "activeFormat": "BLP2 DXT5",
+        "activeFormat": "BLP2 DXT1",
         "role": "shipped runtime output",
         "pathPattern": "Interface/AddOns/unrealMap_World/World/Silithus/Silithus{1..12}",
         "dimensionsPerTile": "512x512",
@@ -6120,7 +6184,8 @@
         "addonOwnedTextureRegions": 0,
         "estimatedPeakDecodedBytesIncludingExploration": 28246016,
         "estimatedPeakCompressedMipBytesIncludingExploration": 9416624,
-        "maximumSimultaneouslyBoundTilesIncludingExploration": 37
+        "maximumSimultaneouslyBoundTilesIncludingExploration": 37,
+        "formatHistory": "BLP2 DXT5 until 2026-12-02; colour blocks rewritten losslessly as DXT1 by tools/convert_dxt1.py (decoded colour bit-identical)"
       },
       "validation": {
         "offline": "PASS",
@@ -6159,7 +6224,7 @@
         "role": "authoritative full-map unexplored themed master"
       },
       "runtime": {
-        "activeFormat": "BLP2 DXT5",
+        "activeFormat": "BLP2 DXT1",
         "role": "optional shipped runtime output: bound instead of the standard base tiles when the unrealMap_Unexplored pack is installed; the exploration overlays are shared",
         "pathPattern": "Interface/AddOns/unrealMap_Unexplored/World_Unexplored/Silithus/Silithus_Unexplored{1..12}",
         "dimensionsPerTile": "512x512",
@@ -6167,7 +6232,8 @@
         "generator": "copied byte-for-byte from C:/Games/Wow-Octo/Interface/AddOns/pandaMap/Packs/PandaMap_Unexplored/World_Unexplored/Silithus",
         "startupBindings": 0,
         "addonOwnedTextureRegions": 0,
-        "maximumSimultaneouslyBoundTilesIncludingExploration": 37
+        "maximumSimultaneouslyBoundTilesIncludingExploration": 37,
+        "formatHistory": "BLP2 DXT5 until 2026-12-02; colour blocks rewritten losslessly as DXT1 by tools/convert_dxt1.py (decoded colour bit-identical)"
       },
       "validation": {
         "offline": "PASS",
@@ -6324,7 +6390,7 @@
         ]
       },
       "runtime": {
-        "activeFormat": "BLP2 DXT5",
+        "activeFormat": "BLP2 DXT1",
         "role": "shipped runtime output",
         "pathPattern": "Interface/AddOns/unrealMap_World/World/Silverpine/Silverpine{1..12}",
         "dimensionsPerTile": "512x512",
@@ -6334,7 +6400,8 @@
         "addonOwnedTextureRegions": 0,
         "estimatedPeakDecodedBytesIncludingExploration": 27525120,
         "estimatedPeakCompressedMipBytesIncludingExploration": 9175808,
-        "maximumSimultaneouslyBoundTilesIncludingExploration": 28
+        "maximumSimultaneouslyBoundTilesIncludingExploration": 28,
+        "formatHistory": "BLP2 DXT5 until 2026-12-02; colour blocks rewritten losslessly as DXT1 by tools/convert_dxt1.py (decoded colour bit-identical)"
       },
       "validation": {
         "offline": "PASS",
@@ -6373,7 +6440,7 @@
         "role": "authoritative full-map unexplored themed master"
       },
       "runtime": {
-        "activeFormat": "BLP2 DXT5",
+        "activeFormat": "BLP2 DXT1",
         "role": "optional shipped runtime output: bound instead of the standard base tiles when the unrealMap_Unexplored pack is installed; the exploration overlays are shared",
         "pathPattern": "Interface/AddOns/unrealMap_Unexplored/World_Unexplored/Silverpine/Silverpine_Unexplored{1..12}",
         "dimensionsPerTile": "512x512",
@@ -6381,7 +6448,8 @@
         "generator": "copied byte-for-byte from C:/Games/Wow-Octo/Interface/AddOns/pandaMap/Packs/PandaMap_Unexplored/World_Unexplored/Silverpine",
         "startupBindings": 0,
         "addonOwnedTextureRegions": 0,
-        "maximumSimultaneouslyBoundTilesIncludingExploration": 28
+        "maximumSimultaneouslyBoundTilesIncludingExploration": 28,
+        "formatHistory": "BLP2 DXT5 until 2026-12-02; colour blocks rewritten losslessly as DXT1 by tools/convert_dxt1.py (decoded colour bit-identical)"
       },
       "validation": {
         "offline": "PASS",
@@ -6495,7 +6563,7 @@
         ]
       },
       "runtime": {
-        "activeFormat": "BLP2 DXT5",
+        "activeFormat": "BLP2 DXT1",
         "role": "shipped runtime output",
         "pathPattern": "Interface/AddOns/unrealMap_World/World/StonetalonMountains/StonetalonMountains{1..12}",
         "dimensionsPerTile": "512x512",
@@ -6505,7 +6573,8 @@
         "addonOwnedTextureRegions": 0,
         "estimatedPeakDecodedBytesIncludingExploration": 22970368,
         "estimatedPeakCompressedMipBytesIncludingExploration": 7658080,
-        "maximumSimultaneouslyBoundTilesIncludingExploration": 32
+        "maximumSimultaneouslyBoundTilesIncludingExploration": 32,
+        "formatHistory": "BLP2 DXT5 until 2026-12-02; colour blocks rewritten losslessly as DXT1 by tools/convert_dxt1.py (decoded colour bit-identical)"
       },
       "validation": {
         "offline": "PASS",
@@ -6544,7 +6613,7 @@
         "role": "authoritative full-map unexplored themed master"
       },
       "runtime": {
-        "activeFormat": "BLP2 DXT5",
+        "activeFormat": "BLP2 DXT1",
         "role": "optional shipped runtime output: bound instead of the standard base tiles when the unrealMap_Unexplored pack is installed; the exploration overlays are shared",
         "pathPattern": "Interface/AddOns/unrealMap_Unexplored/World_Unexplored/StonetalonMountains/StonetalonMountains_Unexplored{1..12}",
         "dimensionsPerTile": "512x512",
@@ -6552,7 +6621,8 @@
         "generator": "copied byte-for-byte from C:/Games/Wow-Octo/Interface/AddOns/pandaMap/Packs/PandaMap_Unexplored/World_Unexplored/StonetalonMountains",
         "startupBindings": 0,
         "addonOwnedTextureRegions": 0,
-        "maximumSimultaneouslyBoundTilesIncludingExploration": 32
+        "maximumSimultaneouslyBoundTilesIncludingExploration": 32,
+        "formatHistory": "BLP2 DXT5 until 2026-12-02; colour blocks rewritten losslessly as DXT1 by tools/convert_dxt1.py (decoded colour bit-identical)"
       },
       "validation": {
         "offline": "PASS",
@@ -6670,7 +6740,7 @@
         ]
       },
       "runtime": {
-        "activeFormat": "BLP2 DXT5",
+        "activeFormat": "BLP2 DXT1",
         "role": "shipped runtime output",
         "pathPattern": "Interface/AddOns/unrealMap_World/World/Stranglethorn/Stranglethorn{1..12}",
         "dimensionsPerTile": "512x512",
@@ -6680,7 +6750,8 @@
         "addonOwnedTextureRegions": 0,
         "estimatedPeakDecodedBytesIncludingExploration": 26476544,
         "estimatedPeakCompressedMipBytesIncludingExploration": 8826656,
-        "maximumSimultaneouslyBoundTilesIncludingExploration": 40
+        "maximumSimultaneouslyBoundTilesIncludingExploration": 40,
+        "formatHistory": "BLP2 DXT5 until 2026-12-02; colour blocks rewritten losslessly as DXT1 by tools/convert_dxt1.py (decoded colour bit-identical)"
       },
       "validation": {
         "offline": "PASS",
@@ -6719,7 +6790,7 @@
         "role": "authoritative full-map unexplored themed master"
       },
       "runtime": {
-        "activeFormat": "BLP2 DXT5",
+        "activeFormat": "BLP2 DXT1",
         "role": "optional shipped runtime output: bound instead of the standard base tiles when the unrealMap_Unexplored pack is installed; the exploration overlays are shared",
         "pathPattern": "Interface/AddOns/unrealMap_Unexplored/World_Unexplored/Stranglethorn/Stranglethorn_Unexplored{1..12}",
         "dimensionsPerTile": "512x512",
@@ -6727,7 +6798,8 @@
         "generator": "copied byte-for-byte from C:/Games/Wow-Octo/Interface/AddOns/pandaMap/Packs/PandaMap_Unexplored/World_Unexplored/Stranglethorn",
         "startupBindings": 0,
         "addonOwnedTextureRegions": 0,
-        "maximumSimultaneouslyBoundTilesIncludingExploration": 40
+        "maximumSimultaneouslyBoundTilesIncludingExploration": 40,
+        "formatHistory": "BLP2 DXT5 until 2026-12-02; colour blocks rewritten losslessly as DXT1 by tools/convert_dxt1.py (decoded colour bit-identical)"
       },
       "validation": {
         "offline": "PASS",
@@ -6853,7 +6925,7 @@
         ]
       },
       "runtime": {
-        "activeFormat": "BLP2 DXT5",
+        "activeFormat": "BLP2 DXT1",
         "role": "shipped runtime output",
         "pathPattern": "Interface/AddOns/unrealMap_World/World/SwampOfSorrows/SwampOfSorrows{1..12}",
         "dimensionsPerTile": "512x512",
@@ -6863,7 +6935,8 @@
         "addonOwnedTextureRegions": 0,
         "estimatedPeakDecodedBytesIncludingExploration": 30441472,
         "estimatedPeakCompressedMipBytesIncludingExploration": 10148608,
-        "maximumSimultaneouslyBoundTilesIncludingExploration": 40
+        "maximumSimultaneouslyBoundTilesIncludingExploration": 40,
+        "formatHistory": "BLP2 DXT5 until 2026-12-02; colour blocks rewritten losslessly as DXT1 by tools/convert_dxt1.py (decoded colour bit-identical)"
       },
       "validation": {
         "offline": "PASS",
@@ -6902,7 +6975,7 @@
         "role": "authoritative full-map unexplored themed master"
       },
       "runtime": {
-        "activeFormat": "BLP2 DXT5",
+        "activeFormat": "BLP2 DXT1",
         "role": "optional shipped runtime output: bound instead of the standard base tiles when the unrealMap_Unexplored pack is installed; the exploration overlays are shared",
         "pathPattern": "Interface/AddOns/unrealMap_Unexplored/World_Unexplored/SwampOfSorrows/SwampOfSorrows_Unexplored{1..12}",
         "dimensionsPerTile": "512x512",
@@ -6910,7 +6983,8 @@
         "generator": "copied byte-for-byte from C:/Games/Wow-Octo/Interface/AddOns/pandaMap/Packs/PandaMap_Unexplored/World_Unexplored/SwampOfSorrows",
         "startupBindings": 0,
         "addonOwnedTextureRegions": 0,
-        "maximumSimultaneouslyBoundTilesIncludingExploration": 40
+        "maximumSimultaneouslyBoundTilesIncludingExploration": 40,
+        "formatHistory": "BLP2 DXT5 until 2026-12-02; colour blocks rewritten losslessly as DXT1 by tools/convert_dxt1.py (decoded colour bit-identical)"
       },
       "validation": {
         "offline": "PASS",
@@ -7036,7 +7110,7 @@
         ]
       },
       "runtime": {
-        "activeFormat": "BLP2 DXT5",
+        "activeFormat": "BLP2 DXT1",
         "role": "shipped runtime output",
         "pathPattern": "Interface/AddOns/unrealMap_World/World/Tanaris/Tanaris{1..12}",
         "dimensionsPerTile": "512x512",
@@ -7046,7 +7120,8 @@
         "addonOwnedTextureRegions": 0,
         "estimatedPeakDecodedBytesIncludingExploration": 32243712,
         "estimatedPeakCompressedMipBytesIncludingExploration": 10748816,
-        "maximumSimultaneouslyBoundTilesIncludingExploration": 33
+        "maximumSimultaneouslyBoundTilesIncludingExploration": 33,
+        "formatHistory": "BLP2 DXT5 until 2026-12-02; colour blocks rewritten losslessly as DXT1 by tools/convert_dxt1.py (decoded colour bit-identical)"
       },
       "validation": {
         "offline": "PASS",
@@ -7085,7 +7160,7 @@
         "role": "authoritative full-map unexplored themed master"
       },
       "runtime": {
-        "activeFormat": "BLP2 DXT5",
+        "activeFormat": "BLP2 DXT1",
         "role": "optional shipped runtime output: bound instead of the standard base tiles when the unrealMap_Unexplored pack is installed; the exploration overlays are shared",
         "pathPattern": "Interface/AddOns/unrealMap_Unexplored/World_Unexplored/Tanaris/Tanaris_Unexplored{1..12}",
         "dimensionsPerTile": "512x512",
@@ -7093,7 +7168,8 @@
         "generator": "copied byte-for-byte from C:/Games/Wow-Octo/Interface/AddOns/pandaMap/Packs/PandaMap_Unexplored/World_Unexplored/Tanaris",
         "startupBindings": 0,
         "addonOwnedTextureRegions": 0,
-        "maximumSimultaneouslyBoundTilesIncludingExploration": 33
+        "maximumSimultaneouslyBoundTilesIncludingExploration": 33,
+        "formatHistory": "BLP2 DXT5 until 2026-12-02; colour blocks rewritten losslessly as DXT1 by tools/convert_dxt1.py (decoded colour bit-identical)"
       },
       "validation": {
         "offline": "PASS",
@@ -7212,7 +7288,7 @@
         ]
       },
       "runtime": {
-        "activeFormat": "BLP2 DXT5",
+        "activeFormat": "BLP2 DXT1",
         "role": "shipped runtime output",
         "pathPattern": "Interface/AddOns/unrealMap_World/World/Teldrassil/Teldrassil{1..12}",
         "dimensionsPerTile": "512x512",
@@ -7222,7 +7298,8 @@
         "addonOwnedTextureRegions": 0,
         "estimatedPeakDecodedBytesIncludingExploration": 22282240,
         "estimatedPeakCompressedMipBytesIncludingExploration": 7428144,
-        "maximumSimultaneouslyBoundTilesIncludingExploration": 25
+        "maximumSimultaneouslyBoundTilesIncludingExploration": 25,
+        "formatHistory": "BLP2 DXT5 until 2026-12-02; colour blocks rewritten losslessly as DXT1 by tools/convert_dxt1.py (decoded colour bit-identical)"
       },
       "validation": {
         "offline": "PASS",
@@ -7261,7 +7338,7 @@
         "role": "authoritative full-map unexplored themed master"
       },
       "runtime": {
-        "activeFormat": "BLP2 DXT5",
+        "activeFormat": "BLP2 DXT1",
         "role": "optional shipped runtime output: bound instead of the standard base tiles when the unrealMap_Unexplored pack is installed; the exploration overlays are shared",
         "pathPattern": "Interface/AddOns/unrealMap_Unexplored/World_Unexplored/Teldrassil/Teldrassil_Unexplored{1..12}",
         "dimensionsPerTile": "512x512",
@@ -7269,7 +7346,8 @@
         "generator": "copied byte-for-byte from C:/Games/Wow-Octo/Interface/AddOns/pandaMap/Packs/PandaMap_Unexplored/World_Unexplored/Teldrassil",
         "startupBindings": 0,
         "addonOwnedTextureRegions": 0,
-        "maximumSimultaneouslyBoundTilesIncludingExploration": 25
+        "maximumSimultaneouslyBoundTilesIncludingExploration": 25,
+        "formatHistory": "BLP2 DXT5 until 2026-12-02; colour blocks rewritten losslessly as DXT1 by tools/convert_dxt1.py (decoded colour bit-identical)"
       },
       "validation": {
         "offline": "PASS",
@@ -7380,7 +7458,7 @@
         ]
       },
       "runtime": {
-        "activeFormat": "BLP2 DXT5",
+        "activeFormat": "BLP2 DXT1",
         "role": "shipped runtime output",
         "pathPattern": "Interface/AddOns/unrealMap_World/World/ThousandNeedles/ThousandNeedles{1..12}",
         "dimensionsPerTile": "512x512",
@@ -7390,7 +7468,8 @@
         "addonOwnedTextureRegions": 0,
         "estimatedPeakDecodedBytesIncludingExploration": 23789568,
         "estimatedPeakCompressedMipBytesIncludingExploration": 7930720,
-        "maximumSimultaneouslyBoundTilesIncludingExploration": 28
+        "maximumSimultaneouslyBoundTilesIncludingExploration": 28,
+        "formatHistory": "BLP2 DXT5 until 2026-12-02; colour blocks rewritten losslessly as DXT1 by tools/convert_dxt1.py (decoded colour bit-identical)"
       },
       "validation": {
         "offline": "PASS",
@@ -7429,7 +7508,7 @@
         "role": "authoritative full-map unexplored themed master"
       },
       "runtime": {
-        "activeFormat": "BLP2 DXT5",
+        "activeFormat": "BLP2 DXT1",
         "role": "optional shipped runtime output: bound instead of the standard base tiles when the unrealMap_Unexplored pack is installed; the exploration overlays are shared",
         "pathPattern": "Interface/AddOns/unrealMap_Unexplored/World_Unexplored/ThousandNeedles/ThousandNeedles_Unexplored{1..12}",
         "dimensionsPerTile": "512x512",
@@ -7437,7 +7516,8 @@
         "generator": "copied byte-for-byte from C:/Games/Wow-Octo/Interface/AddOns/pandaMap/Packs/PandaMap_Unexplored/World_Unexplored/ThousandNeedles",
         "startupBindings": 0,
         "addonOwnedTextureRegions": 0,
-        "maximumSimultaneouslyBoundTilesIncludingExploration": 28
+        "maximumSimultaneouslyBoundTilesIncludingExploration": 28,
+        "formatHistory": "BLP2 DXT5 until 2026-12-02; colour blocks rewritten losslessly as DXT1 by tools/convert_dxt1.py (decoded colour bit-identical)"
       },
       "validation": {
         "offline": "PASS",
@@ -7551,7 +7631,7 @@
         ]
       },
       "runtime": {
-        "activeFormat": "BLP2 DXT5",
+        "activeFormat": "BLP2 DXT1",
         "role": "shipped runtime output",
         "pathPattern": "Interface/AddOns/unrealMap_World/World/Tirisfal/Tirisfal{1..12}",
         "dimensionsPerTile": "512x512",
@@ -7561,7 +7641,8 @@
         "addonOwnedTextureRegions": 0,
         "estimatedPeakDecodedBytesIncludingExploration": 27918336,
         "estimatedPeakCompressedMipBytesIncludingExploration": 9307088,
-        "maximumSimultaneouslyBoundTilesIncludingExploration": 31
+        "maximumSimultaneouslyBoundTilesIncludingExploration": 31,
+        "formatHistory": "BLP2 DXT5 until 2026-12-02; colour blocks rewritten losslessly as DXT1 by tools/convert_dxt1.py (decoded colour bit-identical)"
       },
       "validation": {
         "offline": "PASS",
@@ -7600,7 +7681,7 @@
         "role": "authoritative full-map unexplored themed master"
       },
       "runtime": {
-        "activeFormat": "BLP2 DXT5",
+        "activeFormat": "BLP2 DXT1",
         "role": "optional shipped runtime output: bound instead of the standard base tiles when the unrealMap_Unexplored pack is installed; the exploration overlays are shared",
         "pathPattern": "Interface/AddOns/unrealMap_Unexplored/World_Unexplored/Tirisfal/Tirisfal_Unexplored{1..12}",
         "dimensionsPerTile": "512x512",
@@ -7608,7 +7689,8 @@
         "generator": "copied byte-for-byte from C:/Games/Wow-Octo/Interface/AddOns/pandaMap/Packs/PandaMap_Unexplored/World_Unexplored/Tirisfal",
         "startupBindings": 0,
         "addonOwnedTextureRegions": 0,
-        "maximumSimultaneouslyBoundTilesIncludingExploration": 31
+        "maximumSimultaneouslyBoundTilesIncludingExploration": 31,
+        "formatHistory": "BLP2 DXT5 until 2026-12-02; colour blocks rewritten losslessly as DXT1 by tools/convert_dxt1.py (decoded colour bit-identical)"
       },
       "validation": {
         "offline": "PASS",
@@ -7725,7 +7807,7 @@
         ]
       },
       "runtime": {
-        "activeFormat": "BLP2 DXT5",
+        "activeFormat": "BLP2 DXT1",
         "role": "shipped runtime output",
         "pathPattern": "Interface/AddOns/unrealMap_World/World/UngoroCrater/UngoroCrater{1..12}",
         "dimensionsPerTile": "512x512",
@@ -7735,7 +7817,8 @@
         "addonOwnedTextureRegions": 0,
         "estimatedPeakDecodedBytesIncludingExploration": 25542656,
         "estimatedPeakCompressedMipBytesIncludingExploration": 8516464,
-        "maximumSimultaneouslyBoundTilesIncludingExploration": 43
+        "maximumSimultaneouslyBoundTilesIncludingExploration": 43,
+        "formatHistory": "BLP2 DXT5 until 2026-12-02; colour blocks rewritten losslessly as DXT1 by tools/convert_dxt1.py (decoded colour bit-identical)"
       },
       "validation": {
         "offline": "PASS",
@@ -7774,7 +7857,7 @@
         "role": "authoritative full-map unexplored themed master"
       },
       "runtime": {
-        "activeFormat": "BLP2 DXT5",
+        "activeFormat": "BLP2 DXT1",
         "role": "optional shipped runtime output: bound instead of the standard base tiles when the unrealMap_Unexplored pack is installed; the exploration overlays are shared",
         "pathPattern": "Interface/AddOns/unrealMap_Unexplored/World_Unexplored/UngoroCrater/UngoroCrater_Unexplored{1..12}",
         "dimensionsPerTile": "512x512",
@@ -7782,7 +7865,8 @@
         "generator": "copied byte-for-byte from C:/Games/Wow-Octo/Interface/AddOns/pandaMap/Packs/PandaMap_Unexplored/World_Unexplored/UngoroCrater",
         "startupBindings": 0,
         "addonOwnedTextureRegions": 0,
-        "maximumSimultaneouslyBoundTilesIncludingExploration": 43
+        "maximumSimultaneouslyBoundTilesIncludingExploration": 43,
+        "formatHistory": "BLP2 DXT5 until 2026-12-02; colour blocks rewritten losslessly as DXT1 by tools/convert_dxt1.py (decoded colour bit-identical)"
       },
       "validation": {
         "offline": "PASS",
@@ -7912,7 +7996,7 @@
         ]
       },
       "runtime": {
-        "activeFormat": "BLP2 DXT5",
+        "activeFormat": "BLP2 DXT1",
         "role": "shipped runtime output",
         "pathPattern": "Interface/AddOns/unrealMap_World/World/WesternPlaguelands/WesternPlaguelands{1..12}",
         "dimensionsPerTile": "512x512",
@@ -7922,7 +8006,8 @@
         "addonOwnedTextureRegions": 0,
         "estimatedPeakDecodedBytesIncludingExploration": 28213248,
         "estimatedPeakCompressedMipBytesIncludingExploration": 9405840,
-        "maximumSimultaneouslyBoundTilesIncludingExploration": 35
+        "maximumSimultaneouslyBoundTilesIncludingExploration": 35,
+        "formatHistory": "BLP2 DXT5 until 2026-12-02; colour blocks rewritten losslessly as DXT1 by tools/convert_dxt1.py (decoded colour bit-identical)"
       },
       "validation": {
         "offline": "PASS",
@@ -7961,7 +8046,7 @@
         "role": "authoritative full-map unexplored themed master"
       },
       "runtime": {
-        "activeFormat": "BLP2 DXT5",
+        "activeFormat": "BLP2 DXT1",
         "role": "optional shipped runtime output: bound instead of the standard base tiles when the unrealMap_Unexplored pack is installed; the exploration overlays are shared",
         "pathPattern": "Interface/AddOns/unrealMap_Unexplored/World_Unexplored/WesternPlaguelands/WesternPlaguelands_Unexplored{1..12}",
         "dimensionsPerTile": "512x512",
@@ -7969,7 +8054,8 @@
         "generator": "copied byte-for-byte from C:/Games/Wow-Octo/Interface/AddOns/pandaMap/Packs/PandaMap_Unexplored/World_Unexplored/WesternPlaguelands",
         "startupBindings": 0,
         "addonOwnedTextureRegions": 0,
-        "maximumSimultaneouslyBoundTilesIncludingExploration": 35
+        "maximumSimultaneouslyBoundTilesIncludingExploration": 35,
+        "formatHistory": "BLP2 DXT5 until 2026-12-02; colour blocks rewritten losslessly as DXT1 by tools/convert_dxt1.py (decoded colour bit-identical)"
       },
       "validation": {
         "offline": "PASS",
@@ -8095,7 +8181,7 @@
         ]
       },
       "runtime": {
-        "activeFormat": "BLP2 DXT5",
+        "activeFormat": "BLP2 DXT1",
         "role": "shipped runtime output",
         "pathPattern": "Interface/AddOns/unrealMap_World/World/Westfall/Westfall{1..12}",
         "dimensionsPerTile": "512x512",
@@ -8105,7 +8191,8 @@
         "addonOwnedTextureRegions": 0,
         "estimatedPeakDecodedBytesIncludingExploration": 28049408,
         "estimatedPeakCompressedMipBytesIncludingExploration": 9350784,
-        "maximumSimultaneouslyBoundTilesIncludingExploration": 30
+        "maximumSimultaneouslyBoundTilesIncludingExploration": 30,
+        "formatHistory": "BLP2 DXT5 until 2026-12-02; colour blocks rewritten losslessly as DXT1 by tools/convert_dxt1.py (decoded colour bit-identical)"
       },
       "validation": {
         "offline": "PASS",
@@ -8144,7 +8231,7 @@
         "role": "authoritative full-map unexplored themed master"
       },
       "runtime": {
-        "activeFormat": "BLP2 DXT5",
+        "activeFormat": "BLP2 DXT1",
         "role": "optional shipped runtime output: bound instead of the standard base tiles when the unrealMap_Unexplored pack is installed; the exploration overlays are shared",
         "pathPattern": "Interface/AddOns/unrealMap_Unexplored/World_Unexplored/Westfall/Westfall_Unexplored{1..12}",
         "dimensionsPerTile": "512x512",
@@ -8152,7 +8239,8 @@
         "generator": "copied byte-for-byte from C:/Games/Wow-Octo/Interface/AddOns/pandaMap/Packs/PandaMap_Unexplored/World_Unexplored/Westfall",
         "startupBindings": 0,
         "addonOwnedTextureRegions": 0,
-        "maximumSimultaneouslyBoundTilesIncludingExploration": 30
+        "maximumSimultaneouslyBoundTilesIncludingExploration": 30,
+        "formatHistory": "BLP2 DXT5 until 2026-12-02; colour blocks rewritten losslessly as DXT1 by tools/convert_dxt1.py (decoded colour bit-identical)"
       },
       "validation": {
         "offline": "PASS",
@@ -8268,7 +8356,7 @@
         ]
       },
       "runtime": {
-        "activeFormat": "BLP2 DXT5",
+        "activeFormat": "BLP2 DXT1",
         "role": "shipped runtime output",
         "pathPattern": "Interface/AddOns/unrealMap_World/World/Wetlands/Wetlands{1..12}",
         "dimensionsPerTile": "512x512",
@@ -8278,7 +8366,8 @@
         "addonOwnedTextureRegions": 0,
         "estimatedPeakDecodedBytesIncludingExploration": 29622272,
         "estimatedPeakCompressedMipBytesIncludingExploration": 9875008,
-        "maximumSimultaneouslyBoundTilesIncludingExploration": 32
+        "maximumSimultaneouslyBoundTilesIncludingExploration": 32,
+        "formatHistory": "BLP2 DXT5 until 2026-12-02; colour blocks rewritten losslessly as DXT1 by tools/convert_dxt1.py (decoded colour bit-identical)"
       },
       "validation": {
         "offline": "PASS",
@@ -8317,7 +8406,7 @@
         "role": "authoritative full-map unexplored themed master"
       },
       "runtime": {
-        "activeFormat": "BLP2 DXT5",
+        "activeFormat": "BLP2 DXT1",
         "role": "optional shipped runtime output: bound instead of the standard base tiles when the unrealMap_Unexplored pack is installed; the exploration overlays are shared",
         "pathPattern": "Interface/AddOns/unrealMap_Unexplored/World_Unexplored/Wetlands/Wetlands_Unexplored{1..12}",
         "dimensionsPerTile": "512x512",
@@ -8325,7 +8414,8 @@
         "generator": "copied byte-for-byte from C:/Games/Wow-Octo/Interface/AddOns/pandaMap/Packs/PandaMap_Unexplored/World_Unexplored/Wetlands",
         "startupBindings": 0,
         "addonOwnedTextureRegions": 0,
-        "maximumSimultaneouslyBoundTilesIncludingExploration": 32
+        "maximumSimultaneouslyBoundTilesIncludingExploration": 32,
+        "formatHistory": "BLP2 DXT5 until 2026-12-02; colour blocks rewritten losslessly as DXT1 by tools/convert_dxt1.py (decoded colour bit-identical)"
       },
       "validation": {
         "offline": "PASS",
@@ -8443,7 +8533,7 @@
         ]
       },
       "runtime": {
-        "activeFormat": "BLP2 DXT5",
+        "activeFormat": "BLP2 DXT1",
         "role": "shipped runtime output",
         "pathPattern": "Interface/AddOns/unrealMap_World/World/Winterspring/Winterspring{1..12}",
         "dimensionsPerTile": "512x512",
@@ -8453,7 +8543,8 @@
         "addonOwnedTextureRegions": 0,
         "estimatedPeakDecodedBytesIncludingExploration": 24903680,
         "estimatedPeakCompressedMipBytesIncludingExploration": 8301952,
-        "maximumSimultaneouslyBoundTilesIncludingExploration": 26
+        "maximumSimultaneouslyBoundTilesIncludingExploration": 26,
+        "formatHistory": "BLP2 DXT5 until 2026-12-02; colour blocks rewritten losslessly as DXT1 by tools/convert_dxt1.py (decoded colour bit-identical)"
       },
       "validation": {
         "offline": "PASS",
@@ -8492,7 +8583,7 @@
         "role": "authoritative full-map unexplored themed master"
       },
       "runtime": {
-        "activeFormat": "BLP2 DXT5",
+        "activeFormat": "BLP2 DXT1",
         "role": "optional shipped runtime output: bound instead of the standard base tiles when the unrealMap_Unexplored pack is installed; the exploration overlays are shared",
         "pathPattern": "Interface/AddOns/unrealMap_Unexplored/World_Unexplored/Winterspring/Winterspring_Unexplored{1..12}",
         "dimensionsPerTile": "512x512",
@@ -8500,7 +8591,8 @@
         "generator": "copied byte-for-byte from C:/Games/Wow-Octo/Interface/AddOns/pandaMap/Packs/PandaMap_Unexplored/World_Unexplored/Winterspring",
         "startupBindings": 0,
         "addonOwnedTextureRegions": 0,
-        "maximumSimultaneouslyBoundTilesIncludingExploration": 26
+        "maximumSimultaneouslyBoundTilesIncludingExploration": 26,
+        "formatHistory": "BLP2 DXT5 until 2026-12-02; colour blocks rewritten losslessly as DXT1 by tools/convert_dxt1.py (decoded colour bit-identical)"
       },
       "validation": {
         "offline": "PASS",
@@ -8577,6 +8669,1206 @@
         "inGame": "PASS"
       },
       "validation": "PASS"
+    },
+    {
+      "id": "world.alterac.explored",
+      "name": "Alterac fully explored base map",
+      "bindingKey": "Alterac",
+      "grid": {
+        "columns": 4,
+        "rows": 3,
+        "order": "row-major"
+      },
+      "master": {
+        "source": "world.alterac.base master and world.alterac.exploration overlays",
+        "role": "composite of the standard base and every exploration overlay, generated in memory from the zone master and encoded once"
+      },
+      "runtime": {
+        "activeFormat": "BLP2 DXT1",
+        "role": "shipped runtime output: bound instead of the base and every overlay while the fog of war is removed, with unrealMap_World 1.2.0 or later",
+        "pathPattern": "Interface/AddOns/unrealMap_World/World/Alterac/Alterac_Explored{1..12}",
+        "dimensionsPerTile": "512x512",
+        "mipPolicy": "complete chain",
+        "generator": "python -B tools/build_explored_bases.py --map Alterac",
+        "startupBindings": 0,
+        "addonOwnedTextureRegions": 0,
+        "maximumSimultaneouslyBoundTiles": 12,
+        "estimatedCompressedMipBytes": 2097408
+      },
+      "validation": {
+        "offline": "PASS (mean difference to the drawn base + overlays 0.4-3.1 of 255)",
+        "inGame": "PASS on Android (Badlands); desktop pending"
+      }
+    },
+    {
+      "id": "world.arathi.explored",
+      "name": "Arathi fully explored base map",
+      "bindingKey": "Arathi",
+      "grid": {
+        "columns": 4,
+        "rows": 3,
+        "order": "row-major"
+      },
+      "master": {
+        "source": "world.arathi.base master and world.arathi.exploration overlays",
+        "role": "composite of the standard base and every exploration overlay, generated in memory from the zone master and encoded once"
+      },
+      "runtime": {
+        "activeFormat": "BLP2 DXT1",
+        "role": "shipped runtime output: bound instead of the base and every overlay while the fog of war is removed, with unrealMap_World 1.2.0 or later",
+        "pathPattern": "Interface/AddOns/unrealMap_World/World/Arathi/Arathi_Explored{1..12}",
+        "dimensionsPerTile": "512x512",
+        "mipPolicy": "complete chain",
+        "generator": "python -B tools/build_explored_bases.py --map Arathi",
+        "startupBindings": 0,
+        "addonOwnedTextureRegions": 0,
+        "maximumSimultaneouslyBoundTiles": 12,
+        "estimatedCompressedMipBytes": 2097408
+      },
+      "validation": {
+        "offline": "PASS (mean difference to the drawn base + overlays 0.4-3.1 of 255)",
+        "inGame": "PASS on Android (Badlands); desktop pending"
+      }
+    },
+    {
+      "id": "world.ashenvale.explored",
+      "name": "Ashenvale fully explored base map",
+      "bindingKey": "Ashenvale",
+      "grid": {
+        "columns": 4,
+        "rows": 3,
+        "order": "row-major"
+      },
+      "master": {
+        "source": "world.ashenvale.base master and world.ashenvale.exploration overlays",
+        "role": "composite of the standard base and every exploration overlay, generated in memory from the zone master and encoded once"
+      },
+      "runtime": {
+        "activeFormat": "BLP2 DXT1",
+        "role": "shipped runtime output: bound instead of the base and every overlay while the fog of war is removed, with unrealMap_World 1.2.0 or later",
+        "pathPattern": "Interface/AddOns/unrealMap_World/World/Ashenvale/Ashenvale_Explored{1..12}",
+        "dimensionsPerTile": "512x512",
+        "mipPolicy": "complete chain",
+        "generator": "python -B tools/build_explored_bases.py --map Ashenvale",
+        "startupBindings": 0,
+        "addonOwnedTextureRegions": 0,
+        "maximumSimultaneouslyBoundTiles": 12,
+        "estimatedCompressedMipBytes": 2097408
+      },
+      "validation": {
+        "offline": "PASS (mean difference to the drawn base + overlays 0.4-3.1 of 255)",
+        "inGame": "PASS on Android (Badlands); desktop pending"
+      }
+    },
+    {
+      "id": "world.aszhara.explored",
+      "name": "Aszhara fully explored base map",
+      "bindingKey": "Aszhara",
+      "grid": {
+        "columns": 4,
+        "rows": 3,
+        "order": "row-major"
+      },
+      "master": {
+        "source": "world.aszhara.base master and world.aszhara.exploration overlays",
+        "role": "composite of the standard base and every exploration overlay, generated in memory from the zone master and encoded once"
+      },
+      "runtime": {
+        "activeFormat": "BLP2 DXT1",
+        "role": "shipped runtime output: bound instead of the base and every overlay while the fog of war is removed, with unrealMap_World 1.2.0 or later",
+        "pathPattern": "Interface/AddOns/unrealMap_World/World/Aszhara/Aszhara_Explored{1..12}",
+        "dimensionsPerTile": "512x512",
+        "mipPolicy": "complete chain",
+        "generator": "python -B tools/build_explored_bases.py --map Aszhara",
+        "startupBindings": 0,
+        "addonOwnedTextureRegions": 0,
+        "maximumSimultaneouslyBoundTiles": 12,
+        "estimatedCompressedMipBytes": 2097408
+      },
+      "validation": {
+        "offline": "PASS (mean difference to the drawn base + overlays 0.4-3.1 of 255)",
+        "inGame": "PASS on Android (Badlands); desktop pending"
+      }
+    },
+    {
+      "id": "world.badlands.explored",
+      "name": "Badlands fully explored base map",
+      "bindingKey": "Badlands",
+      "grid": {
+        "columns": 4,
+        "rows": 3,
+        "order": "row-major"
+      },
+      "master": {
+        "source": "world.badlands.base master and world.badlands.exploration overlays",
+        "role": "composite of the standard base and every exploration overlay, generated in memory from the zone master and encoded once"
+      },
+      "runtime": {
+        "activeFormat": "BLP2 DXT1",
+        "role": "shipped runtime output: bound instead of the base and every overlay while the fog of war is removed, with unrealMap_World 1.2.0 or later",
+        "pathPattern": "Interface/AddOns/unrealMap_World/World/Badlands/Badlands_Explored{1..12}",
+        "dimensionsPerTile": "512x512",
+        "mipPolicy": "complete chain",
+        "generator": "python -B tools/build_explored_bases.py --map Badlands",
+        "startupBindings": 0,
+        "addonOwnedTextureRegions": 0,
+        "maximumSimultaneouslyBoundTiles": 12,
+        "estimatedCompressedMipBytes": 2097408
+      },
+      "validation": {
+        "offline": "PASS (mean difference to the drawn base + overlays 0.4-3.1 of 255)",
+        "inGame": "PASS on Android (Badlands); desktop pending"
+      }
+    },
+    {
+      "id": "world.barrens.explored",
+      "name": "Barrens fully explored base map",
+      "bindingKey": "Barrens",
+      "grid": {
+        "columns": 4,
+        "rows": 3,
+        "order": "row-major"
+      },
+      "master": {
+        "source": "world.barrens.base master and world.barrens.exploration overlays",
+        "role": "composite of the standard base and every exploration overlay, generated in memory from the zone master and encoded once"
+      },
+      "runtime": {
+        "activeFormat": "BLP2 DXT1",
+        "role": "shipped runtime output: bound instead of the base and every overlay while the fog of war is removed, with unrealMap_World 1.2.0 or later",
+        "pathPattern": "Interface/AddOns/unrealMap_World/World/Barrens/Barrens_Explored{1..12}",
+        "dimensionsPerTile": "512x512",
+        "mipPolicy": "complete chain",
+        "generator": "python -B tools/build_explored_bases.py --map Barrens",
+        "startupBindings": 0,
+        "addonOwnedTextureRegions": 0,
+        "maximumSimultaneouslyBoundTiles": 12,
+        "estimatedCompressedMipBytes": 2097408
+      },
+      "validation": {
+        "offline": "PASS (mean difference to the drawn base + overlays 0.4-3.1 of 255)",
+        "inGame": "PASS on Android (Badlands); desktop pending"
+      }
+    },
+    {
+      "id": "world.blastedlands.explored",
+      "name": "BlastedLands fully explored base map",
+      "bindingKey": "BlastedLands",
+      "grid": {
+        "columns": 4,
+        "rows": 3,
+        "order": "row-major"
+      },
+      "master": {
+        "source": "world.blastedlands.base master and world.blastedlands.exploration overlays",
+        "role": "composite of the standard base and every exploration overlay, generated in memory from the zone master and encoded once"
+      },
+      "runtime": {
+        "activeFormat": "BLP2 DXT1",
+        "role": "shipped runtime output: bound instead of the base and every overlay while the fog of war is removed, with unrealMap_World 1.2.0 or later",
+        "pathPattern": "Interface/AddOns/unrealMap_World/World/BlastedLands/BlastedLands_Explored{1..12}",
+        "dimensionsPerTile": "512x512",
+        "mipPolicy": "complete chain",
+        "generator": "python -B tools/build_explored_bases.py --map BlastedLands",
+        "startupBindings": 0,
+        "addonOwnedTextureRegions": 0,
+        "maximumSimultaneouslyBoundTiles": 12,
+        "estimatedCompressedMipBytes": 2097408
+      },
+      "validation": {
+        "offline": "PASS (mean difference to the drawn base + overlays 0.4-3.1 of 255)",
+        "inGame": "PASS on Android (Badlands); desktop pending"
+      }
+    },
+    {
+      "id": "world.burningsteppes.explored",
+      "name": "BurningSteppes fully explored base map",
+      "bindingKey": "BurningSteppes",
+      "grid": {
+        "columns": 4,
+        "rows": 3,
+        "order": "row-major"
+      },
+      "master": {
+        "source": "world.burningsteppes.base master and world.burningsteppes.exploration overlays",
+        "role": "composite of the standard base and every exploration overlay, generated in memory from the zone master and encoded once"
+      },
+      "runtime": {
+        "activeFormat": "BLP2 DXT1",
+        "role": "shipped runtime output: bound instead of the base and every overlay while the fog of war is removed, with unrealMap_World 1.2.0 or later",
+        "pathPattern": "Interface/AddOns/unrealMap_World/World/BurningSteppes/BurningSteppes_Explored{1..12}",
+        "dimensionsPerTile": "512x512",
+        "mipPolicy": "complete chain",
+        "generator": "python -B tools/build_explored_bases.py --map BurningSteppes",
+        "startupBindings": 0,
+        "addonOwnedTextureRegions": 0,
+        "maximumSimultaneouslyBoundTiles": 12,
+        "estimatedCompressedMipBytes": 2097408
+      },
+      "validation": {
+        "offline": "PASS (mean difference to the drawn base + overlays 0.4-3.1 of 255)",
+        "inGame": "PASS on Android (Badlands); desktop pending"
+      }
+    },
+    {
+      "id": "world.darkshore.explored",
+      "name": "Darkshore fully explored base map",
+      "bindingKey": "Darkshore",
+      "grid": {
+        "columns": 4,
+        "rows": 3,
+        "order": "row-major"
+      },
+      "master": {
+        "source": "world.darkshore.base master and world.darkshore.exploration overlays",
+        "role": "composite of the standard base and every exploration overlay, generated in memory from the zone master and encoded once"
+      },
+      "runtime": {
+        "activeFormat": "BLP2 DXT1",
+        "role": "shipped runtime output: bound instead of the base and every overlay while the fog of war is removed, with unrealMap_World 1.2.0 or later",
+        "pathPattern": "Interface/AddOns/unrealMap_World/World/Darkshore/Darkshore_Explored{1..12}",
+        "dimensionsPerTile": "512x512",
+        "mipPolicy": "complete chain",
+        "generator": "python -B tools/build_explored_bases.py --map Darkshore",
+        "startupBindings": 0,
+        "addonOwnedTextureRegions": 0,
+        "maximumSimultaneouslyBoundTiles": 12,
+        "estimatedCompressedMipBytes": 2097408
+      },
+      "validation": {
+        "offline": "PASS (mean difference to the drawn base + overlays 0.4-3.1 of 255)",
+        "inGame": "PASS on Android (Badlands); desktop pending"
+      }
+    },
+    {
+      "id": "world.deadwindpass.explored",
+      "name": "DeadwindPass fully explored base map",
+      "bindingKey": "DeadwindPass",
+      "grid": {
+        "columns": 4,
+        "rows": 3,
+        "order": "row-major"
+      },
+      "master": {
+        "source": "world.deadwindpass.base master and world.deadwindpass.exploration overlays",
+        "role": "composite of the standard base and every exploration overlay, generated in memory from the zone master and encoded once"
+      },
+      "runtime": {
+        "activeFormat": "BLP2 DXT1",
+        "role": "shipped runtime output: bound instead of the base and every overlay while the fog of war is removed, with unrealMap_World 1.2.0 or later",
+        "pathPattern": "Interface/AddOns/unrealMap_World/World/DeadwindPass/DeadwindPass_Explored{1..12}",
+        "dimensionsPerTile": "512x512",
+        "mipPolicy": "complete chain",
+        "generator": "python -B tools/build_explored_bases.py --map DeadwindPass",
+        "startupBindings": 0,
+        "addonOwnedTextureRegions": 0,
+        "maximumSimultaneouslyBoundTiles": 12,
+        "estimatedCompressedMipBytes": 2097408
+      },
+      "validation": {
+        "offline": "PASS (mean difference to the drawn base + overlays 0.4-3.1 of 255)",
+        "inGame": "PASS on Android (Badlands); desktop pending"
+      }
+    },
+    {
+      "id": "world.desolace.explored",
+      "name": "Desolace fully explored base map",
+      "bindingKey": "Desolace",
+      "grid": {
+        "columns": 4,
+        "rows": 3,
+        "order": "row-major"
+      },
+      "master": {
+        "source": "world.desolace.base master and world.desolace.exploration overlays",
+        "role": "composite of the standard base and every exploration overlay, generated in memory from the zone master and encoded once"
+      },
+      "runtime": {
+        "activeFormat": "BLP2 DXT1",
+        "role": "shipped runtime output: bound instead of the base and every overlay while the fog of war is removed, with unrealMap_World 1.2.0 or later",
+        "pathPattern": "Interface/AddOns/unrealMap_World/World/Desolace/Desolace_Explored{1..12}",
+        "dimensionsPerTile": "512x512",
+        "mipPolicy": "complete chain",
+        "generator": "python -B tools/build_explored_bases.py --map Desolace",
+        "startupBindings": 0,
+        "addonOwnedTextureRegions": 0,
+        "maximumSimultaneouslyBoundTiles": 12,
+        "estimatedCompressedMipBytes": 2097408
+      },
+      "validation": {
+        "offline": "PASS (mean difference to the drawn base + overlays 0.4-3.1 of 255)",
+        "inGame": "PASS on Android (Badlands); desktop pending"
+      }
+    },
+    {
+      "id": "world.dunmorogh.explored",
+      "name": "DunMorogh fully explored base map",
+      "bindingKey": "DunMorogh",
+      "grid": {
+        "columns": 4,
+        "rows": 3,
+        "order": "row-major"
+      },
+      "master": {
+        "source": "world.dunmorogh.base master and world.dunmorogh.exploration overlays",
+        "role": "composite of the standard base and every exploration overlay, generated in memory from the zone master and encoded once"
+      },
+      "runtime": {
+        "activeFormat": "BLP2 DXT1",
+        "role": "shipped runtime output: bound instead of the base and every overlay while the fog of war is removed, with unrealMap_World 1.2.0 or later",
+        "pathPattern": "Interface/AddOns/unrealMap_World/World/DunMorogh/DunMorogh_Explored{1..12}",
+        "dimensionsPerTile": "512x512",
+        "mipPolicy": "complete chain",
+        "generator": "python -B tools/build_explored_bases.py --map DunMorogh",
+        "startupBindings": 0,
+        "addonOwnedTextureRegions": 0,
+        "maximumSimultaneouslyBoundTiles": 12,
+        "estimatedCompressedMipBytes": 2097408
+      },
+      "validation": {
+        "offline": "PASS (mean difference to the drawn base + overlays 0.4-3.1 of 255)",
+        "inGame": "PASS on Android (Badlands); desktop pending"
+      }
+    },
+    {
+      "id": "world.durotar.explored",
+      "name": "Durotar fully explored base map",
+      "bindingKey": "Durotar",
+      "grid": {
+        "columns": 4,
+        "rows": 3,
+        "order": "row-major"
+      },
+      "master": {
+        "source": "world.durotar.base master and world.durotar.exploration overlays",
+        "role": "composite of the standard base and every exploration overlay, generated in memory from the zone master and encoded once"
+      },
+      "runtime": {
+        "activeFormat": "BLP2 DXT1",
+        "role": "shipped runtime output: bound instead of the base and every overlay while the fog of war is removed, with unrealMap_World 1.2.0 or later",
+        "pathPattern": "Interface/AddOns/unrealMap_World/World/Durotar/Durotar_Explored{1..12}",
+        "dimensionsPerTile": "512x512",
+        "mipPolicy": "complete chain",
+        "generator": "python -B tools/build_explored_bases.py --map Durotar",
+        "startupBindings": 0,
+        "addonOwnedTextureRegions": 0,
+        "maximumSimultaneouslyBoundTiles": 12,
+        "estimatedCompressedMipBytes": 2097408
+      },
+      "validation": {
+        "offline": "PASS (mean difference to the drawn base + overlays 0.4-3.1 of 255)",
+        "inGame": "PASS on Android (Badlands); desktop pending"
+      }
+    },
+    {
+      "id": "world.duskwood.explored",
+      "name": "Duskwood fully explored base map",
+      "bindingKey": "Duskwood",
+      "grid": {
+        "columns": 4,
+        "rows": 3,
+        "order": "row-major"
+      },
+      "master": {
+        "source": "world.duskwood.base master and world.duskwood.exploration overlays",
+        "role": "composite of the standard base and every exploration overlay, generated in memory from the zone master and encoded once"
+      },
+      "runtime": {
+        "activeFormat": "BLP2 DXT1",
+        "role": "shipped runtime output: bound instead of the base and every overlay while the fog of war is removed, with unrealMap_World 1.2.0 or later",
+        "pathPattern": "Interface/AddOns/unrealMap_World/World/Duskwood/Duskwood_Explored{1..12}",
+        "dimensionsPerTile": "512x512",
+        "mipPolicy": "complete chain",
+        "generator": "python -B tools/build_explored_bases.py --map Duskwood",
+        "startupBindings": 0,
+        "addonOwnedTextureRegions": 0,
+        "maximumSimultaneouslyBoundTiles": 12,
+        "estimatedCompressedMipBytes": 2097408
+      },
+      "validation": {
+        "offline": "PASS (mean difference to the drawn base + overlays 0.4-3.1 of 255)",
+        "inGame": "PASS on Android (Badlands); desktop pending"
+      }
+    },
+    {
+      "id": "world.dustwallow.explored",
+      "name": "Dustwallow fully explored base map",
+      "bindingKey": "Dustwallow",
+      "grid": {
+        "columns": 4,
+        "rows": 3,
+        "order": "row-major"
+      },
+      "master": {
+        "source": "world.dustwallow.base master and world.dustwallow.exploration overlays",
+        "role": "composite of the standard base and every exploration overlay, generated in memory from the zone master and encoded once"
+      },
+      "runtime": {
+        "activeFormat": "BLP2 DXT1",
+        "role": "shipped runtime output: bound instead of the base and every overlay while the fog of war is removed, with unrealMap_World 1.2.0 or later",
+        "pathPattern": "Interface/AddOns/unrealMap_World/World/Dustwallow/Dustwallow_Explored{1..12}",
+        "dimensionsPerTile": "512x512",
+        "mipPolicy": "complete chain",
+        "generator": "python -B tools/build_explored_bases.py --map Dustwallow",
+        "startupBindings": 0,
+        "addonOwnedTextureRegions": 0,
+        "maximumSimultaneouslyBoundTiles": 12,
+        "estimatedCompressedMipBytes": 2097408
+      },
+      "validation": {
+        "offline": "PASS (mean difference to the drawn base + overlays 0.4-3.1 of 255)",
+        "inGame": "PASS on Android (Badlands); desktop pending"
+      }
+    },
+    {
+      "id": "world.easternplaguelands.explored",
+      "name": "EasternPlaguelands fully explored base map",
+      "bindingKey": "EasternPlaguelands",
+      "grid": {
+        "columns": 4,
+        "rows": 3,
+        "order": "row-major"
+      },
+      "master": {
+        "source": "world.easternplaguelands.base master and world.easternplaguelands.exploration overlays",
+        "role": "composite of the standard base and every exploration overlay, generated in memory from the zone master and encoded once"
+      },
+      "runtime": {
+        "activeFormat": "BLP2 DXT1",
+        "role": "shipped runtime output: bound instead of the base and every overlay while the fog of war is removed, with unrealMap_World 1.2.0 or later",
+        "pathPattern": "Interface/AddOns/unrealMap_World/World/EasternPlaguelands/EasternPlaguelands_Explored{1..12}",
+        "dimensionsPerTile": "512x512",
+        "mipPolicy": "complete chain",
+        "generator": "python -B tools/build_explored_bases.py --map EasternPlaguelands",
+        "startupBindings": 0,
+        "addonOwnedTextureRegions": 0,
+        "maximumSimultaneouslyBoundTiles": 12,
+        "estimatedCompressedMipBytes": 2097408
+      },
+      "validation": {
+        "offline": "PASS (mean difference to the drawn base + overlays 0.4-3.1 of 255)",
+        "inGame": "PASS on Android (Badlands); desktop pending"
+      }
+    },
+    {
+      "id": "world.elwynn.explored",
+      "name": "Elwynn fully explored base map",
+      "bindingKey": "Elwynn",
+      "grid": {
+        "columns": 4,
+        "rows": 3,
+        "order": "row-major"
+      },
+      "master": {
+        "source": "world.elwynn.base master and world.elwynn.exploration overlays",
+        "role": "composite of the standard base and every exploration overlay, generated in memory from the zone master and encoded once"
+      },
+      "runtime": {
+        "activeFormat": "BLP2 DXT1",
+        "role": "shipped runtime output: bound instead of the base and every overlay while the fog of war is removed, with unrealMap_World 1.2.0 or later",
+        "pathPattern": "Interface/AddOns/unrealMap_World/World/Elwynn/Elwynn_Explored{1..12}",
+        "dimensionsPerTile": "512x512",
+        "mipPolicy": "complete chain",
+        "generator": "python -B tools/build_explored_bases.py --map Elwynn",
+        "startupBindings": 0,
+        "addonOwnedTextureRegions": 0,
+        "maximumSimultaneouslyBoundTiles": 12,
+        "estimatedCompressedMipBytes": 2097408
+      },
+      "validation": {
+        "offline": "PASS (mean difference to the drawn base + overlays 0.4-3.1 of 255)",
+        "inGame": "PASS on Android (Badlands); desktop pending"
+      }
+    },
+    {
+      "id": "world.felwood.explored",
+      "name": "Felwood fully explored base map",
+      "bindingKey": "Felwood",
+      "grid": {
+        "columns": 4,
+        "rows": 3,
+        "order": "row-major"
+      },
+      "master": {
+        "source": "world.felwood.base master and world.felwood.exploration overlays",
+        "role": "composite of the standard base and every exploration overlay, generated in memory from the zone master and encoded once"
+      },
+      "runtime": {
+        "activeFormat": "BLP2 DXT1",
+        "role": "shipped runtime output: bound instead of the base and every overlay while the fog of war is removed, with unrealMap_World 1.2.0 or later",
+        "pathPattern": "Interface/AddOns/unrealMap_World/World/Felwood/Felwood_Explored{1..12}",
+        "dimensionsPerTile": "512x512",
+        "mipPolicy": "complete chain",
+        "generator": "python -B tools/build_explored_bases.py --map Felwood",
+        "startupBindings": 0,
+        "addonOwnedTextureRegions": 0,
+        "maximumSimultaneouslyBoundTiles": 12,
+        "estimatedCompressedMipBytes": 2097408
+      },
+      "validation": {
+        "offline": "PASS (mean difference to the drawn base + overlays 0.4-3.1 of 255)",
+        "inGame": "PASS on Android (Badlands); desktop pending"
+      }
+    },
+    {
+      "id": "world.feralas.explored",
+      "name": "Feralas fully explored base map",
+      "bindingKey": "Feralas",
+      "grid": {
+        "columns": 4,
+        "rows": 3,
+        "order": "row-major"
+      },
+      "master": {
+        "source": "world.feralas.base master and world.feralas.exploration overlays",
+        "role": "composite of the standard base and every exploration overlay, generated in memory from the zone master and encoded once"
+      },
+      "runtime": {
+        "activeFormat": "BLP2 DXT1",
+        "role": "shipped runtime output: bound instead of the base and every overlay while the fog of war is removed, with unrealMap_World 1.2.0 or later",
+        "pathPattern": "Interface/AddOns/unrealMap_World/World/Feralas/Feralas_Explored{1..12}",
+        "dimensionsPerTile": "512x512",
+        "mipPolicy": "complete chain",
+        "generator": "python -B tools/build_explored_bases.py --map Feralas",
+        "startupBindings": 0,
+        "addonOwnedTextureRegions": 0,
+        "maximumSimultaneouslyBoundTiles": 12,
+        "estimatedCompressedMipBytes": 2097408
+      },
+      "validation": {
+        "offline": "PASS (mean difference to the drawn base + overlays 0.4-3.1 of 255)",
+        "inGame": "PASS on Android (Badlands); desktop pending"
+      }
+    },
+    {
+      "id": "world.hilsbrad.explored",
+      "name": "Hilsbrad fully explored base map",
+      "bindingKey": "Hilsbrad",
+      "grid": {
+        "columns": 4,
+        "rows": 3,
+        "order": "row-major"
+      },
+      "master": {
+        "source": "world.hilsbrad.base master and world.hilsbrad.exploration overlays",
+        "role": "composite of the standard base and every exploration overlay, generated in memory from the zone master and encoded once"
+      },
+      "runtime": {
+        "activeFormat": "BLP2 DXT1",
+        "role": "shipped runtime output: bound instead of the base and every overlay while the fog of war is removed, with unrealMap_World 1.2.0 or later",
+        "pathPattern": "Interface/AddOns/unrealMap_World/World/Hilsbrad/Hilsbrad_Explored{1..12}",
+        "dimensionsPerTile": "512x512",
+        "mipPolicy": "complete chain",
+        "generator": "python -B tools/build_explored_bases.py --map Hilsbrad",
+        "startupBindings": 0,
+        "addonOwnedTextureRegions": 0,
+        "maximumSimultaneouslyBoundTiles": 12,
+        "estimatedCompressedMipBytes": 2097408
+      },
+      "validation": {
+        "offline": "PASS (mean difference to the drawn base + overlays 0.4-3.1 of 255)",
+        "inGame": "PASS on Android (Badlands); desktop pending"
+      }
+    },
+    {
+      "id": "world.hinterlands.explored",
+      "name": "Hinterlands fully explored base map",
+      "bindingKey": "Hinterlands",
+      "grid": {
+        "columns": 4,
+        "rows": 3,
+        "order": "row-major"
+      },
+      "master": {
+        "source": "world.hinterlands.base master and world.hinterlands.exploration overlays",
+        "role": "composite of the standard base and every exploration overlay, generated in memory from the zone master and encoded once"
+      },
+      "runtime": {
+        "activeFormat": "BLP2 DXT1",
+        "role": "shipped runtime output: bound instead of the base and every overlay while the fog of war is removed, with unrealMap_World 1.2.0 or later",
+        "pathPattern": "Interface/AddOns/unrealMap_World/World/Hinterlands/Hinterlands_Explored{1..12}",
+        "dimensionsPerTile": "512x512",
+        "mipPolicy": "complete chain",
+        "generator": "python -B tools/build_explored_bases.py --map Hinterlands",
+        "startupBindings": 0,
+        "addonOwnedTextureRegions": 0,
+        "maximumSimultaneouslyBoundTiles": 12,
+        "estimatedCompressedMipBytes": 2097408
+      },
+      "validation": {
+        "offline": "PASS (mean difference to the drawn base + overlays 0.4-3.1 of 255)",
+        "inGame": "PASS on Android (Badlands); desktop pending"
+      }
+    },
+    {
+      "id": "world.lochmodan.explored",
+      "name": "LochModan fully explored base map",
+      "bindingKey": "LochModan",
+      "grid": {
+        "columns": 4,
+        "rows": 3,
+        "order": "row-major"
+      },
+      "master": {
+        "source": "world.lochmodan.base master and world.lochmodan.exploration overlays",
+        "role": "composite of the standard base and every exploration overlay, generated in memory from the zone master and encoded once"
+      },
+      "runtime": {
+        "activeFormat": "BLP2 DXT1",
+        "role": "shipped runtime output: bound instead of the base and every overlay while the fog of war is removed, with unrealMap_World 1.2.0 or later",
+        "pathPattern": "Interface/AddOns/unrealMap_World/World/LochModan/LochModan_Explored{1..12}",
+        "dimensionsPerTile": "512x512",
+        "mipPolicy": "complete chain",
+        "generator": "python -B tools/build_explored_bases.py --map LochModan",
+        "startupBindings": 0,
+        "addonOwnedTextureRegions": 0,
+        "maximumSimultaneouslyBoundTiles": 12,
+        "estimatedCompressedMipBytes": 2097408
+      },
+      "validation": {
+        "offline": "PASS (mean difference to the drawn base + overlays 0.4-3.1 of 255)",
+        "inGame": "PASS on Android (Badlands); desktop pending"
+      }
+    },
+    {
+      "id": "world.moonglade.explored",
+      "name": "Moonglade fully explored base map",
+      "bindingKey": "Moonglade",
+      "grid": {
+        "columns": 4,
+        "rows": 3,
+        "order": "row-major"
+      },
+      "master": {
+        "source": "world.moonglade.base master and world.moonglade.exploration overlays",
+        "role": "composite of the standard base and every exploration overlay, generated in memory from the zone master and encoded once"
+      },
+      "runtime": {
+        "activeFormat": "BLP2 DXT1",
+        "role": "shipped runtime output: bound instead of the base and every overlay while the fog of war is removed, with unrealMap_World 1.2.0 or later",
+        "pathPattern": "Interface/AddOns/unrealMap_World/World/Moonglade/Moonglade_Explored{1..12}",
+        "dimensionsPerTile": "512x512",
+        "mipPolicy": "complete chain",
+        "generator": "python -B tools/build_explored_bases.py --map Moonglade",
+        "startupBindings": 0,
+        "addonOwnedTextureRegions": 0,
+        "maximumSimultaneouslyBoundTiles": 12,
+        "estimatedCompressedMipBytes": 2097408
+      },
+      "validation": {
+        "offline": "PASS (mean difference to the drawn base + overlays 0.4-3.1 of 255)",
+        "inGame": "PASS on Android (Badlands); desktop pending"
+      }
+    },
+    {
+      "id": "world.mulgore.explored",
+      "name": "Mulgore fully explored base map",
+      "bindingKey": "Mulgore",
+      "grid": {
+        "columns": 4,
+        "rows": 3,
+        "order": "row-major"
+      },
+      "master": {
+        "source": "world.mulgore.base master and world.mulgore.exploration overlays",
+        "role": "composite of the standard base and every exploration overlay, generated in memory from the zone master and encoded once"
+      },
+      "runtime": {
+        "activeFormat": "BLP2 DXT1",
+        "role": "shipped runtime output: bound instead of the base and every overlay while the fog of war is removed, with unrealMap_World 1.2.0 or later",
+        "pathPattern": "Interface/AddOns/unrealMap_World/World/Mulgore/Mulgore_Explored{1..12}",
+        "dimensionsPerTile": "512x512",
+        "mipPolicy": "complete chain",
+        "generator": "python -B tools/build_explored_bases.py --map Mulgore",
+        "startupBindings": 0,
+        "addonOwnedTextureRegions": 0,
+        "maximumSimultaneouslyBoundTiles": 12,
+        "estimatedCompressedMipBytes": 2097408
+      },
+      "validation": {
+        "offline": "PASS (mean difference to the drawn base + overlays 0.4-3.1 of 255)",
+        "inGame": "PASS on Android (Badlands); desktop pending"
+      }
+    },
+    {
+      "id": "world.redridge.explored",
+      "name": "Redridge fully explored base map",
+      "bindingKey": "Redridge",
+      "grid": {
+        "columns": 4,
+        "rows": 3,
+        "order": "row-major"
+      },
+      "master": {
+        "source": "world.redridge.base master and world.redridge.exploration overlays",
+        "role": "composite of the standard base and every exploration overlay, generated in memory from the zone master and encoded once"
+      },
+      "runtime": {
+        "activeFormat": "BLP2 DXT1",
+        "role": "shipped runtime output: bound instead of the base and every overlay while the fog of war is removed, with unrealMap_World 1.2.0 or later",
+        "pathPattern": "Interface/AddOns/unrealMap_World/World/Redridge/Redridge_Explored{1..12}",
+        "dimensionsPerTile": "512x512",
+        "mipPolicy": "complete chain",
+        "generator": "python -B tools/build_explored_bases.py --map Redridge",
+        "startupBindings": 0,
+        "addonOwnedTextureRegions": 0,
+        "maximumSimultaneouslyBoundTiles": 12,
+        "estimatedCompressedMipBytes": 2097408
+      },
+      "validation": {
+        "offline": "PASS (mean difference to the drawn base + overlays 0.4-3.1 of 255)",
+        "inGame": "PASS on Android (Badlands); desktop pending"
+      }
+    },
+    {
+      "id": "world.searinggorge.explored",
+      "name": "SearingGorge fully explored base map",
+      "bindingKey": "SearingGorge",
+      "grid": {
+        "columns": 4,
+        "rows": 3,
+        "order": "row-major"
+      },
+      "master": {
+        "source": "world.searinggorge.base master and world.searinggorge.exploration overlays",
+        "role": "composite of the standard base and every exploration overlay, generated in memory from the zone master and encoded once"
+      },
+      "runtime": {
+        "activeFormat": "BLP2 DXT1",
+        "role": "shipped runtime output: bound instead of the base and every overlay while the fog of war is removed, with unrealMap_World 1.2.0 or later",
+        "pathPattern": "Interface/AddOns/unrealMap_World/World/SearingGorge/SearingGorge_Explored{1..12}",
+        "dimensionsPerTile": "512x512",
+        "mipPolicy": "complete chain",
+        "generator": "python -B tools/build_explored_bases.py --map SearingGorge",
+        "startupBindings": 0,
+        "addonOwnedTextureRegions": 0,
+        "maximumSimultaneouslyBoundTiles": 12,
+        "estimatedCompressedMipBytes": 2097408
+      },
+      "validation": {
+        "offline": "PASS (mean difference to the drawn base + overlays 0.4-3.1 of 255)",
+        "inGame": "PASS on Android (Badlands); desktop pending"
+      }
+    },
+    {
+      "id": "world.silithus.explored",
+      "name": "Silithus fully explored base map",
+      "bindingKey": "Silithus",
+      "grid": {
+        "columns": 4,
+        "rows": 3,
+        "order": "row-major"
+      },
+      "master": {
+        "source": "world.silithus.base master and world.silithus.exploration overlays",
+        "role": "composite of the standard base and every exploration overlay, generated in memory from the zone master and encoded once"
+      },
+      "runtime": {
+        "activeFormat": "BLP2 DXT1",
+        "role": "shipped runtime output: bound instead of the base and every overlay while the fog of war is removed, with unrealMap_World 1.2.0 or later",
+        "pathPattern": "Interface/AddOns/unrealMap_World/World/Silithus/Silithus_Explored{1..12}",
+        "dimensionsPerTile": "512x512",
+        "mipPolicy": "complete chain",
+        "generator": "python -B tools/build_explored_bases.py --map Silithus",
+        "startupBindings": 0,
+        "addonOwnedTextureRegions": 0,
+        "maximumSimultaneouslyBoundTiles": 12,
+        "estimatedCompressedMipBytes": 2097408
+      },
+      "validation": {
+        "offline": "PASS (mean difference to the drawn base + overlays 0.4-3.1 of 255)",
+        "inGame": "PASS on Android (Badlands); desktop pending"
+      }
+    },
+    {
+      "id": "world.silverpine.explored",
+      "name": "Silverpine fully explored base map",
+      "bindingKey": "Silverpine",
+      "grid": {
+        "columns": 4,
+        "rows": 3,
+        "order": "row-major"
+      },
+      "master": {
+        "source": "world.silverpine.base master and world.silverpine.exploration overlays",
+        "role": "composite of the standard base and every exploration overlay, generated in memory from the zone master and encoded once"
+      },
+      "runtime": {
+        "activeFormat": "BLP2 DXT1",
+        "role": "shipped runtime output: bound instead of the base and every overlay while the fog of war is removed, with unrealMap_World 1.2.0 or later",
+        "pathPattern": "Interface/AddOns/unrealMap_World/World/Silverpine/Silverpine_Explored{1..12}",
+        "dimensionsPerTile": "512x512",
+        "mipPolicy": "complete chain",
+        "generator": "python -B tools/build_explored_bases.py --map Silverpine",
+        "startupBindings": 0,
+        "addonOwnedTextureRegions": 0,
+        "maximumSimultaneouslyBoundTiles": 12,
+        "estimatedCompressedMipBytes": 2097408
+      },
+      "validation": {
+        "offline": "PASS (mean difference to the drawn base + overlays 0.4-3.1 of 255)",
+        "inGame": "PASS on Android (Badlands); desktop pending"
+      }
+    },
+    {
+      "id": "world.stonetalonmountains.explored",
+      "name": "StonetalonMountains fully explored base map",
+      "bindingKey": "StonetalonMountains",
+      "grid": {
+        "columns": 4,
+        "rows": 3,
+        "order": "row-major"
+      },
+      "master": {
+        "source": "world.stonetalonmountains.base master and world.stonetalonmountains.exploration overlays",
+        "role": "composite of the standard base and every exploration overlay, generated in memory from the zone master and encoded once"
+      },
+      "runtime": {
+        "activeFormat": "BLP2 DXT1",
+        "role": "shipped runtime output: bound instead of the base and every overlay while the fog of war is removed, with unrealMap_World 1.2.0 or later",
+        "pathPattern": "Interface/AddOns/unrealMap_World/World/StonetalonMountains/StonetalonMountains_Explored{1..12}",
+        "dimensionsPerTile": "512x512",
+        "mipPolicy": "complete chain",
+        "generator": "python -B tools/build_explored_bases.py --map StonetalonMountains",
+        "startupBindings": 0,
+        "addonOwnedTextureRegions": 0,
+        "maximumSimultaneouslyBoundTiles": 12,
+        "estimatedCompressedMipBytes": 2097408
+      },
+      "validation": {
+        "offline": "PASS (mean difference to the drawn base + overlays 0.4-3.1 of 255)",
+        "inGame": "PASS on Android (Badlands); desktop pending"
+      }
+    },
+    {
+      "id": "world.stranglethorn.explored",
+      "name": "Stranglethorn fully explored base map",
+      "bindingKey": "Stranglethorn",
+      "grid": {
+        "columns": 4,
+        "rows": 3,
+        "order": "row-major"
+      },
+      "master": {
+        "source": "world.stranglethorn.base master and world.stranglethorn.exploration overlays",
+        "role": "composite of the standard base and every exploration overlay, generated in memory from the zone master and encoded once"
+      },
+      "runtime": {
+        "activeFormat": "BLP2 DXT1",
+        "role": "shipped runtime output: bound instead of the base and every overlay while the fog of war is removed, with unrealMap_World 1.2.0 or later",
+        "pathPattern": "Interface/AddOns/unrealMap_World/World/Stranglethorn/Stranglethorn_Explored{1..12}",
+        "dimensionsPerTile": "512x512",
+        "mipPolicy": "complete chain",
+        "generator": "python -B tools/build_explored_bases.py --map Stranglethorn",
+        "startupBindings": 0,
+        "addonOwnedTextureRegions": 0,
+        "maximumSimultaneouslyBoundTiles": 12,
+        "estimatedCompressedMipBytes": 2097408
+      },
+      "validation": {
+        "offline": "PASS (mean difference to the drawn base + overlays 0.4-3.1 of 255)",
+        "inGame": "PASS on Android (Badlands); desktop pending"
+      }
+    },
+    {
+      "id": "world.swampofsorrows.explored",
+      "name": "SwampOfSorrows fully explored base map",
+      "bindingKey": "SwampOfSorrows",
+      "grid": {
+        "columns": 4,
+        "rows": 3,
+        "order": "row-major"
+      },
+      "master": {
+        "source": "world.swampofsorrows.base master and world.swampofsorrows.exploration overlays",
+        "role": "composite of the standard base and every exploration overlay, generated in memory from the zone master and encoded once"
+      },
+      "runtime": {
+        "activeFormat": "BLP2 DXT1",
+        "role": "shipped runtime output: bound instead of the base and every overlay while the fog of war is removed, with unrealMap_World 1.2.0 or later",
+        "pathPattern": "Interface/AddOns/unrealMap_World/World/SwampOfSorrows/SwampOfSorrows_Explored{1..12}",
+        "dimensionsPerTile": "512x512",
+        "mipPolicy": "complete chain",
+        "generator": "python -B tools/build_explored_bases.py --map SwampOfSorrows",
+        "startupBindings": 0,
+        "addonOwnedTextureRegions": 0,
+        "maximumSimultaneouslyBoundTiles": 12,
+        "estimatedCompressedMipBytes": 2097408
+      },
+      "validation": {
+        "offline": "PASS (mean difference to the drawn base + overlays 0.4-3.1 of 255)",
+        "inGame": "PASS on Android (Badlands); desktop pending"
+      }
+    },
+    {
+      "id": "world.tanaris.explored",
+      "name": "Tanaris fully explored base map",
+      "bindingKey": "Tanaris",
+      "grid": {
+        "columns": 4,
+        "rows": 3,
+        "order": "row-major"
+      },
+      "master": {
+        "source": "world.tanaris.base master and world.tanaris.exploration overlays",
+        "role": "composite of the standard base and every exploration overlay, generated in memory from the zone master and encoded once"
+      },
+      "runtime": {
+        "activeFormat": "BLP2 DXT1",
+        "role": "shipped runtime output: bound instead of the base and every overlay while the fog of war is removed, with unrealMap_World 1.2.0 or later",
+        "pathPattern": "Interface/AddOns/unrealMap_World/World/Tanaris/Tanaris_Explored{1..12}",
+        "dimensionsPerTile": "512x512",
+        "mipPolicy": "complete chain",
+        "generator": "python -B tools/build_explored_bases.py --map Tanaris",
+        "startupBindings": 0,
+        "addonOwnedTextureRegions": 0,
+        "maximumSimultaneouslyBoundTiles": 12,
+        "estimatedCompressedMipBytes": 2097408
+      },
+      "validation": {
+        "offline": "PASS (mean difference to the drawn base + overlays 0.4-3.1 of 255)",
+        "inGame": "PASS on Android (Badlands); desktop pending"
+      }
+    },
+    {
+      "id": "world.teldrassil.explored",
+      "name": "Teldrassil fully explored base map",
+      "bindingKey": "Teldrassil",
+      "grid": {
+        "columns": 4,
+        "rows": 3,
+        "order": "row-major"
+      },
+      "master": {
+        "source": "world.teldrassil.base master and world.teldrassil.exploration overlays",
+        "role": "composite of the standard base and every exploration overlay, generated in memory from the zone master and encoded once"
+      },
+      "runtime": {
+        "activeFormat": "BLP2 DXT1",
+        "role": "shipped runtime output: bound instead of the base and every overlay while the fog of war is removed, with unrealMap_World 1.2.0 or later",
+        "pathPattern": "Interface/AddOns/unrealMap_World/World/Teldrassil/Teldrassil_Explored{1..12}",
+        "dimensionsPerTile": "512x512",
+        "mipPolicy": "complete chain",
+        "generator": "python -B tools/build_explored_bases.py --map Teldrassil",
+        "startupBindings": 0,
+        "addonOwnedTextureRegions": 0,
+        "maximumSimultaneouslyBoundTiles": 12,
+        "estimatedCompressedMipBytes": 2097408
+      },
+      "validation": {
+        "offline": "PASS (mean difference to the drawn base + overlays 0.4-3.1 of 255)",
+        "inGame": "PASS on Android (Badlands); desktop pending"
+      }
+    },
+    {
+      "id": "world.thousandneedles.explored",
+      "name": "ThousandNeedles fully explored base map",
+      "bindingKey": "ThousandNeedles",
+      "grid": {
+        "columns": 4,
+        "rows": 3,
+        "order": "row-major"
+      },
+      "master": {
+        "source": "world.thousandneedles.base master and world.thousandneedles.exploration overlays",
+        "role": "composite of the standard base and every exploration overlay, generated in memory from the zone master and encoded once"
+      },
+      "runtime": {
+        "activeFormat": "BLP2 DXT1",
+        "role": "shipped runtime output: bound instead of the base and every overlay while the fog of war is removed, with unrealMap_World 1.2.0 or later",
+        "pathPattern": "Interface/AddOns/unrealMap_World/World/ThousandNeedles/ThousandNeedles_Explored{1..12}",
+        "dimensionsPerTile": "512x512",
+        "mipPolicy": "complete chain",
+        "generator": "python -B tools/build_explored_bases.py --map ThousandNeedles",
+        "startupBindings": 0,
+        "addonOwnedTextureRegions": 0,
+        "maximumSimultaneouslyBoundTiles": 12,
+        "estimatedCompressedMipBytes": 2097408
+      },
+      "validation": {
+        "offline": "PASS (mean difference to the drawn base + overlays 0.4-3.1 of 255)",
+        "inGame": "PASS on Android (Badlands); desktop pending"
+      }
+    },
+    {
+      "id": "world.tirisfal.explored",
+      "name": "Tirisfal fully explored base map",
+      "bindingKey": "Tirisfal",
+      "grid": {
+        "columns": 4,
+        "rows": 3,
+        "order": "row-major"
+      },
+      "master": {
+        "source": "world.tirisfal.base master and world.tirisfal.exploration overlays",
+        "role": "composite of the standard base and every exploration overlay, generated in memory from the zone master and encoded once"
+      },
+      "runtime": {
+        "activeFormat": "BLP2 DXT1",
+        "role": "shipped runtime output: bound instead of the base and every overlay while the fog of war is removed, with unrealMap_World 1.2.0 or later",
+        "pathPattern": "Interface/AddOns/unrealMap_World/World/Tirisfal/Tirisfal_Explored{1..12}",
+        "dimensionsPerTile": "512x512",
+        "mipPolicy": "complete chain",
+        "generator": "python -B tools/build_explored_bases.py --map Tirisfal",
+        "startupBindings": 0,
+        "addonOwnedTextureRegions": 0,
+        "maximumSimultaneouslyBoundTiles": 12,
+        "estimatedCompressedMipBytes": 2097408
+      },
+      "validation": {
+        "offline": "PASS (mean difference to the drawn base + overlays 0.4-3.1 of 255)",
+        "inGame": "PASS on Android (Badlands); desktop pending"
+      }
+    },
+    {
+      "id": "world.ungorocrater.explored",
+      "name": "UngoroCrater fully explored base map",
+      "bindingKey": "UngoroCrater",
+      "grid": {
+        "columns": 4,
+        "rows": 3,
+        "order": "row-major"
+      },
+      "master": {
+        "source": "world.ungorocrater.base master and world.ungorocrater.exploration overlays",
+        "role": "composite of the standard base and every exploration overlay, generated in memory from the zone master and encoded once"
+      },
+      "runtime": {
+        "activeFormat": "BLP2 DXT1",
+        "role": "shipped runtime output: bound instead of the base and every overlay while the fog of war is removed, with unrealMap_World 1.2.0 or later",
+        "pathPattern": "Interface/AddOns/unrealMap_World/World/UngoroCrater/UngoroCrater_Explored{1..12}",
+        "dimensionsPerTile": "512x512",
+        "mipPolicy": "complete chain",
+        "generator": "python -B tools/build_explored_bases.py --map UngoroCrater",
+        "startupBindings": 0,
+        "addonOwnedTextureRegions": 0,
+        "maximumSimultaneouslyBoundTiles": 12,
+        "estimatedCompressedMipBytes": 2097408
+      },
+      "validation": {
+        "offline": "PASS (mean difference to the drawn base + overlays 0.4-3.1 of 255)",
+        "inGame": "PASS on Android (Badlands); desktop pending"
+      }
+    },
+    {
+      "id": "world.westernplaguelands.explored",
+      "name": "WesternPlaguelands fully explored base map",
+      "bindingKey": "WesternPlaguelands",
+      "grid": {
+        "columns": 4,
+        "rows": 3,
+        "order": "row-major"
+      },
+      "master": {
+        "source": "world.westernplaguelands.base master and world.westernplaguelands.exploration overlays",
+        "role": "composite of the standard base and every exploration overlay, generated in memory from the zone master and encoded once"
+      },
+      "runtime": {
+        "activeFormat": "BLP2 DXT1",
+        "role": "shipped runtime output: bound instead of the base and every overlay while the fog of war is removed, with unrealMap_World 1.2.0 or later",
+        "pathPattern": "Interface/AddOns/unrealMap_World/World/WesternPlaguelands/WesternPlaguelands_Explored{1..12}",
+        "dimensionsPerTile": "512x512",
+        "mipPolicy": "complete chain",
+        "generator": "python -B tools/build_explored_bases.py --map WesternPlaguelands",
+        "startupBindings": 0,
+        "addonOwnedTextureRegions": 0,
+        "maximumSimultaneouslyBoundTiles": 12,
+        "estimatedCompressedMipBytes": 2097408
+      },
+      "validation": {
+        "offline": "PASS (mean difference to the drawn base + overlays 0.4-3.1 of 255)",
+        "inGame": "PASS on Android (Badlands); desktop pending"
+      }
+    },
+    {
+      "id": "world.westfall.explored",
+      "name": "Westfall fully explored base map",
+      "bindingKey": "Westfall",
+      "grid": {
+        "columns": 4,
+        "rows": 3,
+        "order": "row-major"
+      },
+      "master": {
+        "source": "world.westfall.base master and world.westfall.exploration overlays",
+        "role": "composite of the standard base and every exploration overlay, generated in memory from the zone master and encoded once"
+      },
+      "runtime": {
+        "activeFormat": "BLP2 DXT1",
+        "role": "shipped runtime output: bound instead of the base and every overlay while the fog of war is removed, with unrealMap_World 1.2.0 or later",
+        "pathPattern": "Interface/AddOns/unrealMap_World/World/Westfall/Westfall_Explored{1..12}",
+        "dimensionsPerTile": "512x512",
+        "mipPolicy": "complete chain",
+        "generator": "python -B tools/build_explored_bases.py --map Westfall",
+        "startupBindings": 0,
+        "addonOwnedTextureRegions": 0,
+        "maximumSimultaneouslyBoundTiles": 12,
+        "estimatedCompressedMipBytes": 2097408
+      },
+      "validation": {
+        "offline": "PASS (mean difference to the drawn base + overlays 0.4-3.1 of 255)",
+        "inGame": "PASS on Android (Badlands); desktop pending"
+      }
+    },
+    {
+      "id": "world.wetlands.explored",
+      "name": "Wetlands fully explored base map",
+      "bindingKey": "Wetlands",
+      "grid": {
+        "columns": 4,
+        "rows": 3,
+        "order": "row-major"
+      },
+      "master": {
+        "source": "world.wetlands.base master and world.wetlands.exploration overlays",
+        "role": "composite of the standard base and every exploration overlay, generated in memory from the zone master and encoded once"
+      },
+      "runtime": {
+        "activeFormat": "BLP2 DXT1",
+        "role": "shipped runtime output: bound instead of the base and every overlay while the fog of war is removed, with unrealMap_World 1.2.0 or later",
+        "pathPattern": "Interface/AddOns/unrealMap_World/World/Wetlands/Wetlands_Explored{1..12}",
+        "dimensionsPerTile": "512x512",
+        "mipPolicy": "complete chain",
+        "generator": "python -B tools/build_explored_bases.py --map Wetlands",
+        "startupBindings": 0,
+        "addonOwnedTextureRegions": 0,
+        "maximumSimultaneouslyBoundTiles": 12,
+        "estimatedCompressedMipBytes": 2097408
+      },
+      "validation": {
+        "offline": "PASS (mean difference to the drawn base + overlays 0.4-3.1 of 255)",
+        "inGame": "PASS on Android (Badlands); desktop pending"
+      }
+    },
+    {
+      "id": "world.winterspring.explored",
+      "name": "Winterspring fully explored base map",
+      "bindingKey": "Winterspring",
+      "grid": {
+        "columns": 4,
+        "rows": 3,
+        "order": "row-major"
+      },
+      "master": {
+        "source": "world.winterspring.base master and world.winterspring.exploration overlays",
+        "role": "composite of the standard base and every exploration overlay, generated in memory from the zone master and encoded once"
+      },
+      "runtime": {
+        "activeFormat": "BLP2 DXT1",
+        "role": "shipped runtime output: bound instead of the base and every overlay while the fog of war is removed, with unrealMap_World 1.2.0 or later",
+        "pathPattern": "Interface/AddOns/unrealMap_World/World/Winterspring/Winterspring_Explored{1..12}",
+        "dimensionsPerTile": "512x512",
+        "mipPolicy": "complete chain",
+        "generator": "python -B tools/build_explored_bases.py --map Winterspring",
+        "startupBindings": 0,
+        "addonOwnedTextureRegions": 0,
+        "maximumSimultaneouslyBoundTiles": 12,
+        "estimatedCompressedMipBytes": 2097408
+      },
+      "validation": {
+        "offline": "PASS (mean difference to the drawn base + overlays 0.4-3.1 of 255)",
+        "inGame": "PASS on Android (Badlands); desktop pending"
+      }
     }
   ]
 }

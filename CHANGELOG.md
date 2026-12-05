@@ -4,6 +4,18 @@ Player-visible unrealMap changes, newest first. Keep every bullet short, clear a
 
 ## [Unreleased]
 
+## [1.1.3] - 2026-12-06
+
+### Changed
+
+- Data packs: a pack disabled in the addon list is no longer used, and the settings page shows it as Disabled.
+- World map: on mobile, opening a zone for the first time is now about 3 times smoother when the fog of war is removed.
+- Data packs: the World and Unexplored packs are now much smaller to download, with the same map quality.
+
+### Fixed
+
+- World map: on mobile, Badlands opened from the zone list kept showing the continent map instead of the zone.
+
 ## [1.1.2] - 2026-11-30
 
 ### Fixed

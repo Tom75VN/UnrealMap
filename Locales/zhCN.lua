@@ -58,6 +58,7 @@ unrealMapLocale.Register("zhCN", {
   ["SETTINGS_PACKS_NOTE"] = "从启动器安装后重启游戏。",
   ["PACK_INSTALLED"] = "已安装",
   ["PACK_NOT_INSTALLED"] = "未安装",
+  ["PACK_DISABLED"] = "已禁用",
   ["PACK_VERSION"] = "v%s",
   ["PACK_WORLD_NAME"] = "世界地图",
   ["PACK_WORLD_NOTE"] = "区域、城市和战场。",

@@ -1295,7 +1295,10 @@ local HINT_BACKGROUND = { 0.06, 0.06, 0.06, 0.85 }
 local HINT_TEXT = { 0.90, 0.90, 0.90, 1.00 }
 
 local function BuildZoomHint(canvas)
-  if type(_G["UnrealUI"]) == "table" then return end
+  -- On the mobile client unrealUI runs only its settings window
+  -- (UnrealUI.mobile, 2026-12-02), so it draws no hint there.
+  local host = _G["UnrealUI"]
+  if type(host) == "table" and not host.mobile then return end
   local size = layout.zoomHintIcon
   local ok, frame = pcall(CreateFrame, "Button", "unrealMapWorldMapZoomHint", canvas)
   if not ok or not frame then return end

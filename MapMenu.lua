@@ -66,9 +66,23 @@ end
 
 -- Only standalone: unrealUI redraws the list's fill, outline and backdrop
 -- children on every open, and showing what it hid would draw its flat edges
--- over its own Modern WoW menus.
+-- over its own Modern WoW menus. On the mobile client unrealUI runs only its
+-- settings window (UnrealUI.mobile, 2026-12-02) and skins menus only once that
+-- window has built one, which it reports through Dropdown.MenuSkinActive.
+local function HostSkinsMenus()
+  local host = _G["UnrealUI"]
+  if type(host) ~= "table" then return false end
+  if not host.mobile then return true end
+  local dropdown = host.Dropdown
+  if type(dropdown) ~= "table" or type(dropdown.MenuSkinActive) ~= "function" then
+    return false
+  end
+  local ok, active = pcall(dropdown.MenuSkinActive)
+  return ok and active and true or false
+end
+
 local function RestoreHidden()
-  if type(_G["UnrealUI"]) == "table" then
+  if HostSkinsMenus() then
     hiddenByUs = {}
     return
   end

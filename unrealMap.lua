@@ -206,8 +206,22 @@ local MAP_ASSET_NAMES = {
   UnGoroCrater = "UngoroCrater",
 }
 
+-- Case-only variants are matched without a listing each: GetMapInfo returned
+-- "BadLands" on the Android client, so Badlands kept the continent's HD tiles
+-- (user report and emulator capture 2026-12-02). One lowercase key per
+-- catalog map, built on the first miss.
+local mapNameByLower
+
 local function AssetMapName(mapName)
-  return MAP_ASSET_NAMES[mapName] or mapName
+  local alias = MAP_ASSET_NAMES[mapName]
+  if alias then return alias end
+  if type(mapName) ~= "string" or MAP_CATEGORIES[mapName] then return mapName end
+  if not mapNameByLower then
+    mapNameByLower = {}
+    local name
+    for name in pairs(MAP_CATEGORIES) do mapNameByLower[string.lower(name)] = name end
+  end
+  return mapNameByLower[string.lower(mapName)] or mapName
 end
 
 local function AssetRoot(mapName)
@@ -230,6 +244,32 @@ local function IsPackInstalled(pack)
     packInstalled[pack] = ok and type(name) == "string" and name ~= ""
   end
   return packInstalled[pack]
+end
+
+-- A pack switched off in the addon list still has its files on disk, and the
+-- client reads textures from a disabled addon's folder, so the HD maps kept
+-- showing (user report 2026-12-02). A disabled pack is used as if missing.
+-- GetAddOnInfo's sixth return is the reason token, "DISABLED" for a pack off
+-- for this character (DOCUMENTED_NOT_RUNTIME_VERIFIED; the same slot in the
+-- Vanilla order). No answer reads as enabled, the previous behavior.
+local packDisabled = {}
+
+local function IsPackDisabled(pack)
+  if not IsPackInstalled(pack) then return false end
+  if packDisabled[pack] == nil then
+    local ok, reason = false, nil
+    if type(GetAddOnInfo) == "function" then
+      local _
+      ok, _, _, _, _, _, reason = pcall(GetAddOnInfo, pack)
+    end
+    packDisabled[pack] = ok and reason == "DISABLED" or false
+  end
+  return packDisabled[pack]
+end
+
+-- Installed and not switched off: the pack's textures may be bound.
+local function IsPackUsable(pack)
+  return IsPackInstalled(pack) and not IsPackDisabled(pack)
 end
 
 -- Files added to a pack after its first release are bound only when the
@@ -259,14 +299,16 @@ local function GetPackVersion(pack)
 end
 
 local function IsPackAtLeast(pack, minimum)
+  if not IsPackUsable(pack) then return false end
   local have = VersionNumber(GetPackVersion(pack))
   local need = VersionNumber(minimum)
   return have ~= nil and need ~= nil and have >= need
 end
 
 local function RequirePack(pack)
-  if IsPackInstalled(pack) then return true end
-  if not packReported[pack] then
+  if IsPackUsable(pack) then return true end
+  -- Switched off on purpose: no reminder to install it.
+  if not packReported[pack] and not IsPackDisabled(pack) then
     packReported[pack] = true
     local frame = _G["DEFAULT_CHAT_FRAME"]
     if frame and type(frame.AddMessage) == "function" then
@@ -289,12 +331,30 @@ end
 local function UsesUnexploredBase(assetMapName)
   local since = UNEXPLORED_BASE_MAPS[assetMapName]
   local pack = CATEGORY_PACKS[UNEXPLORED_CATEGORY]
-  if since == true then return IsPackInstalled(pack) end
+  if since == true then return IsPackUsable(pack) end
   return type(since) == "string" and IsPackAtLeast(pack, since)
+end
+
+local function IsFogRevealEnabled()
+  local db = _G["unrealMapDB"]
+  return type(db) ~= "table" or db.revealFog ~= false
+end
+
+-- With the fog of war removed, a zone draws <Map>_Explored1..12 from
+-- unrealMap_World 1.2.0: its base and every overlay baked into 12 tiles, so
+-- no overlay is bound (GetNumMapOverlays below). About 37 textures become 12:
+-- the worst zone-open frame went from 112 to 61 ms on the Android client
+-- (emulator, 2026-12-02, user report of the open-map frame drop).
+local EXPLORED_BASE_SINCE = "1.2.0"
+
+local function UsesExploredBase(assetMapName)
+  return MAP_CATEGORIES[assetMapName] == "World" and IsFogRevealEnabled()
+    and IsPackAtLeast(CATEGORY_PACKS.World, EXPLORED_BASE_SINCE)
 end
 
 local function AssetTileRoot(mapName)
   local assetMapName = AssetMapName(mapName)
+  if UsesExploredBase(assetMapName) then return AssetRoot(assetMapName) end
   if UsesUnexploredBase(assetMapName) then
     return CategoryRoot(UNEXPLORED_CATEGORY) .. assetMapName
   end
@@ -303,7 +363,9 @@ end
 
 local function AssetTileStem(mapName)
   local assetMapName = AssetMapName(mapName)
-  if UsesUnexploredBase(assetMapName) then
+  if UsesExploredBase(assetMapName) then
+    return assetMapName .. "_Explored"
+  elseif UsesUnexploredBase(assetMapName) then
     return assetMapName .. "_Unexplored"
   elseif MAP_CATEGORIES[assetMapName] == "Dungeons" then
     return "Dungeon" .. assetMapName
@@ -469,7 +531,9 @@ end
 -- are fixed for the session, so the paths depend on the map alone.
 local tilePaths = { map = nil, path = {}, norm = {} }
 local function TilePaths(assetMapName)
-  if tilePaths.map ~= assetMapName then
+  -- The fog setting picks the explored base: part of the key.
+  local key = UsesExploredBase(assetMapName) and assetMapName .. "#explored" or assetMapName
+  if tilePaths.map ~= key then
     local root = AssetTileRoot(assetMapName) .. "\\" .. AssetTileStem(assetMapName)
     local i
     for i = 1, TILE_COUNT do
@@ -477,7 +541,7 @@ local function TilePaths(assetMapName)
       tilePaths.path[i] = path
       tilePaths.norm[i] = NormalizePath(path)
     end
-    tilePaths.map = assetMapName
+    tilePaths.map = key
   end
   return tilePaths.path, tilePaths.norm
 end
@@ -845,7 +909,9 @@ local function SelectedMap(refresh)
   if context.raid then return context.raid end
   local name = CurrentMapName()
   if IsSupportedMap(name) then return name end
-  if activeMap and not IsInstanceMap(activeMap) and HasHDBaseTile() then
+  -- Only an unreadable map keeps the bound one; a named map without HD art is
+  -- another map, which the previous map's tiles must not cover (2026-12-02).
+  if not name and activeMap and not IsInstanceMap(activeMap) and HasHDBaseTile() then
     return activeMap
   end
   return nil
@@ -1204,11 +1270,6 @@ local revealCount = 0
 local revealName, revealWidth, revealHeight, revealX, revealY = {}, {}, {}, {}, {}
 local exploredNames = {}
 
-local function IsFogRevealEnabled()
-  local db = _G["unrealMapDB"]
-  return type(db) ~= "table" or db.revealFog ~= false
-end
-
 local function NativeOverlayCount()
   if type(nativeGetNumMapOverlays) ~= "function" then return 0 end
   local ok, count = pcall(nativeGetNumMapOverlays)
@@ -1259,6 +1320,12 @@ end
 
 if type(nativeGetNumMapOverlays) == "function" then
   _G["GetNumMapOverlays"] = function()
+    -- The explored base already holds every overlay: the client's own map
+    -- update draws none. Every other caller still reads the real count.
+    if redirect.updating and redirect.map
+        and UsesExploredBase(AssetMapName(redirect.map)) then
+      return 0
+    end
     if not IsFogRevealEnabled() then return nativeGetNumMapOverlays() end
     local count = NativeOverlayCount()
     EnsureReveal(count)
@@ -1426,7 +1493,7 @@ RefreshDungeonContext()
 RefreshRaidContext()
 
 unrealMap = {
-  version = "1.1.2",
+  version = "1.1.3",
   ApplyReplacement = ApplyReplacement,
   BindNow = BindNow,
   ClearBindings = ClearBindings,
@@ -1435,6 +1502,7 @@ unrealMap = {
     return PACKS
   end,
   IsPackInstalled = IsPackInstalled,
+  IsPackDisabled = IsPackDisabled,
   IsPackAtLeast = IsPackAtLeast,
   GetPackVersion = GetPackVersion,
   -- The map whose HD textures are bound now, as its asset name; nil while
