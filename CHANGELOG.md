@@ -10,7 +10,7 @@ Player-visible unrealMap changes, newest first. Keep every bullet short, clear a
 
 - Data packs: a pack disabled in the addon list is no longer used, and the settings page shows it as Disabled.
 - World map: on mobile, opening a zone for the first time is now about 3 times smoother when the fog of war is removed.
-- Data packs: the World and Unexplored packs are now much smaller to download, with the same map quality.
+- Data packs: World and Unexplored take about 220 MB less disk space; World is a larger download.
 
 ### Fixed
 
