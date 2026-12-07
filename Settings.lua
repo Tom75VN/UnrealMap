@@ -1677,16 +1677,16 @@ SlashCmdList["UNREALMAP"] = function(message)
     local enabled = value ~= "off"
     if unrealMap and type(unrealMap.SetRagefireMapActive) == "function" then
       local ok, result = unrealMap.SetRagefireMapActive(enabled)
-      Print(result or L(ok and "CHAT_RAGEFIRE_UPDATED" or "CHAT_RAGEFIRE_FAILED"))
+      Print(result or L(ok and "CHAT_DUNGEON_UPDATED" or "CHAT_DUNGEON_FAILED"))
     else
-      Print(L("CHAT_RAGEFIRE_UNAVAILABLE"))
+      Print(L("CHAT_DUNGEON_UNAVAILABLE"))
     end
   elseif command == "dungeon" then
     if unrealMap and type(unrealMap.SetDungeonMapActive) == "function" then
       local ok, result = unrealMap.SetDungeonMapActive(value)
       Print(result or L(ok and "DUNGEON_ENABLED" or "DUNGEON_UNKNOWN", value))
     else
-      Print(L("CHAT_RAGEFIRE_UNAVAILABLE"))
+      Print(L("CHAT_DUNGEON_UNAVAILABLE"))
     end
   elseif command == "raid" then
     if unrealMap and type(unrealMap.SetRaidMapActive) == "function" then

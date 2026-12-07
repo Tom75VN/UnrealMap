@@ -761,14 +761,38 @@ end
 -- Zoning fires events whose instance state and location texts can be blank or
 -- already name Ragefire before IsInInstance turns true. Only a named
 -- non-Orgrimmar location may clear the entry memory.
+--
+-- Location texts are the client's own localized names, so English fragments
+-- never match on a ruRU or zhCN client (Ragefire entry was not remembered on
+-- zhCN). Orgrimmar is listed per language (ASCII lowercase, since
+-- SafeLocationText lowercases ASCII only; the rest in exact UTF-8), and
+-- Ragefire goes through the dungeon alias list, which carries every language.
+local ORGRIMMAR_NAMES = {
+  "orgrimmar", "ogrimmar", "Оргриммар", "奥格瑞玛", "奧格瑞瑪",
+}
+
+local function LocationIsOrgrimmarOrRagefire()
+  local i
+  for i = 1, table.getn(ORGRIMMAR_NAMES) do
+    if LocationContains(ORGRIMMAR_NAMES[i]) then return true end
+  end
+  for i = 1, table.getn(LOCATION_FUNCTIONS) do
+    local fn = _G[LOCATION_FUNCTIONS[i]]
+    if type(fn) == "function" then
+      local ok, text = pcall(fn)
+      if ok and DungeonMapFromText(text) == "Ragefire" then return true end
+    end
+  end
+  return false
+end
+
 local function RememberOutdoorContext()
   local dungeonMap = DungeonMapFromContext()
   if dungeonMap then
     pendingDungeonMap = DUNGEON_MAP_DEFAULT[dungeonMap] or dungeonMap
     pendingDungeonAt = Now()
   end
-  if LocationContains("orgrimmar") or LocationContains("ogrimmar")
-      or LocationContains("ragefire") then
+  if LocationIsOrgrimmarOrRagefire() then
     lastOutdoorWasOrgrimmar = true
   elseif LocationContains(nil) then
     lastOutdoorWasOrgrimmar = false
@@ -1374,6 +1398,24 @@ local function RefreshOpenMap()
   if type(update) == "function" then pcall(update) end
 end
 
+-- The instance's name as the client shows it, in the player's language;
+-- the map key only when the client gives none (Ragefire gives none).
+local function ClientInstanceName(fallback)
+  if type(GetInstanceInfo) == "function" then
+    local ok, name = pcall(GetInstanceInfo)
+    if ok and type(name) == "string" and name ~= "" then return name end
+  end
+  local i
+  for i = 1, table.getn(LOCATION_FUNCTIONS) do
+    local fn = _G[LOCATION_FUNCTIONS[i]]
+    if type(fn) == "function" then
+      local ok, text = pcall(fn)
+      if ok and type(text) == "string" and text ~= "" then return text end
+    end
+  end
+  return fallback
+end
+
 local function SetDungeonMapActive(mapName)
   if mapName == nil or mapName == "" or mapName == "off" then
     StoreDungeonMap(nil)
@@ -1395,7 +1437,7 @@ local function SetDungeonMapActive(mapName)
   pendingDungeonMap = nil
   pendingDungeonAt = 0
   RefreshOpenMap()
-  return true, unrealMapLocale.L("DUNGEON_ENABLED", resolved)
+  return true, unrealMapLocale.L("DUNGEON_ENABLED", ClientInstanceName(resolved))
 end
 
 local function SetRaidMapActive(mapName)
@@ -1419,7 +1461,7 @@ local function SetRaidMapActive(mapName)
   pendingRaidMap = nil
   pendingRaidAt = 0
   RefreshOpenMap()
-  return true, unrealMapLocale.L("RAID_ENABLED", resolved)
+  return true, unrealMapLocale.L("RAID_ENABLED", ClientInstanceName(resolved))
 end
 
 local function SetRagefireMapActive(enabled)
@@ -1493,7 +1535,7 @@ RefreshDungeonContext()
 RefreshRaidContext()
 
 unrealMap = {
-  version = "1.1.3",
+  version = "1.1.4",
   ApplyReplacement = ApplyReplacement,
   BindNow = BindNow,
   ClearBindings = ClearBindings,

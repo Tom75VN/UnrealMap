@@ -283,9 +283,11 @@ local TAP_FOCUS = { WorldMapBlackout = true, WorldMapButton = true }
 -- (a tap opened some zones and not others, user report 2026-11-28), so the
 -- exact name wins, then a loose match of the name or the highlight's file.
 -- False: no zone matched there.
+-- Only ASCII spaces, punctuation and controls are dropped: Russian and
+-- Chinese names are UTF-8 bytes above 127, which "[^%w]" erased whole.
 local function Loose(text)
   if type(text) ~= "string" then return nil end
-  text = string.gsub(string.lower(text), "[^%w]", "")
+  text = string.gsub(string.lower(text), "[%s%p%c]", "")
   if text == "" then return nil end
   return text
 end
@@ -506,7 +508,12 @@ local function BuildHeader(root, s, level)
 
   local title = Font(header, "GameFontHighlightLarge")
   if title then
-    title:SetText(L("MOBILE_MAP_TITLE"))
+    -- The client's own "World Map" text, in the player's language.
+    local clientTitle = _G["WORLD_MAP"]
+    if type(clientTitle) ~= "string" or clientTitle == "" then
+      clientTitle = L("MOBILE_MAP_TITLE")
+    end
+    title:SetText(clientTitle)
     if back then
       title:SetPoint("LEFT", back, "RIGHT", layout.titleGap * s, 0)
     else

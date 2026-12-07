@@ -4,6 +4,17 @@ Player-visible unrealMap changes, newest first. Keep every bullet short, clear a
 
 ## [Unreleased]
 
+## [1.1.4] - 2026-12-07
+
+### Fixed
+
+- Dungeon maps: in Chinese and Russian, Ragefire Chasm did not show its HD map when entered from Orgrimmar.
+- Dungeon maps: chat messages showed dungeon and raid names in English instead of your game's language.
+
+#### Mobile
+
+- World map: in Chinese and Russian, tapping some zones on a continent map did not open them.
+
 ## [1.1.3] - 2026-12-06
 
 ### Changed
