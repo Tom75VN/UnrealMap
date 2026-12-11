@@ -773,12 +773,19 @@ local function HoldZoom(button, steps)
 end
 
 -- + and - hide while the zoom sits at their end (user request, 2026-11-28).
+-- Run every map frame: each button is shown or hidden only when its state
+-- changes (nothing else shows or hides them).
+local function SetZoomButtonShown(button, shown)
+  if not button or button.unrealMapShown == shown then return end
+  if shown then button:Show() else button:Hide() end
+  button.unrealMapShown = shown
+end
+
 local function RefreshZoomButtons()
   if not W.ZoomAtLimits or not M.zoomButtons then return end
   local atMin, atMax = W.ZoomAtLimits()
-  local out, into = M.zoomButtons[-1], M.zoomButtons[1]
-  if out then if atMin then out:Hide() else out:Show() end end
-  if into then if atMax then into:Hide() else into:Show() end end
+  SetZoomButtonShown(M.zoomButtons[-1], not atMin)
+  SetZoomButtonShown(M.zoomButtons[1], not atMax)
 end
 
 local function BuildControls(root, s, level)
@@ -895,8 +902,8 @@ function W.MobileBuild(map, canvas)
     pcall(backdrop.SetAllPoints, backdrop, root)
   end
 
-  -- The whole screen height: the map's top edge sits behind the header,
-  -- which is drawn above it (user request); the width follows the map.
+  -- The whole screen height: a zoomed map's top edge goes behind the header,
+  -- which is drawn above it; at zoom 1 the canvas fits below it (MapZoom.lua).
   local made, area = pcall(CreateFrame, "Frame", "unrealMapMobileMapArea", root)
   if made and area then
     area:SetPoint("TOPLEFT", root, "TOPLEFT", 0, 0)
@@ -920,7 +927,8 @@ function W.MobileBuild(map, canvas)
   SetHandler(blackout, "OnClick", OnMapRelease)
   SetHandler(canvas, "OnMouseUp", OnMapRelease)
   SetHandler(canvas, "OnClick", OnMapRelease)
-  W.PostHookScript(canvas, "OnUpdate", HideHighlight)
+  -- Once hidden here every frame, MapZoom.lua stops cropping the highlight.
+  if W.PostHookScript(canvas, "OnUpdate", HideHighlight) then W.highlightHidden = true end
 
   local events = CreateFrame("Frame", "unrealMapMobileEvents", world or map)
   events:RegisterEvent("WORLD_MAP_UPDATE")
@@ -1735,7 +1743,8 @@ end
 -- The area the zoom fits the canvas into, with its size in its own units.
 function W.ZoomFillArea()
   if not M.area then return nil end
-  return M.area, M.screenWidth, M.areaHeight
+  -- The header's height: the canvas fits below it at zoom 1.
+  return M.area, M.screenWidth, M.areaHeight, M.layout.headerHeight * M.scale
 end
 
 -- ---------------------------------------------------------------------------

@@ -298,11 +298,33 @@ local function GetPackVersion(pack)
   return packVersion[pack] or nil
 end
 
-local function IsPackAtLeast(pack, minimum)
+local function PackAtLeast(pack, minimum)
   if not IsPackUsable(pack) then return false end
   local have = VersionNumber(GetPackVersion(pack))
   local need = VersionNumber(minimum)
   return have ~= nil and need ~= nil and have >= need
+end
+
+-- Read every map frame (MapTerrain.lua, MapZoom.lua's zoom stops) and on each
+-- binding check. Pack presence and version are fixed for the session, so each
+-- answer is kept: one entry per pack and minimum version the code asks for.
+local packAtLeast = {}
+
+local function IsPackAtLeast(pack, minimum)
+  if type(pack) ~= "string" or type(minimum) ~= "string" then
+    return PackAtLeast(pack, minimum)
+  end
+  local byMinimum = packAtLeast[pack]
+  if not byMinimum then
+    byMinimum = {}
+    packAtLeast[pack] = byMinimum
+  end
+  local result = byMinimum[minimum]
+  if result == nil then
+    result = PackAtLeast(pack, minimum) and true or false
+    byMinimum[minimum] = result
+  end
+  return result
 end
 
 local function RequirePack(pack)
@@ -412,16 +434,20 @@ local OVERLAY_FILE_PREFIXED = {
 -- but duplicating every overlay name at startup wastes memory for maps that
 -- are not being viewed. Per lowercase native basename: the HD path, and that
 -- path normalized (NormalizePath's form) for comparing against GetTexture.
--- Built once per map switch into the same two tables.
+-- overlayBound: the HD paths of unprefixed files as GetTexture echoes them
+-- ("/" for "\", case kept; textures.gettexture_echoes_missing_path), so a
+-- region already bound is recognized without normalizing its texture.
+-- Built once per map switch into the same three tables.
 local overlayLookupMap
-local overlayPath, overlayPathNorm = {}, {}
+local overlayPath, overlayPathNorm, overlayBound = {}, {}, {}
 local function OverlayPaths(mapName)
-  if overlayLookupMap == mapName then return overlayPath, overlayPathNorm end
+  if overlayLookupMap == mapName then return overlayPath, overlayPathNorm, overlayBound end
   local key
   for key in pairs(overlayPath) do
     overlayPath[key] = nil
     overlayPathNorm[key] = nil
   end
+  for key in pairs(overlayBound) do overlayBound[key] = nil end
   local names = MAP_OVERLAYS[mapName] or {}
   local prefixed = OVERLAY_FILE_PREFIXED[mapName]
   local root = AssetRoot(mapName)
@@ -430,15 +456,18 @@ local function OverlayPaths(mapName)
     local key = string.lower(names[i])
     local stem = string.gsub(key, "%d+$", "")
     local file = names[i]
-    if prefixed and prefixed[stem] then file = mapName .. file end
+    local isPrefixed = prefixed and prefixed[stem]
+    if isPrefixed then file = mapName .. file end
     if root then
       local path = root .. "\\" .. file
+      local slash = string.gsub(path, "\\", "/")
       overlayPath[key] = path
-      overlayPathNorm[key] = string.lower((string.gsub(path, "\\", "/")))
+      overlayPathNorm[key] = string.lower(slash)
+      if not isPrefixed then overlayBound[slash] = true end
     end
   end
   overlayLookupMap = mapName
-  return overlayPath, overlayPathNorm
+  return overlayPath, overlayPathNorm, overlayBound
 end
 
 local activeMap
@@ -526,24 +555,27 @@ local function OverlayRegion(i)
   return region
 end
 
--- The asset map's twelve HD tile paths and their normalized form, built
--- once per map switch into the same two arrays. Pack presence and version
--- are fixed for the session, so the paths depend on the map alone.
-local tilePaths = { map = nil, path = {}, norm = {} }
+-- The asset map's twelve HD tile paths, their normalized form, and the form
+-- GetTexture echoes ("/" for "\", case kept), built once per map switch into
+-- the same three arrays. Pack presence and version are fixed for the
+-- session, so the paths depend on the map alone.
+local tilePaths = { map = nil, explored = false, path = {}, norm = {}, echo = {} }
 local function TilePaths(assetMapName)
   -- The fog setting picks the explored base: part of the key.
-  local key = UsesExploredBase(assetMapName) and assetMapName .. "#explored" or assetMapName
-  if tilePaths.map ~= key then
+  local explored = UsesExploredBase(assetMapName)
+  if tilePaths.map ~= assetMapName or tilePaths.explored ~= explored then
     local root = AssetTileRoot(assetMapName) .. "\\" .. AssetTileStem(assetMapName)
     local i
     for i = 1, TILE_COUNT do
       local path = root .. i
+      local echo = string.gsub(path, "\\", "/")
       tilePaths.path[i] = path
-      tilePaths.norm[i] = NormalizePath(path)
+      tilePaths.norm[i] = string.lower(echo)
+      tilePaths.echo[i] = echo
     end
-    tilePaths.map = key
+    tilePaths.map, tilePaths.explored = assetMapName, explored
   end
-  return tilePaths.path, tilePaths.norm
+  return tilePaths.path, tilePaths.norm, tilePaths.echo
 end
 
 local function TextureBasename(path)
@@ -558,10 +590,11 @@ local function SafeTexture(region)
   return ok and value or nil
 end
 
--- True when the region's texture is the path (raw or normalized form).
-local function HoldsPath(region, path, norm)
+-- True when the region's texture is the path: as GetTexture echoes it (the
+-- usual case, no string work) or in normalized form.
+local function HoldsPath(region, echo, norm)
   local current = SafeTexture(region)
-  return current == path or NormalizePath(current) == norm
+  return current == echo or NormalizePath(current) == norm
 end
 
 local function IsShown(object)
@@ -658,40 +691,75 @@ local function CurrentInstance()
   return inside == true, instanceType
 end
 
-local function SafeLocationText(functionName)
-  local fn = _G[functionName]
-  if type(fn) ~= "function" then return nil end
-  local ok, value = pcall(fn)
-  if not ok or type(value) ~= "string" or value == "" then return nil end
-  return string.lower(value)
-end
-
 local LOCATION_FUNCTIONS = {
   "GetZoneText", "GetRealZoneText", "GetMinimapZoneText", "GetSubZoneText",
 }
 
--- fragment nil: true when any location text is available.
-local function LocationContains(fragment)
+-- The location texts, read once per check into reused arrays: each raw
+-- text (nil when unreadable) and its lowercase form (nil when blank).
+local locationText, locationLower = {}, {}
+
+local function ReadLocationTexts()
   local i
   for i = 1, table.getn(LOCATION_FUNCTIONS) do
-    local text = SafeLocationText(LOCATION_FUNCTIONS[i])
-    if text and (not fragment or string.find(text, fragment, 1, true)) then
-      return true
+    local fn = _G[LOCATION_FUNCTIONS[i]]
+    local text
+    if type(fn) == "function" then
+      local ok, value = pcall(fn)
+      if ok then text = value end
+    end
+    locationText[i] = text
+    if type(text) == "string" and text ~= "" then
+      locationLower[i] = string.lower(text)
+    else
+      locationLower[i] = nil
     end
   end
-  return false
 end
 
-local function DungeonMapFromText(value)
+-- The instance map a client text names, from one name table. A text that is
+-- no exact name is searched against every alias (~100), and the open map
+-- reads the same few texts on every rebind tick, so each text's answer is
+-- kept. The tables never change, so a kept answer is the one a new search
+-- would give. At most NAME_MEMO_MAX texts per table, then it starts over.
+local NAME_MEMO_MAX = 64
+
+local function NewNameMemo()
+  return { count = 0, answers = {} }
+end
+
+local function SearchInstanceName(nameMap, value)
   local key = DungeonTextKey(value)
   if not key or key == "" then return nil end
-  local exact = DUNGEON_NAME_MAP[key]
+  local exact = nameMap[key]
   if exact then return exact end
   local alias, mapName
-  for alias, mapName in pairs(DUNGEON_NAME_MAP) do
+  for alias, mapName in pairs(nameMap) do
     if string.find(key, alias, 1, true) then return mapName end
   end
   return nil
+end
+
+local function MatchInstanceName(memo, nameMap, value)
+  if type(value) ~= "string" then return nil end
+  local answer = memo.answers[value]
+  if answer == nil then
+    answer = SearchInstanceName(nameMap, value) or false
+    if memo.count >= NAME_MEMO_MAX then
+      local text
+      for text in pairs(memo.answers) do memo.answers[text] = nil end
+      memo.count = 0
+    end
+    memo.answers[value] = answer
+    memo.count = memo.count + 1
+  end
+  return answer or nil
+end
+
+local dungeonNameMemo = NewNameMemo()
+
+local function DungeonMapFromText(value)
+  return MatchInstanceName(dungeonNameMemo, DUNGEON_NAME_MAP, value)
 end
 
 local function DungeonMapFromContext()
@@ -720,16 +788,10 @@ local function DungeonMapFromContext()
   return nil
 end
 
+local raidNameMemo = NewNameMemo()
+
 local function RaidMapFromText(value)
-  local key = DungeonTextKey(value)
-  if not key or key == "" then return nil end
-  local exact = RAID_NAME_MAP[key]
-  if exact then return exact end
-  local alias, mapName
-  for alias, mapName in pairs(RAID_NAME_MAP) do
-    if string.find(key, alias, 1, true) then return mapName end
-  end
-  return nil
+  return MatchInstanceName(raidNameMemo, RAID_NAME_MAP, value)
 end
 
 local function RaidMapFromContext()
@@ -765,23 +827,32 @@ end
 -- Location texts are the client's own localized names, so English fragments
 -- never match on a ruRU or zhCN client (Ragefire entry was not remembered on
 -- zhCN). Orgrimmar is listed per language (ASCII lowercase, since
--- SafeLocationText lowercases ASCII only; the rest in exact UTF-8), and
+-- ReadLocationTexts lowercases ASCII only; the rest in exact UTF-8), and
 -- Ragefire goes through the dungeon alias list, which carries every language.
 local ORGRIMMAR_NAMES = {
   "orgrimmar", "ogrimmar", "Оргриммар", "奥格瑞玛", "奧格瑞瑪",
 }
 
+-- Both read the texts ReadLocationTexts last stored.
 local function LocationIsOrgrimmarOrRagefire()
-  local i
+  local count = table.getn(LOCATION_FUNCTIONS)
+  local i, j
   for i = 1, table.getn(ORGRIMMAR_NAMES) do
-    if LocationContains(ORGRIMMAR_NAMES[i]) then return true end
-  end
-  for i = 1, table.getn(LOCATION_FUNCTIONS) do
-    local fn = _G[LOCATION_FUNCTIONS[i]]
-    if type(fn) == "function" then
-      local ok, text = pcall(fn)
-      if ok and DungeonMapFromText(text) == "Ragefire" then return true end
+    for j = 1, count do
+      local text = locationLower[j]
+      if text and string.find(text, ORGRIMMAR_NAMES[i], 1, true) then return true end
     end
+  end
+  for j = 1, count do
+    if DungeonMapFromText(locationText[j]) == "Ragefire" then return true end
+  end
+  return false
+end
+
+local function AnyLocationText()
+  local j
+  for j = 1, table.getn(LOCATION_FUNCTIONS) do
+    if locationLower[j] then return true end
   end
   return false
 end
@@ -792,9 +863,10 @@ local function RememberOutdoorContext()
     pendingDungeonMap = DUNGEON_MAP_DEFAULT[dungeonMap] or dungeonMap
     pendingDungeonAt = Now()
   end
+  ReadLocationTexts()
   if LocationIsOrgrimmarOrRagefire() then
     lastOutdoorWasOrgrimmar = true
-  elseif LocationContains(nil) then
+  elseif AnyLocationText() then
     lastOutdoorWasOrgrimmar = false
   end
 end
@@ -957,15 +1029,16 @@ end
 -- Overlay textures are the verified open-map signal; maps without overlays
 -- (cities) fall back to a bound base tile. A zone with nothing explored and
 -- fog kept draws no overlay, so it uses the base tile while the map is visible.
+-- Run every frame of the open map: the base tile (two reads) is tried before
+-- the scan of up to MAX_OVERLAY_TILES overlays. Both are plain reads, so the
+-- order does not change the answer.
 local function IsPresented(mapName)
-  if HasActiveOverlayTexture() then return true end
-  local assetMapName = mapName and AssetMapName(mapName) or nil
-  if not assetMapName then return false end
-  if table.getn(MAP_OVERLAYS[assetMapName]) > 0 and not IsWorldMapVisible() then
-    return false
+  local overlays = mapName and MAP_OVERLAYS[AssetMapName(mapName)] or nil
+  if overlays and (table.getn(overlays) == 0 or IsWorldMapVisible()) then
+    local texture = SafeTexture(_G["WorldMapDetailTile1"])
+    if type(texture) == "string" and texture ~= "" then return true end
   end
-  local texture = SafeTexture(_G["WorldMapDetailTile1"])
-  return type(texture) == "string" and texture ~= ""
+  return HasActiveOverlayTexture()
 end
 
 local function ConcealCityTiles(mapName)
@@ -988,10 +1061,10 @@ local function CityTilesReady(mapName)
   end
   local tiles = ResolveTiles()
   if not tiles then return false end
-  local paths, norms = TilePaths(assetMapName)
+  local _, norms, echoes = TilePaths(assetMapName)
   local i
   for i = 1, TILE_COUNT do
-    if not HoldsPath(tiles[i], paths[i], norms[i]) then return false end
+    if not HoldsPath(tiles[i], echoes[i], norms[i]) then return false end
   end
   return true
 end
@@ -1034,20 +1107,25 @@ end
 
 local function ApplyOverlays(mapName)
   if not overlayReplacementEnabled then return 0 end
-  local paths, norms = OverlayPaths(AssetMapName(mapName))
+  local paths, norms, alreadyBound = OverlayPaths(AssetMapName(mapName))
   local bound = 0
   local i
   for i = 1, MAX_OVERLAY_TILES do
     local overlay = OverlayRegion(i)
     if overlay and type(overlay.SetTexture) == "function" then
-      local current = NormalizePath(SafeTexture(overlay))
-      local basename = current and string.match(current, "([^/]+)$")
-      local path = basename and paths[basename] or nil
-      if path then
-        if current ~= norms[basename] then
-          pcall(overlay.SetTexture, overlay, path)
-        end
+      local raw = SafeTexture(overlay)
+      if raw and alreadyBound[raw] then
         bound = bound + 1
+      else
+        local current = NormalizePath(raw)
+        local basename = current and string.match(current, "([^/]+)$")
+        local path = basename and paths[basename] or nil
+        if path then
+          if current ~= norms[basename] then
+            pcall(overlay.SetTexture, overlay, path)
+          end
+          bound = bound + 1
+        end
       end
     end
   end
@@ -1083,10 +1161,10 @@ local function ApplyReplacement(force)
   end
 
   local assetMapName = AssetMapName(mapName)
-  local paths, norms = TilePaths(assetMapName)
+  local paths, norms, echoes = TilePaths(assetMapName)
   local i
   for i = 1, TILE_COUNT do
-    if not HoldsPath(tiles[i], paths[i], norms[i]) then
+    if not HoldsPath(tiles[i], echoes[i], norms[i]) then
       pcall(tiles[i].SetTexture, tiles[i], paths[i])
     end
   end
@@ -1535,7 +1613,7 @@ RefreshDungeonContext()
 RefreshRaidContext()
 
 unrealMap = {
-  version = "1.1.4",
+  version = "1.1.5",
   ApplyReplacement = ApplyReplacement,
   BindNow = BindNow,
   ClearBindings = ClearBindings,

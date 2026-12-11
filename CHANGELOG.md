@@ -4,6 +4,18 @@ Player-visible unrealMap changes, newest first. Keep every bullet short, clear a
 
 ## [Unreleased]
 
+## [1.1.5] - 2026-12-11
+
+### Changed
+
+- World map: less work each frame while open, for a steadier frame rate.
+
+### Fixed
+
+#### Mobile
+
+- World map: the top of the map was hidden under the header before you zoomed in.
+
 ## [1.1.4] - 2026-12-07
 
 ### Fixed
