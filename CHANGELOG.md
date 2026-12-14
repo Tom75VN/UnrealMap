@@ -4,6 +4,19 @@ Player-visible unrealMap changes, newest first. Keep every bullet short, clear a
 
 ## [Unreleased]
 
+## [1.1.6] - 2026-12-14
+
+### Added
+
+#### Mobile
+
+- World map: controller panning, zoom, zone selection and player centering with UnrealUI.
+
+### Fixed
+
+- Dungeon maps: since the latest game update, the map no longer opened inside dungeons and raids.
+- Dungeon maps: the player arrow sat at a wrong spot; it is now hidden there.
+
 ## [1.1.5] - 2026-12-11
 
 ### Changed

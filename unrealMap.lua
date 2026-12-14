@@ -603,6 +603,19 @@ local function IsShown(object)
   return ok and shown and true or false
 end
 
+-- GetPlayerMapPosition reads 0, 0 inside an instance, and the client then
+-- leaves its player arrow (turning with the character) wherever it last drew
+-- it outdoors. Parked off screen, in the stock call's form; the next stock
+-- placement brings it back.
+local function ParkPlayerArrow()
+  local place, read = _G["PositionWorldMapArrowFrame"], _G["GetPlayerMapPosition"]
+  if type(place) ~= "function" or type(read) ~= "function" then return end
+  local ok, x, y = pcall(read, "player")
+  if ok and x == 0 and y == 0 then
+    pcall(place, "CENTER", "WorldMapDetailFrame", "TOPLEFT", -5000, -5000)
+  end
+end
+
 local function SuspendDungeonWorldLayer()
   if not dungeonWorldLayerBaseline then
     dungeonWorldLayerBaseline = {}
@@ -623,6 +636,7 @@ local function SuspendDungeonWorldLayer()
       pcall(saved.object.Hide, saved.object)
     end
   end
+  ParkPlayerArrow()
 end
 
 local function RestoreDungeonWorldLayer()
@@ -688,7 +702,8 @@ local function CurrentInstance()
   if type(IsInInstance) ~= "function" then return false, nil end
   local ok, inside, instanceType = pcall(IsInInstance)
   if not ok then return false, nil end
-  return inside == true, instanceType
+  -- 1 / nil since the 2026-12-08 client update, a boolean before it.
+  return inside == true or inside == 1, instanceType
 end
 
 local LOCATION_FUNCTIONS = {
@@ -1105,7 +1120,7 @@ local function ClearBindings(keepConcealed)
   if not keepConcealed then RevealTiles() end
 end
 
-local function ApplyOverlays(mapName)
+local function ApplyOverlays(mapName, clearStale)
   if not overlayReplacementEnabled then return 0 end
   local paths, norms, alreadyBound = OverlayPaths(AssetMapName(mapName))
   local bound = 0
@@ -1125,6 +1140,9 @@ local function ApplyOverlays(mapName)
             pcall(overlay.SetTexture, overlay, path)
           end
           bound = bound + 1
+        elseif clearStale and HasPrefix(raw, PATH_PREFIX.pack) then
+          -- Left over from the previous map: this slot has no piece here.
+          pcall(overlay.SetTexture, overlay, "")
         end
       end
     end
@@ -1168,7 +1186,7 @@ local function ApplyReplacement(force)
       pcall(tiles[i].SetTexture, tiles[i], paths[i])
     end
   end
-  ApplyOverlays(mapName)
+  ApplyOverlays(mapName, activeMap ~= nil and activeMap ~= mapName)
   activeMap = mapName
   local inside, instanceType = CurrentInstance()
   if IsInstanceMap(assetMapName)
@@ -1613,7 +1631,7 @@ RefreshDungeonContext()
 RefreshRaidContext()
 
 unrealMap = {
-  version = "1.1.5",
+  version = "1.1.6",
   ApplyReplacement = ApplyReplacement,
   BindNow = BindNow,
   ClearBindings = ClearBindings,
