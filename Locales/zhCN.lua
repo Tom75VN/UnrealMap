@@ -49,6 +49,8 @@ unrealMapLocale.Register("zhCN", {
   ["RAID_ENABLED"] = "团队副本地图已启用：%s。",
   ["RAID_CLEARED"] = "团队副本地图选择已清除。",
   ["RAID_UNAVAILABLE"] = "团队副本地图支持不可用。",
+  ["DUNGEON_NOT_RECOGNISED"] = "未能识别此地下城。输入 /umap dungeon 加地下城名称即可显示其地图。",
+  ["RAID_NOT_RECOGNISED"] = "未能识别此团队副本。输入 /umap raid 加副本名称即可显示其地图。",
   ["PACK_MISSING"] = "此地图保持标准清晰度。请在启动器中安装 %s 数据包以查看高清地图。",
   ["SETTINGS_HEADING_PACKS"] = "数据包",
   ["SETTINGS_PACKS_COUNT"] = "已安装 %s / %s 个数据包",

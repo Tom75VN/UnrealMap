@@ -1651,7 +1651,8 @@ unrealMapSettings = {
 SLASH_UNREALMAP1 = "/umap"
 SLASH_UNREALMAP2 = "/unrealmap"
 SlashCmdList["UNREALMAP"] = function(message)
-  local _, _, command, value = string.find(string.lower(message or ""), "^%s*(%S*)%s*(%S*)")
+  -- The value is the rest of the line: dungeon names have several words.
+  local _, _, command, value = string.find(string.lower(message or ""), "^%s*(%S*)%s*(.-)%s*$")
   if command == "fog" then
     local enabled
     if value == "on" then

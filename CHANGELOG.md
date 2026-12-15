@@ -4,6 +4,20 @@ Player-visible unrealMap changes, newest first. Keep every bullet short, clear a
 
 ## [Unreleased]
 
+## [1.1.7] - 2026-12-15
+
+### Added
+
+- Dungeon maps: a chat tip names the command when a dungeon is not recognised.
+
+### Fixed
+
+- Dungeon maps: some dungeons, like Scarlet Monastery's Library, opened no map.
+- Dungeon maps: dungeons were not recognised on French, German, Spanish, Korean or Taiwanese clients.
+- Dungeon maps: Russian names written with other capital letters were not recognised.
+- Raid maps: Blackwing Lair opened no map when entered from Upper Blackrock Spire.
+- Chat: /umap dungeon and /umap raid accepted only one-word names.
+
 ## [1.1.6] - 2026-12-14
 
 ### Added

@@ -108,9 +108,32 @@ local DUNGEON_NAME_MAP = {}
 local RAID_MAP_DEFAULT = {}
 local RAID_NAME_MAP = {}
 
+local function LowerAccented(c)
+  return "\195" .. string.char(string.byte(c) + 32)
+end
+
+local function LowerCyrillicLow(c)
+  return "\208" .. string.char(string.byte(c) + 32)
+end
+
+local function LowerCyrillicHigh(c)
+  return "\209" .. string.char(string.byte(c) - 32)
+end
+
+-- string.lower folds ASCII only, so the client's "Monastère Écarlate" or
+-- "Огненная Пропасть" would miss an alias written in another case. Folds
+-- UTF-8 Latin-1 capitals (À-Þ) and Cyrillic (А-Я, Ё) too, and drops the
+-- typographic apostrophe (U+2019) as [%p] drops the ASCII one.
 local function DungeonTextKey(value)
   if type(value) ~= "string" then return nil end
-  return string.gsub(string.lower(value), "[%s%p]", "")
+  local key = string.lower(value)
+  key = string.gsub(key, "\195([\128-\158])", LowerAccented)
+  key = string.gsub(key, "\208([\160-\175])", LowerCyrillicHigh)
+  key = string.gsub(key, "\208([\144-\159])", LowerCyrillicLow)
+  key = string.gsub(key, "\208\129", "\209\145")
+  key = string.gsub(key, "\226\128\153", "")
+  key = string.gsub(key, "[%s%p]", "")
+  return key
 end
 
 do
@@ -483,10 +506,13 @@ local worldMap = _G["WorldMapFrame"]
 local activeDungeonMap
 local lastOutdoorWasOrgrimmar = false
 local pendingDungeonMap
-local pendingDungeonAt = 0
 local activeRaidMap
 local pendingRaidMap
-local pendingRaidAt = 0
+-- The party dungeon left for another instance, and when (Now()).
+local leftDungeonMap
+local leftDungeonAt = 0
+-- An unrecognised instance's chat hint was printed since it was entered.
+local instanceHinted = false
 local dungeonWorldLayerBaseline
 
 -- These belong to the native world/continent interaction layer, not to the
@@ -748,11 +774,17 @@ local function SearchInstanceName(nameMap, value)
   if not key or key == "" then return nil end
   local exact = nameMap[key]
   if exact then return exact end
+  -- The longest contained name wins: "Ahn'Qiraj" is part of "Ruins of
+  -- Ahn'Qiraj", and pairs() has no order.
   local alias, mapName
+  local best, bestLength = nil, 0
   for alias, mapName in pairs(nameMap) do
-    if string.find(key, alias, 1, true) then return mapName end
+    local length = string.len(alias)
+    if length > bestLength and string.find(key, alias, 1, true) then
+      best, bestLength = mapName, length
+    end
   end
-  return nil
+  return best
 end
 
 local function MatchInstanceName(memo, nameMap, value)
@@ -769,6 +801,20 @@ local function MatchInstanceName(memo, nameMap, value)
     memo.count = memo.count + 1
   end
   return answer or nil
+end
+
+-- A name the player typed: an exact or contained name as for client texts,
+-- else a name that holds what was typed, 4 letters or more ("scarlet").
+local function TypedInstanceName(nameMap, value)
+  local found = SearchInstanceName(nameMap, value)
+  if found then return found end
+  local key = DungeonTextKey(value)
+  if not key or string.len(key) < 4 then return nil end
+  local alias, mapName
+  for alias, mapName in pairs(nameMap) do
+    if string.find(alias, key, 1, true) then return mapName end
+  end
+  return nil
 end
 
 local dungeonNameMemo = NewNameMemo()
@@ -872,13 +918,19 @@ local function AnyLocationText()
   return false
 end
 
+-- Inside an instance the location texts are blank or name the room the
+-- player stands in (zone.indoor_room_promoted_to_zone_subzone_empties), so
+-- the entrance seen outside names the dungeon. It is kept until a named place
+-- outside names none: a time limit (30 s) lost it when the group waited or
+-- walked to another wing (Scarlet Monastery Library, user report 2026-12-15).
 local function RememberOutdoorContext()
   local dungeonMap = DungeonMapFromContext()
+  ReadLocationTexts()
   if dungeonMap then
     pendingDungeonMap = DUNGEON_MAP_DEFAULT[dungeonMap] or dungeonMap
-    pendingDungeonAt = Now()
+  elseif AnyLocationText() then
+    pendingDungeonMap = nil
   end
-  ReadLocationTexts()
   if LocationIsOrgrimmarOrRagefire() then
     lastOutdoorWasOrgrimmar = true
   elseif AnyLocationText() then
@@ -904,7 +956,9 @@ local function RememberOutdoorRaidContext()
   local raidMap = RaidMapFromContext()
   if raidMap then
     pendingRaidMap = RAID_MAP_DEFAULT[raidMap] or raidMap
-    pendingRaidAt = Now()
+  else
+    ReadLocationTexts()
+    if AnyLocationText() then pendingRaidMap = nil end
   end
 end
 
@@ -918,9 +972,19 @@ end
 
 local function RefreshDungeonContext()
   local inside, instanceType = CurrentInstance()
+  if not inside then instanceHinted = false end
   if not inside or instanceType ~= "party" then
+    if activeDungeonMap then
+      leftDungeonMap = activeDungeonMap
+      leftDungeonAt = Now()
+    end
     StoreDungeonMap(nil)
-    RememberOutdoorContext()
+    -- Inside another instance the texts name its rooms, not a place outside.
+    if inside then
+      pendingDungeonMap = nil
+    else
+      RememberOutdoorContext()
+    end
     return nil
   end
 
@@ -937,16 +1001,11 @@ local function RefreshDungeonContext()
     return activeDungeonMap
   end
 
-  local now = Now()
-  if pendingDungeonMap and (pendingDungeonAt <= 0 or now <= 0
-      or now - pendingDungeonAt <= 30) then
+  if pendingDungeonMap then
     StoreDungeonMap(pendingDungeonMap)
     pendingDungeonMap = nil
-    pendingDungeonAt = 0
     return activeDungeonMap
   end
-  pendingDungeonMap = nil
-  pendingDungeonAt = 0
   if lastOutdoorWasOrgrimmar then
     StoreDungeonMap("Ragefire")
     return activeDungeonMap
@@ -954,11 +1013,21 @@ local function RefreshDungeonContext()
   return nil
 end
 
+-- Raids entered from inside a party dungeon, never from outside.
+local RAID_FROM_DUNGEON = {
+  BlackrockSpire = "BlackwingLair",
+  BlackrockDepths = "MoltenCore",
+}
+
 local function RefreshRaidContext()
   local inside, instanceType = CurrentInstance()
   if not inside or instanceType ~= "raid" then
     StoreRaidMap(nil)
-    RememberOutdoorRaidContext()
+    if inside then
+      pendingRaidMap = nil
+    else
+      RememberOutdoorRaidContext()
+    end
     return nil
   end
 
@@ -975,16 +1044,20 @@ local function RefreshRaidContext()
     return activeRaidMap
   end
 
-  local now = Now()
-  if pendingRaidMap and (pendingRaidAt <= 0 or now <= 0
-      or now - pendingRaidAt <= 30) then
+  if pendingRaidMap then
     StoreRaidMap(pendingRaidMap)
     pendingRaidMap = nil
-    pendingRaidAt = 0
     return activeRaidMap
   end
-  pendingRaidMap = nil
-  pendingRaidAt = 0
+  -- Upper Blackrock Spire's last door opens on Blackwing Lair: no outside
+  -- place is seen between them.
+  local linked = leftDungeonMap and RAID_FROM_DUNGEON[DUNGEON_MAP_DEFAULT[leftDungeonMap] or leftDungeonMap]
+  local now = Now()
+  if linked and (leftDungeonAt <= 0 or now <= 0 or now - leftDungeonAt <= 120) then
+    leftDungeonMap = nil
+    StoreRaidMap(linked)
+    return activeRaidMap
+  end
   return nil
 end
 
@@ -1033,6 +1106,22 @@ local function BindingMap(refresh)
   local mapName = SelectedMap(refresh)
   if mapName and MapPacksInstalled(mapName) then return mapName end
   return nil
+end
+
+-- Opening the map inside an instance no name identifies: tell the player once
+-- per visit how to pick its map, instead of showing nothing.
+local function HintUnknownInstance()
+  if instanceHinted then return end
+  local inside, instanceType = CurrentInstance()
+  if not inside or (instanceType ~= "party" and instanceType ~= "raid") then return end
+  if SelectedMap() then return end
+  instanceHinted = true
+  local frame = _G["DEFAULT_CHAT_FRAME"]
+  if frame and type(frame.AddMessage) == "function" then
+    pcall(frame.AddMessage, frame, "|cffffffffUnreal |cfff5ae0aMap|r |cffb3b3b3: "
+      .. unrealMapLocale.L(instanceType == "raid" and "RAID_NOT_RECOGNISED"
+        or "DUNGEON_NOT_RECOGNISED") .. "|r")
+  end
 end
 
 local function IsWorldMapVisible()
@@ -1516,7 +1605,6 @@ local function SetDungeonMapActive(mapName)
   if mapName == nil or mapName == "" or mapName == "off" then
     StoreDungeonMap(nil)
     pendingDungeonMap = nil
-    pendingDungeonAt = 0
     RefreshOpenMap()
     return true, unrealMapLocale.L("DUNGEON_CLEARED")
   end
@@ -1525,13 +1613,12 @@ local function SetDungeonMapActive(mapName)
   if not inside or instanceType ~= "party" then
     return false, unrealMapLocale.L("DUNGEON_NEEDS_INSTANCE")
   end
-  local resolved = DungeonMapFromText(mapName)
+  local resolved = TypedInstanceName(DUNGEON_NAME_MAP, mapName)
   if not resolved then
     return false, unrealMapLocale.L("DUNGEON_UNKNOWN", mapName)
   end
   StoreDungeonMap(resolved)
   pendingDungeonMap = nil
-  pendingDungeonAt = 0
   RefreshOpenMap()
   return true, unrealMapLocale.L("DUNGEON_ENABLED", ClientInstanceName(resolved))
 end
@@ -1540,7 +1627,6 @@ local function SetRaidMapActive(mapName)
   if mapName == nil or mapName == "" or mapName == "off" then
     StoreRaidMap(nil)
     pendingRaidMap = nil
-    pendingRaidAt = 0
     RefreshOpenMap()
     return true, unrealMapLocale.L("RAID_CLEARED")
   end
@@ -1549,13 +1635,12 @@ local function SetRaidMapActive(mapName)
   if not inside or instanceType ~= "raid" then
     return false, unrealMapLocale.L("RAID_NEEDS_INSTANCE")
   end
-  local resolved = RaidMapFromText(mapName)
+  local resolved = TypedInstanceName(RAID_NAME_MAP, mapName)
   if not resolved then
     return false, unrealMapLocale.L("RAID_UNKNOWN", mapName)
   end
   StoreRaidMap(resolved)
   pendingRaidMap = nil
-  pendingRaidAt = 0
   RefreshOpenMap()
   return true, unrealMapLocale.L("RAID_ENABLED", ClientInstanceName(resolved))
 end
@@ -1578,7 +1663,10 @@ if worldMap and type(nativeShowPanel) == "function" then
   _G["ShowUIPanel"] = function(...)
     local frame = arg[1]
     nativeShowPanel(unpack(arg, 1, arg.n))
-    if frame == worldMap then StartDriver(true) end
+    if frame == worldMap then
+      StartDriver(true)
+      HintUnknownInstance()
+    end
   end
 end
 
@@ -1598,6 +1686,7 @@ if type(nativeToggle) == "function" then
     nativeToggle()
     if opening then
       StartDriver(true)
+      HintUnknownInstance()
     else
       StopDriver(true)
     end
@@ -1631,7 +1720,7 @@ RefreshDungeonContext()
 RefreshRaidContext()
 
 unrealMap = {
-  version = "1.1.6",
+  version = "1.1.7",
   ApplyReplacement = ApplyReplacement,
   BindNow = BindNow,
   ClearBindings = ClearBindings,

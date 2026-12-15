@@ -49,6 +49,8 @@ unrealMapLocale.Register("enUS", {
   ["RAID_ENABLED"] = "Raid map enabled: %s.",
   ["RAID_CLEARED"] = "Raid map selection cleared.",
   ["RAID_UNAVAILABLE"] = "Raid map support is unavailable.",
+  ["DUNGEON_NOT_RECOGNISED"] = "this dungeon was not recognised. Type /umap dungeon followed by its name to show its map.",
+  ["RAID_NOT_RECOGNISED"] = "this raid was not recognised. Type /umap raid followed by its name to show its map.",
   ["PACK_MISSING"] = "this map stays in standard definition. Install the %s data pack from the launcher to see it in HD.",
   ["SETTINGS_HEADING_PACKS"] = "Data packs",
   ["SETTINGS_PACKS_COUNT"] = "%s of %s packs installed",
