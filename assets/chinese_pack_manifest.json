@@ -1,0 +1,584 @@
+{
+  "schemaVersion": 1,
+  "project": "unrealMap",
+  "pack": "unrealMap_World_zhCN",
+  "purpose": "Simplified Chinese edition of the unrealMap_World maps",
+  "provenance": {
+    "source": "User-supplied Chinese masters: the English masters of manifest.json with their place names redrawn in Simplified Chinese",
+    "wording": "Checked by the supplier against the Chinese client's own map textures; see CHINESE_MAP_LOCALIZATION.md beside the masters",
+    "authorOrOwner": "Not supplied",
+    "licenseOrPermission": "Not supplied; redistribution rights not documented"
+  },
+  "pipeline": {
+    "generator": "python -B tools/build_chinese_pack.py",
+    "registration": "The English master's recorded warp; unexplored bases without one are registered to their shipped English tiles",
+    "naming": "English runtime file name with the zhCN_ prefix",
+    "format": "BLP2 DXT1 (base tiles), BLP2 DXT5 (overlays); same sizes, alpha and mips as the English files",
+    "copiedUnchanged": "terrain, zone highlights and fully transparent overlays (no lettering)",
+    "categories": [
+      "Battlegrounds",
+      "Capitals",
+      "Continents",
+      "Terrain",
+      "World",
+      "World_Unexplored"
+    ],
+    "notIncluded": "the 24 unexplored bases without lettering"
+  },
+  "runtime": "Same tile and overlay counts as the English maps it replaces; nothing bound at startup",
+  "validation": {
+    "offline": "tools/validate_assets.py",
+    "inGame": "NOT_TESTED"
+  },
+  "terrain": {
+    "runtimeFolder": "Interface/AddOns/unrealMap_World_zhCN/Terrain/Azeroth",
+    "files": 624,
+    "source": "Byte-identical copies of unrealMap_World/Terrain/Azeroth; provenance and attribution in terrain_atlas_manifest.json"
+  },
+  "maps": [
+    {
+      "mapName": "Alterac",
+      "englishAsset": "world.alterac.exploration",
+      "master": "C:/Developement/unrealMap_data/#Maps/#Chinese/zones/Alterac.png",
+      "masterSha256": "0491e524aeadea1da03f70555b89433f5a8fa95bc580866c275e886daffb5639",
+      "runtimeFolder": "Interface/AddOns/unrealMap_World_zhCN/World/Alterac",
+      "files": 57
+    },
+    {
+      "mapName": "AlteracValley",
+      "englishAsset": "world.alteracvalley.base",
+      "master": "C:/Developement/unrealMap_data/#Maps/#Chinese/Battlegrounds/alteracvalley.png",
+      "masterSha256": "b1e56259c19938e0d81e588e4a3c7742395400bcd5f4473d7c13670be698c05f",
+      "runtimeFolder": "Interface/AddOns/unrealMap_World_zhCN/Battlegrounds/AlteracValley",
+      "files": 20
+    },
+    {
+      "mapName": "Arathi",
+      "englishAsset": "world.arathi.exploration",
+      "master": "C:/Developement/unrealMap_data/#Maps/#Chinese/zones/arathi.png",
+      "masterSha256": "90cdaad4fc16e7bd065e4e3c97b8da27e71fc053795541f3d40cc374f46dd283",
+      "runtimeFolder": "Interface/AddOns/unrealMap_World_zhCN/World/Arathi",
+      "files": 41
+    },
+    {
+      "mapName": "Arathi",
+      "englishAsset": "world.arathi.unexplored",
+      "master": "C:/Developement/unrealMap_data/#Maps/#Chinese/zones_unexplored/Arathi.png",
+      "masterSha256": "ccdba2e30ab8e69796fed2da45bf8b64c254dead16e37aa59fce70c381dd0404",
+      "runtimeFolder": "Interface/AddOns/unrealMap_World_zhCN/World_Unexplored/Arathi",
+      "files": 12
+    },
+    {
+      "mapName": "ArathiBasin",
+      "englishAsset": "world.arathibasin.base",
+      "master": "C:/Developement/unrealMap_data/#Maps/#Chinese/Battlegrounds/ArathiBasin.png",
+      "masterSha256": "4d3f9b945ffe4babaa35ed77416febfd2ed3ad6c52be368b652840641913a403",
+      "runtimeFolder": "Interface/AddOns/unrealMap_World_zhCN/Battlegrounds/ArathiBasin",
+      "files": 12
+    },
+    {
+      "mapName": "Ashenvale",
+      "englishAsset": "world.ashenvale.exploration",
+      "master": "C:/Developement/unrealMap_data/#Maps/#Chinese/zones/Ashenvale.png",
+      "masterSha256": "444c3938d05967f0dbf810c2a5ea9b387820d6d35a45511ce12bde0bae08de74",
+      "runtimeFolder": "Interface/AddOns/unrealMap_World_zhCN/World/Ashenvale",
+      "files": 46
+    },
+    {
+      "mapName": "Ashenvale",
+      "englishAsset": "world.ashenvale.unexplored",
+      "master": "C:/Developement/unrealMap_data/#Maps/#Chinese/zones_unexplored/Ashenvale.png",
+      "masterSha256": "54fc0657255b4e7661d818bc18bc7675d5c01ac2c3f647e86c8938b11e0f80a2",
+      "runtimeFolder": "Interface/AddOns/unrealMap_World_zhCN/World_Unexplored/Ashenvale",
+      "files": 12
+    },
+    {
+      "mapName": "Aszhara",
+      "englishAsset": "world.aszhara.exploration",
+      "master": "C:/Developement/unrealMap_data/#Maps/#Chinese/zones/azshara.png",
+      "masterSha256": "7b8cda6787c8155bb108b42bd6a7cecb1a0e431610e9abaac3489ec061dc86a7",
+      "runtimeFolder": "Interface/AddOns/unrealMap_World_zhCN/World/Aszhara",
+      "files": 56
+    },
+    {
+      "mapName": "Azeroth",
+      "englishAsset": "world.azeroth.base",
+      "master": "C:/Developement/unrealMap_data/#Maps/#Chinese/Eastern Kingdoms.png",
+      "masterSha256": "20ef2fb3db55b71fcbd0a62ec8167b6a764957e46fc85751449915a1fc3775be",
+      "runtimeFolder": "Interface/AddOns/unrealMap_World_zhCN/Continents/Azeroth",
+      "files": 12
+    },
+    {
+      "mapName": "Badlands",
+      "englishAsset": "world.badlands.exploration",
+      "master": "C:/Developement/unrealMap_data/#Maps/#Chinese/zones/Badlands.png",
+      "masterSha256": "d3a268698d2e58573242dea3903b963837713cce8ce17278f97c4291fc8d19a1",
+      "runtimeFolder": "Interface/AddOns/unrealMap_World_zhCN/World/Badlands",
+      "files": 50
+    },
+    {
+      "mapName": "Badlands",
+      "englishAsset": "world.badlands.unexplored",
+      "master": "C:/Developement/unrealMap_data/#Maps/#Chinese/zones_unexplored/Badlands.png",
+      "masterSha256": "ab53efc2a36ea22b980ec73931d4aba43d28afef9ec5e9d3d20ab9cba1c20bcd",
+      "runtimeFolder": "Interface/AddOns/unrealMap_World_zhCN/World_Unexplored/Badlands",
+      "files": 12
+    },
+    {
+      "mapName": "Barrens",
+      "englishAsset": "world.barrens.exploration",
+      "master": "C:/Developement/unrealMap_data/#Maps/#Chinese/zones/Barren.png",
+      "masterSha256": "d182173ae6eed56426ba355e7be00e7d6769bcad1dd0174c5a1dddb99ee90e45",
+      "runtimeFolder": "Interface/AddOns/unrealMap_World_zhCN/World/Barrens",
+      "files": 50
+    },
+    {
+      "mapName": "Barrens",
+      "englishAsset": "world.barrens.unexplored",
+      "master": "C:/Developement/unrealMap_data/#Maps/#Chinese/zones_unexplored/Barrens.png",
+      "masterSha256": "dff5807b511e1e5e252cd6d10e21ce121998603458a3db755f83fee6962e14df",
+      "runtimeFolder": "Interface/AddOns/unrealMap_World_zhCN/World_Unexplored/Barrens",
+      "files": 12
+    },
+    {
+      "mapName": "BlastedLands",
+      "englishAsset": "world.blastedlands.exploration",
+      "master": "C:/Developement/unrealMap_data/#Maps/#Chinese/zones/BlastedLands.png",
+      "masterSha256": "a4c5041c7971af6611cd800023b6c3c4a4f4f9a0800f5afc4fb116815f09f862",
+      "runtimeFolder": "Interface/AddOns/unrealMap_World_zhCN/World/BlastedLands",
+      "files": 38
+    },
+    {
+      "mapName": "BlastedLands",
+      "englishAsset": "world.blastedlands.unexplored",
+      "master": "C:/Developement/unrealMap_data/#Maps/#Chinese/zones_unexplored/BlastedLands.png",
+      "masterSha256": "7c2fe3334bd0d3cf2083f5702ac80d47ed51e80a5181707dadd4153e6e2c0b85",
+      "runtimeFolder": "Interface/AddOns/unrealMap_World_zhCN/World_Unexplored/BlastedLands",
+      "files": 12
+    },
+    {
+      "mapName": "BurningSteppes",
+      "englishAsset": "world.burningsteppes.exploration",
+      "master": "C:/Developement/unrealMap_data/#Maps/#Chinese/zones/BurningSteppes.png",
+      "masterSha256": "29fe52038c458046e09919c45a0e43d342d86ad5bda7e91701b49a2e9eb4f896",
+      "runtimeFolder": "Interface/AddOns/unrealMap_World_zhCN/World/BurningSteppes",
+      "files": 55
+    },
+    {
+      "mapName": "BurningSteppes",
+      "englishAsset": "world.burningsteppes.unexplored",
+      "master": "C:/Developement/unrealMap_data/#Maps/#Chinese/zones_unexplored/BurningSteppes.png",
+      "masterSha256": "ad0fb3cc2d63595fefbfc54edae818a6a3c30148002f24f8698c4ec8bf78d925",
+      "runtimeFolder": "Interface/AddOns/unrealMap_World_zhCN/World_Unexplored/BurningSteppes",
+      "files": 12
+    },
+    {
+      "mapName": "Darkshore",
+      "englishAsset": "world.darkshore.exploration",
+      "master": "C:/Developement/unrealMap_data/#Maps/#Chinese/zones/darkshore.png",
+      "masterSha256": "aa73bffe625ac674cfd97873c5f302f32ecf7887e4287b3e3b830ec6d934f004",
+      "runtimeFolder": "Interface/AddOns/unrealMap_World_zhCN/World/Darkshore",
+      "files": 34
+    },
+    {
+      "mapName": "Darnassis",
+      "englishAsset": "world.darnassis.base",
+      "master": "C:/Developement/unrealMap_data/#Maps/#Chinese/Capitals/Darnassus.png",
+      "masterSha256": "7f5d227922ff3b20ad6c48fc30f56f446977ed6b8f884a790ad5640a423cbcb1",
+      "runtimeFolder": "Interface/AddOns/unrealMap_World_zhCN/Capitals/Darnassis",
+      "files": 12
+    },
+    {
+      "mapName": "DeadwindPass",
+      "englishAsset": "world.deadwindpass.exploration",
+      "master": "C:/Developement/unrealMap_data/#Maps/#Chinese/zones/deadwindpass.png",
+      "masterSha256": "1575a0b70b8b74d225ad9f7ea761a35136cbaa3fe4b50aa1e12559dc99a0e35e",
+      "runtimeFolder": "Interface/AddOns/unrealMap_World_zhCN/World/DeadwindPass",
+      "files": 29
+    },
+    {
+      "mapName": "DeadwindPass",
+      "englishAsset": "world.deadwindpass.unexplored",
+      "master": "C:/Developement/unrealMap_data/#Maps/#Chinese/zones_unexplored/DeadwindPass.png",
+      "masterSha256": "812453cfa83323e04cbd51b026d5552bb9a6e75e4813e6311aabfbb5274b45af",
+      "runtimeFolder": "Interface/AddOns/unrealMap_World_zhCN/World_Unexplored/DeadwindPass",
+      "files": 12
+    },
+    {
+      "mapName": "Desolace",
+      "englishAsset": "world.desolace.exploration",
+      "master": "C:/Developement/unrealMap_data/#Maps/#Chinese/zones/Desolace.png",
+      "masterSha256": "c3d64e54c8e5f52775f07ceb4625fdbc745e139b9e06ad62d519fad371084c69",
+      "runtimeFolder": "Interface/AddOns/unrealMap_World_zhCN/World/Desolace",
+      "files": 47
+    },
+    {
+      "mapName": "DunMorogh",
+      "englishAsset": "world.dunmorogh.exploration",
+      "master": "C:/Developement/unrealMap_data/#Maps/#Chinese/zones/DunMorogh.png",
+      "masterSha256": "03cb6acd0b145c6039af55b6e1f67565d21342d473d9b861ba2bdf05f37044e7",
+      "runtimeFolder": "Interface/AddOns/unrealMap_World_zhCN/World/DunMorogh",
+      "files": 44
+    },
+    {
+      "mapName": "Durotar",
+      "englishAsset": "world.durotar.exploration",
+      "master": "C:/Developement/unrealMap_data/#Maps/#Chinese/zones/durotar.png",
+      "masterSha256": "0220eb21d1435234d43544823036e64eaf1f67ea5158e6e9e753af16b83e4afa",
+      "runtimeFolder": "Interface/AddOns/unrealMap_World_zhCN/World/Durotar",
+      "files": 37
+    },
+    {
+      "mapName": "Duskwood",
+      "englishAsset": "world.duskwood.exploration",
+      "master": "C:/Developement/unrealMap_data/#Maps/#Chinese/zones/duskwood.png",
+      "masterSha256": "301da9f3ffb14d795c2126bf38890c7c1d06bab3a41f582a127a57f412052caa",
+      "runtimeFolder": "Interface/AddOns/unrealMap_World_zhCN/World/Duskwood",
+      "files": 54
+    },
+    {
+      "mapName": "Duskwood",
+      "englishAsset": "world.duskwood.unexplored",
+      "master": "C:/Developement/unrealMap_data/#Maps/#Chinese/zones_unexplored/Duskwood.png",
+      "masterSha256": "2fccc7d30038019278de9286af08c1c52fabdb553064cfdc359772a7dab4ed91",
+      "runtimeFolder": "Interface/AddOns/unrealMap_World_zhCN/World_Unexplored/Duskwood",
+      "files": 12
+    },
+    {
+      "mapName": "Dustwallow",
+      "englishAsset": "world.dustwallow.exploration",
+      "master": "C:/Developement/unrealMap_data/#Maps/#Chinese/zones/dustwallowmarsh.png",
+      "masterSha256": "96c305f58d8c682e23a68dd567c20836b426bce29ab464a8fd3a7983de617dc6",
+      "runtimeFolder": "Interface/AddOns/unrealMap_World_zhCN/World/Dustwallow",
+      "files": 38
+    },
+    {
+      "mapName": "Dustwallow",
+      "englishAsset": "world.dustwallow.unexplored",
+      "master": "C:/Developement/unrealMap_data/#Maps/#Chinese/zones_unexplored/Dustwallow.png",
+      "masterSha256": "180033537ed67e14c78e2e1a394aaac3fc6219a7d2412d958fad706cf03be48c",
+      "runtimeFolder": "Interface/AddOns/unrealMap_World_zhCN/World_Unexplored/Dustwallow",
+      "files": 12
+    },
+    {
+      "mapName": "EasternPlaguelands",
+      "englishAsset": "world.easternplaguelands.exploration",
+      "master": "C:/Developement/unrealMap_data/#Maps/#Chinese/zones/Eastern_Plaguelands.png",
+      "masterSha256": "d5314b80ade7c3719503af0f093c6f2523d13a0d1bb1239e4cd3602899759641",
+      "runtimeFolder": "Interface/AddOns/unrealMap_World_zhCN/World/EasternPlaguelands",
+      "files": 52
+    },
+    {
+      "mapName": "Elwynn",
+      "englishAsset": "world.elwynn.exploration",
+      "master": "C:/Developement/unrealMap_data/#Maps/#Chinese/zones/elwynn.png",
+      "masterSha256": "9afb7a38bf94b232a4ebcdc8fa33c523ce9cad4be9b73137289645787af7f478",
+      "runtimeFolder": "Interface/AddOns/unrealMap_World_zhCN/World/Elwynn",
+      "files": 43
+    },
+    {
+      "mapName": "Elwynn",
+      "englishAsset": "world.elwynn.unexplored",
+      "master": "C:/Developement/unrealMap_data/#Maps/#Chinese/zones_unexplored/Elwynn.png",
+      "masterSha256": "795ac38e5a6a86687fa8b010f49c382b62260fc63e59f238bd1e782a3e46e7dc",
+      "runtimeFolder": "Interface/AddOns/unrealMap_World_zhCN/World_Unexplored/Elwynn",
+      "files": 12
+    },
+    {
+      "mapName": "Felwood",
+      "englishAsset": "world.felwood.exploration",
+      "master": "C:/Developement/unrealMap_data/#Maps/#Chinese/zones/felwood.png",
+      "masterSha256": "a9545cbed6527f81b5df93f73a6b42651716f9caa1c53e3320252b9a2e826cfa",
+      "runtimeFolder": "Interface/AddOns/unrealMap_World_zhCN/World/Felwood",
+      "files": 37
+    },
+    {
+      "mapName": "Feralas",
+      "englishAsset": "world.feralas.exploration",
+      "master": "C:/Developement/unrealMap_data/#Maps/#Chinese/zones/Feralas.png",
+      "masterSha256": "7adbadfa706943326ee491392318eb8da5357003db81f1adbe3d644ad4f6eae5",
+      "runtimeFolder": "Interface/AddOns/unrealMap_World_zhCN/World/Feralas",
+      "files": 44
+    },
+    {
+      "mapName": "Feralas",
+      "englishAsset": "world.feralas.unexplored",
+      "master": "C:/Developement/unrealMap_data/#Maps/#Chinese/zones_unexplored/Feralas.png",
+      "masterSha256": "e5404bc6aba4bbbe31c5c67fcf72416bc27c2180ecc5b6cd100c5591873572a0",
+      "runtimeFolder": "Interface/AddOns/unrealMap_World_zhCN/World_Unexplored/Feralas",
+      "files": 12
+    },
+    {
+      "mapName": "Hilsbrad",
+      "englishAsset": "world.hilsbrad.exploration",
+      "master": "C:/Developement/unrealMap_data/#Maps/#Chinese/zones/Hillsbrad.png",
+      "masterSha256": "ad02fe178662c25d8543a7b829ad714e56b41790299aaa17ca3ca09af301700c",
+      "runtimeFolder": "Interface/AddOns/unrealMap_World_zhCN/World/Hilsbrad",
+      "files": 49
+    },
+    {
+      "mapName": "Hinterlands",
+      "englishAsset": "world.hinterlands.exploration",
+      "master": "C:/Developement/unrealMap_data/#Maps/#Chinese/zones/Hinterlands.png",
+      "masterSha256": "db939f863c0fef021464a42559fe8371c55cf856e62aac771480074e6ca3bba0",
+      "runtimeFolder": "Interface/AddOns/unrealMap_World_zhCN/World/Hinterlands",
+      "files": 45
+    },
+    {
+      "mapName": "Ironforge",
+      "englishAsset": "world.ironforge.base",
+      "master": "C:/Developement/unrealMap_data/#Maps/#Chinese/Capitals/ironforge.png",
+      "masterSha256": "07476d9e45824184ef888693872620b2421fdaf0deedddc5e9c5adad6f37b7c7",
+      "runtimeFolder": "Interface/AddOns/unrealMap_World_zhCN/Capitals/Ironforge",
+      "files": 12
+    },
+    {
+      "mapName": "Kalimdor",
+      "englishAsset": "world.kalimdor.base",
+      "master": "C:/Developement/unrealMap_data/#Maps/#Chinese/Kalimdor.png",
+      "masterSha256": "205528391653bfd783617670a8ff86725dc7f6f4b38bbcdb7a901591876f0914",
+      "runtimeFolder": "Interface/AddOns/unrealMap_World_zhCN/Continents/Kalimdor",
+      "files": 12
+    },
+    {
+      "mapName": "LochModan",
+      "englishAsset": "world.lochmodan.exploration",
+      "master": "C:/Developement/unrealMap_data/#Maps/#Chinese/zones/LochModan.png",
+      "masterSha256": "972fc6619c0d826ea1a5e00f558d1de78c8f58aef77225170f78e99d737c51e2",
+      "runtimeFolder": "Interface/AddOns/unrealMap_World_zhCN/World/LochModan",
+      "files": 51
+    },
+    {
+      "mapName": "Moonglade",
+      "englishAsset": "world.moonglade.exploration",
+      "master": "C:/Developement/unrealMap_data/#Maps/#Chinese/zones/Moonglade.png",
+      "masterSha256": "c3347f6bee2d30248e5fb472b79df4ef27b5d49030015a964f8f8149c89b5595",
+      "runtimeFolder": "Interface/AddOns/unrealMap_World_zhCN/World/Moonglade",
+      "files": 31
+    },
+    {
+      "mapName": "Mulgore",
+      "englishAsset": "world.mulgore.exploration",
+      "master": "C:/Developement/unrealMap_data/#Maps/#Chinese/zones/mulgore.png",
+      "masterSha256": "5686a7f6f87c5e26d7a8fb9b325bbf4b30e59e3f675d08ab8a8cc31268953034",
+      "runtimeFolder": "Interface/AddOns/unrealMap_World_zhCN/World/Mulgore",
+      "files": 41
+    },
+    {
+      "mapName": "Mulgore",
+      "englishAsset": "world.mulgore.unexplored",
+      "master": "C:/Developement/unrealMap_data/#Maps/#Chinese/zones_unexplored/Mulgore.png",
+      "masterSha256": "bb2bc28a7fedbbb471cb503c0a943bfb94ca90660e162713447de80f803192ad",
+      "runtimeFolder": "Interface/AddOns/unrealMap_World_zhCN/World_Unexplored/Mulgore",
+      "files": 12
+    },
+    {
+      "mapName": "Ogrimmar",
+      "englishAsset": "world.ogrimmar.base",
+      "master": "C:/Developement/unrealMap_data/#Maps/#Chinese/Capitals/Orgrimmar.png",
+      "masterSha256": "3cf704eb4c2c72d4c4b01c854bcbc9ba648995d0952c629053f6f6442101fead",
+      "runtimeFolder": "Interface/AddOns/unrealMap_World_zhCN/Capitals/Ogrimmar",
+      "files": 12
+    },
+    {
+      "mapName": "Redridge",
+      "englishAsset": "world.redridge.exploration",
+      "master": "C:/Developement/unrealMap_data/#Maps/#Chinese/zones/redbridge.png",
+      "masterSha256": "3e58e81bc814857065ff40d674fc17791929e1632a440dadb14b1c2e6aa56ca0",
+      "runtimeFolder": "Interface/AddOns/unrealMap_World_zhCN/World/Redridge",
+      "files": 54
+    },
+    {
+      "mapName": "SearingGorge",
+      "englishAsset": "world.searinggorge.exploration",
+      "master": "C:/Developement/unrealMap_data/#Maps/#Chinese/zones/SearingGorge.png",
+      "masterSha256": "3033804cc8dde395276ee627685cfa9fe57ddb93a668e2486a643f4b8bb5fcb5",
+      "runtimeFolder": "Interface/AddOns/unrealMap_World_zhCN/World/SearingGorge",
+      "files": 47
+    },
+    {
+      "mapName": "Silithus",
+      "englishAsset": "world.silithus.exploration",
+      "master": "C:/Developement/unrealMap_data/#Maps/#Chinese/zones/Silithus.png",
+      "masterSha256": "470d690633b2a7d5a3898477db641073d6862c7131aef95866eeeab3f1f6570e",
+      "runtimeFolder": "Interface/AddOns/unrealMap_World_zhCN/World/Silithus",
+      "files": 49
+    },
+    {
+      "mapName": "Silverpine",
+      "englishAsset": "world.silverpine.exploration",
+      "master": "C:/Developement/unrealMap_data/#Maps/#Chinese/zones/silverpine.png",
+      "masterSha256": "6ce74dd6f6f44c9dabd34715704d9d03582178c3d098da48a98be0c384dbd43f",
+      "runtimeFolder": "Interface/AddOns/unrealMap_World_zhCN/World/Silverpine",
+      "files": 40
+    },
+    {
+      "mapName": "Silverpine",
+      "englishAsset": "world.silverpine.unexplored",
+      "master": "C:/Developement/unrealMap_data/#Maps/#Chinese/zones_unexplored/Silverpine.png",
+      "masterSha256": "dfa933051ce8d0160c35e6685d1a7fd492a3510f9f522b778d4822a4ecfb28e8",
+      "runtimeFolder": "Interface/AddOns/unrealMap_World_zhCN/World_Unexplored/Silverpine",
+      "files": 12
+    },
+    {
+      "mapName": "StonetalonMountains",
+      "englishAsset": "world.stonetalonmountains.exploration",
+      "master": "C:/Developement/unrealMap_data/#Maps/#Chinese/zones/Stonetalon_Mountains.png",
+      "masterSha256": "c948483b7b322124fb7c3866e813dbf4b9f175179fa63721ee68109f77d2303d",
+      "runtimeFolder": "Interface/AddOns/unrealMap_World_zhCN/World/StonetalonMountains",
+      "files": 44
+    },
+    {
+      "mapName": "Stormwind",
+      "englishAsset": "world.stormwind.base",
+      "master": "C:/Developement/unrealMap_data/#Maps/#Chinese/Capitals/Stormwind.png",
+      "masterSha256": "fb3f0cc55be3c309628a0405a55b3e3f2f7cac557131f9cfbfaee0f2e3e2cbc6",
+      "runtimeFolder": "Interface/AddOns/unrealMap_World_zhCN/Capitals/Stormwind",
+      "files": 12
+    },
+    {
+      "mapName": "Stranglethorn",
+      "englishAsset": "world.stranglethorn.exploration",
+      "master": "C:/Developement/unrealMap_data/#Maps/#Chinese/zones/Stranglethorn.png",
+      "masterSha256": "bf0c302123459e7db74d3380a3f13638deb6afa13955a52ccbd50fba540e5529",
+      "runtimeFolder": "Interface/AddOns/unrealMap_World_zhCN/World/Stranglethorn",
+      "files": 52
+    },
+    {
+      "mapName": "SwampOfSorrows",
+      "englishAsset": "world.swampofsorrows.exploration",
+      "master": "C:/Developement/unrealMap_data/#Maps/#Chinese/zones/swamp_of_sorrows.png",
+      "masterSha256": "b73017ad0914cb45d6c643c2fc1435f4bd343aea87ba5471b41365a68b18a5db",
+      "runtimeFolder": "Interface/AddOns/unrealMap_World_zhCN/World/SwampOfSorrows",
+      "files": 52
+    },
+    {
+      "mapName": "Tanaris",
+      "englishAsset": "world.tanaris.exploration",
+      "master": "C:/Developement/unrealMap_data/#Maps/#Chinese/zones/Tanaris.png",
+      "masterSha256": "87521a5dc668e406a2e97016fff9866c6106c7c04a51a205f5ed8a9f2192e882",
+      "runtimeFolder": "Interface/AddOns/unrealMap_World_zhCN/World/Tanaris",
+      "files": 45
+    },
+    {
+      "mapName": "Teldrassil",
+      "englishAsset": "world.teldrassil.exploration",
+      "master": "C:/Developement/unrealMap_data/#Maps/#Chinese/zones/Teldrassil.png",
+      "masterSha256": "b0140dac50cade0a3bcdf6975a095de636c0f76b06511387c35da41e8ec67b98",
+      "runtimeFolder": "Interface/AddOns/unrealMap_World_zhCN/World/Teldrassil",
+      "files": 37
+    },
+    {
+      "mapName": "ThousandNeedles",
+      "englishAsset": "world.thousandneedles.exploration",
+      "master": "C:/Developement/unrealMap_data/#Maps/#Chinese/zones/Thousandneedles.png",
+      "masterSha256": "552c689b5ba8ff1a31acebea94ae84ba7637670cd1dd52c0ba71ce2251a185bd",
+      "runtimeFolder": "Interface/AddOns/unrealMap_World_zhCN/World/ThousandNeedles",
+      "files": 40
+    },
+    {
+      "mapName": "ThousandNeedles",
+      "englishAsset": "world.thousandneedles.unexplored",
+      "master": "C:/Developement/unrealMap_data/#Maps/#Chinese/zones_unexplored/ThousandNeedles.png",
+      "masterSha256": "72ee49313d7a2e3e4c803725670dec5cf1bf23855b7e1fcd4bfabde01aa24e49",
+      "runtimeFolder": "Interface/AddOns/unrealMap_World_zhCN/World_Unexplored/ThousandNeedles",
+      "files": 12
+    },
+    {
+      "mapName": "ThunderBluff",
+      "englishAsset": "world.thunderbluff.base",
+      "master": "C:/Developement/unrealMap_data/#Maps/#Chinese/Capitals/Thunder_Bluff.png",
+      "masterSha256": "573cfad27b0e0f9358bdeebd8c7a44c8c0a2def2f047cb6a4d2d5ad3000e6a1c",
+      "runtimeFolder": "Interface/AddOns/unrealMap_World_zhCN/Capitals/ThunderBluff",
+      "files": 12
+    },
+    {
+      "mapName": "Tirisfal",
+      "englishAsset": "world.tirisfal.exploration",
+      "master": "C:/Developement/unrealMap_data/#Maps/#Chinese/zones/Tirisfal.png",
+      "masterSha256": "185edc71da2206680098f779c4121beb528365ef36fb507a5ac9ff32f46fd005",
+      "runtimeFolder": "Interface/AddOns/unrealMap_World_zhCN/World/Tirisfal",
+      "files": 43
+    },
+    {
+      "mapName": "Tirisfal",
+      "englishAsset": "world.tirisfal.unexplored",
+      "master": "C:/Developement/unrealMap_data/#Maps/#Chinese/zones_unexplored/Tirisfal.png",
+      "masterSha256": "273fa0e107985273be9604e51a2087fb836106b5836b14fe75dcf747639726cc",
+      "runtimeFolder": "Interface/AddOns/unrealMap_World_zhCN/World_Unexplored/Tirisfal",
+      "files": 12
+    },
+    {
+      "mapName": "Undercity",
+      "englishAsset": "world.undercity.base",
+      "master": "C:/Developement/unrealMap_data/#Maps/#Chinese/Capitals/Undercity.png",
+      "masterSha256": "a6bf6bdff68dba08eac8450f412faf30ddc3a7d1bca1d15a625ff243254cce6a",
+      "runtimeFolder": "Interface/AddOns/unrealMap_World_zhCN/Capitals/Undercity",
+      "files": 12
+    },
+    {
+      "mapName": "UngoroCrater",
+      "englishAsset": "world.ungorocrater.exploration",
+      "master": "C:/Developement/unrealMap_data/#Maps/#Chinese/zones/UngoroCrater.png",
+      "masterSha256": "2060f94d238b408e6fc30d1e2690e77a75a1d7c5ee16f2ec30428242544cf5d0",
+      "runtimeFolder": "Interface/AddOns/unrealMap_World_zhCN/World/UngoroCrater",
+      "files": 55
+    },
+    {
+      "mapName": "WarsongGulch",
+      "englishAsset": "world.warsonggulch.base",
+      "master": "C:/Developement/unrealMap_data/#Maps/#Chinese/Battlegrounds/WarsongGulch.png",
+      "masterSha256": "37bcf521d8b5f775dbbaee02e3d797e3831883a3e3a9f61ed98548075cf2311e",
+      "runtimeFolder": "Interface/AddOns/unrealMap_World_zhCN/Battlegrounds/WarsongGulch",
+      "files": 12
+    },
+    {
+      "mapName": "WesternPlaguelands",
+      "englishAsset": "world.westernplaguelands.exploration",
+      "master": "C:/Developement/unrealMap_data/#Maps/#Chinese/zones/WesternPlaguelands.png",
+      "masterSha256": "c61d0563e68722f7734c413cd4bc5063d58cb132796b4a195c4c4cc642199db1",
+      "runtimeFolder": "Interface/AddOns/unrealMap_World_zhCN/World/WesternPlaguelands",
+      "files": 47
+    },
+    {
+      "mapName": "Westfall",
+      "englishAsset": "world.westfall.exploration",
+      "master": "C:/Developement/unrealMap_data/#Maps/#Chinese/zones/Westfall.png",
+      "masterSha256": "fe957b7ec120def8c1bc5846530dd65d13ff8a6ad18b034d49b45eeb79b9b4be",
+      "runtimeFolder": "Interface/AddOns/unrealMap_World_zhCN/World/Westfall",
+      "files": 42
+    },
+    {
+      "mapName": "Westfall",
+      "englishAsset": "world.westfall.unexplored",
+      "master": "C:/Developement/unrealMap_data/#Maps/#Chinese/zones_unexplored/Westfall.png",
+      "masterSha256": "90631c938d09c1d2ff163a03184711116cffa3236a6b7c0600f86da05c26301f",
+      "runtimeFolder": "Interface/AddOns/unrealMap_World_zhCN/World_Unexplored/Westfall",
+      "files": 12
+    },
+    {
+      "mapName": "Wetlands",
+      "englishAsset": "world.wetlands.exploration",
+      "master": "C:/Developement/unrealMap_data/#Maps/#Chinese/zones/Wetlands.png",
+      "masterSha256": "4bda3c25d76b258378dd3ca301035aa15a6a126f3a00cfd7d2dff8656b87bb59",
+      "runtimeFolder": "Interface/AddOns/unrealMap_World_zhCN/World/Wetlands",
+      "files": 44
+    },
+    {
+      "mapName": "Winterspring",
+      "englishAsset": "world.winterspring.exploration",
+      "master": "C:/Developement/unrealMap_data/#Maps/#Chinese/zones/Winterspring.png",
+      "masterSha256": "13c2a80fa7d8560c0285491243b261c275bca5eea553173f39f508bf09abf7ca",
+      "runtimeFolder": "Interface/AddOns/unrealMap_World_zhCN/World/Winterspring",
+      "files": 38
+    },
+    {
+      "mapName": "World",
+      "englishAsset": "world.world.base",
+      "master": "C:/Developement/unrealMap_data/#Maps/#Chinese/world.png",
+      "masterSha256": "150efebb596fb2faf5ba00b0544e6130ebbceae9f5b64c015ec3c5744ed7e157",
+      "runtimeFolder": "Interface/AddOns/unrealMap_World_zhCN/Continents/World",
+      "files": 12
+    }
+  ]
+}
