@@ -1,51 +1,69 @@
 --[[
 unrealMap / SupportPopup.lua
 
-A support reminder shown a few seconds after the UI loads. Two answers:
+A support reminder shown a few seconds after the UI loads, when it is unrealMap's
+turn: one Unreal addon a login (libs/UnrealSettings/Like.lua). Two answers:
 "I already liked it" stops it for good (account-wide); "OK, I will add a like"
-only closes it until the next login. Its art is UnrealUI's Modern WoW popup set,
+opens the addon's page and closes it until the next login. Its art is UnrealUI's Modern WoW popup set,
 imported under Media/Textures/UI (provenance in assets/manifest.json). Every
 region is created on first show only, so a dismissed popup costs one timer
 frame for a few seconds and no texture.
 
-While the required unrealMap_World pack is missing, the same popup explains
+While the required unrealMap_World pack (or its Chinese edition) is missing, the same popup explains
 how to install the data packs instead. That notice has one Close button
 and ignores the support dismissal: it returns every login until the pack is
 installed, because no map is shown in HD without it.
 
-On the mobile client the text renders larger and wraps further, so the popup
-is wider and taller and stacks its two buttons.
+Both look like UnrealUI's own windows: the addon's emblem, its name and a line on
+a band of its colour, then the texts beside an icon, then the buttons. On the
+mobile client the text renders larger and wraps further, so the popup is wider
+and stacks its two buttons. "/umap like" shows the reminder at any time.
 ]]
 
+-- Seconds after the first frame, a long one of the loading counting for FRAME: the turns
+-- are known before anyone decides.
+local JOIN_DELAY = 3
 local SHOW_DELAY = 6
+local FRAME = 0.5
 local DISMISSED_KEY = "supportPopupDismissed"
+local TURN_KEY, TURN_AT_KEY = "supportPopupTurn", "supportPopupAt"
+local TURN_ID = "unrealmap"
 local REQUIRED_PACK = "unrealMap_World"
+local CHINESE_PACK = "unrealMap_World_zhCN" -- holds the same maps
 local OPTIONAL_PACKS = { "unrealMap_Unexplored", "unrealMap_Instances" }
 
 local MEDIA = "Interface\\AddOns\\unrealMap\\Media\\Textures\\UI\\"
+local ARROW = "Interface\\AddOns\\unrealMap\\libs\\UnrealSettings\\media\\unrealsettings-arrow"
+local PAGE = "https://emberveil.org/wiki/addons/unrealmap"
 local PLAIN_TEXTURE = "Interface\\Buttons\\WHITE8X8"
 
-local WIDTH = 368
-local HEIGHT = 148
-local PACK_HEIGHT = 196
-local TEXT_WIDTH = 312
-local BUTTON_WIDTH = 132
 local BUTTON_HEIGHT = 30
-local BUTTON_BOTTOM = 16
-local THANKS_GAP = 6
--- UnrealUI M.modernWow.corpsePopupButton: the two-button row geometry.
-local SIDE_INSET = 18
-local PAIR_GAP = 19
--- Mobile layout.
-local MOBILE = {
-  width = 420,
-  height = 230,
-  textTop = 58,
-  packHeight = 280,
-  textWidth = 372,
-  buttonWidth = 300,
-  buttonGap = 8,
+-- The popup, from its top: a band of 88, 16, the blocks (8 apart), 16, the
+-- buttons, 16. Its height follows from its texts. The icon's middle is at 52,
+-- as the emblem's; every text starts at 92.
+local DESKTOP = {
+  width = 368, textRight = 16,
+  title = -38, subtitle = -60,
+  line = 16,       -- one line of text
+  iconRow = 52,    -- the least height of the block with the icon
+  buttonHeight = 34, buttonWidth = 164, oneButton = 200,
+  close = 20,      -- the corner X
 }
+local MOBILE = {
+  width = 420, textRight = 16,
+  title = -35, subtitle = -62,
+  line = 22,
+  iconRow = 52,
+  buttonHeight = 40, buttonWidth = 388, oneButton = 388, stacked = true,
+  close = 36,
+}
+local BAND = { height = 88, inset = 8, tint = { 0.55, 0.36, 0.10 }, rule = { 1.00, 0.77, 0.29 } }
+local EMBLEM = { size = 56, x = 24, y = -20 }
+local ICON = { size = 36, x = 34 }
+local TEXT_X = 92
+local MARGIN = 16
+local BLOCK_GAP = 8
+local IVORY = { 0.886, 0.847, 0.769 }
 
 local TITLE = "|cffffffffUnreal |cfff5ae0aMap|r"
 local ACCENT = "|cfff5ae0a"
@@ -91,7 +109,7 @@ local BUTTON = {
   glowIntensity = 0.8,
 }
 
-local popup
+local supportPopup
 
 -- IsAndroidClient is the only mobile build check the client documents.
 local function IsMobileClient()
@@ -174,7 +192,9 @@ local function RequiredPackMissing()
   local addon = _G["unrealMap"]
   if type(addon) ~= "table" or type(addon.IsPackInstalled) ~= "function" then return false end
   local ok, installed = pcall(addon.IsPackInstalled, REQUIRED_PACK)
-  return ok and not installed
+  if not ok or installed then return false end
+  local okChinese, chinese = pcall(addon.IsPackInstalled, CHINESE_PACK)
+  return not (okChinese and chinese)
 end
 
 local function Accent(text)
@@ -194,6 +214,70 @@ local function Label(parent, template, text)
   if not ok or not label then return nil end
   pcall(label.SetText, label, text)
   return label
+end
+
+-- Breaks `text` between its words: the client's own wrapping cuts them in two.
+-- Text without spaces (Chinese) is left to the client. Returns the line count.
+local function Wrap(label, text, room)
+  local function Width(value)
+    pcall(label.SetText, label, value)
+    local ok, width = pcall(label.GetStringWidth, label)
+    return ok and tonumber(width) or 0
+  end
+  local done, line, count, from = "", "", 1, 1
+  while true do
+    local space = string.find(text, " ", from, true)
+    local word = string.sub(text, from, (space or string.len(text) + 1) - 1)
+    if Width(word) > room then
+      count = math.ceil(Width(text) / room)
+      pcall(label.SetWidth, label, room)
+      return count
+    end
+    local longer = line == "" and word or line .. " " .. word
+    -- A lone "!" stays with its word.
+    if line ~= "" and string.len(word) > 1 and Width(longer) > room then
+      done, line, count = done .. line .. "\n", word, count + 1
+    else
+      line = longer
+    end
+    if not space then break end
+    from = space + 1
+  end
+  pcall(label.SetText, label, done .. line)
+  return count
+end
+
+-- The band with the addon's emblem, its name and `subtitle`.
+local function Header(frame, layout, subtitle)
+  local inside = layout.width - 2 * BAND.inset
+  local tint, gold = BAND.tint, BAND.rule
+  local function Strip(width, height, y, color, left, right)
+    local strip = Texture(frame, "ARTWORK", PLAIN_TEXTURE)
+    if not strip then return end
+    pcall(strip.SetWidth, strip, width)
+    pcall(strip.SetHeight, strip, height)
+    pcall(strip.SetPoint, strip, "TOPLEFT", frame, "TOPLEFT", BAND.inset, y)
+    if not pcall(strip.SetGradientAlpha, strip, "HORIZONTAL",
+        color[1], color[2], color[3], left, color[1], color[2], color[3], right) then
+      pcall(strip.SetVertexColor, strip, color[1], color[2], color[3], (left + right) / 2)
+    end
+  end
+  Strip(inside * 0.85, BAND.height - BAND.inset, -BAND.inset, tint, 0.62, 0)
+  Strip(inside, 1, -BAND.height, gold, 0.6, 0.15)
+
+  local emblem = Texture(frame, "ARTWORK", MEDIA .. "uM_logo")
+  if emblem then
+    pcall(emblem.SetWidth, emblem, EMBLEM.size)
+    pcall(emblem.SetHeight, emblem, EMBLEM.size)
+    pcall(emblem.SetPoint, emblem, "TOPLEFT", frame, "TOPLEFT", EMBLEM.x, EMBLEM.y)
+  end
+  local title = Label(frame, "GameFontNormalLarge", TITLE)
+  if title then pcall(title.SetPoint, title, "LEFT", frame, "TOPLEFT", TEXT_X, layout.title) end
+  local line = Label(frame, "GameFontHighlight", subtitle)
+  if line then
+    pcall(line.SetTextColor, line, IVORY[1], IVORY[2], IVORY[3])
+    pcall(line.SetPoint, line, "LEFT", frame, "TOPLEFT", TEXT_X, layout.subtitle)
+  end
 end
 
 -- fillColor: the panel inside the housing; the popup's own dark fill if nil.
@@ -255,16 +339,17 @@ local function MetalFrame(frame, width, height, fillColor)
   end)
 end
 
-local function RedButton(parent, text, width, onClick, name)
+local function RedButton(parent, text, width, onClick, name, height)
+  height = height or BUTTON_HEIGHT
   local ok, button = pcall(CreateFrame, "Button", name, parent)
   if not ok or not button then return nil end
   local t = BUTTON
   pcall(button.SetWidth, button, width)
-  pcall(button.SetHeight, button, BUTTON_HEIGHT)
+  pcall(button.SetHeight, button, height)
   pcall(button.EnableMouse, button, true)
   pcall(button.RegisterForClicks, button, "LeftButtonUp")
 
-  local scale = BUTTON_HEIGHT / t.cellHeight
+  local scale = height / t.cellHeight
   local left = Texture(button, "BACKGROUND", t.path)
   local middle = Texture(button, "BACKGROUND", t.path)
   local right = Texture(button, "BACKGROUND", t.path)
@@ -306,6 +391,7 @@ local function RedButton(parent, text, width, onClick, name)
   Paint()
 
   local label = Label(button, "GameFontNormal", text)
+  button.unrealMapLabel = label
   if label then
     pcall(label.SetPoint, label, "CENTER", button, "CENTER", 0, 0)
     pcall(label.SetTextColor, label, 1, 1, 1)
@@ -328,40 +414,48 @@ if type(unrealMap) == "table" then
   unrealMap.CreateRedButton = RedButton
 end
 
--- lines: centred paragraphs stacked under the title, each { text, gap }.
--- buttons: { { text, onClick or nil }, ... }, one or two.
-local function Build(height, lines, buttons)
-  local mobile = IsMobileClient()
-  local frameWidth = mobile and MOBILE.width or WIDTH
-  local textWidth = mobile and MOBILE.textWidth or TEXT_WIDTH
-  local ok, frame = pcall(CreateFrame, "Frame", "unrealMapSupportPopup", UIParent)
+-- blocks: { { text, icon or nil, gold }, ... } under the header, one above the other.
+-- buttons: { { text, onClick or nil, arrow }, ... }, one or two; the arrow says that a page opens.
+-- cross: with a close X in the top right corner.
+local function Build(name, subtitle, blocks, buttons, cross)
+  local layout = IsMobileClient() and MOBILE or DESKTOP
+  local ok, frame = pcall(CreateFrame, "Frame", name, UIParent)
   if not ok or not frame then return nil end
+  pcall(frame.Hide, frame)
   pcall(frame.SetFrameStrata, frame, "DIALOG")
-  pcall(frame.SetWidth, frame, frameWidth)
-  pcall(frame.SetHeight, frame, height)
+  pcall(frame.SetWidth, frame, layout.width)
   pcall(frame.SetPoint, frame, "CENTER", UIParent, "CENTER", 0, 0)
   pcall(frame.EnableMouse, frame, true)
-  MetalFrame(frame, frameWidth, height)
+  Header(frame, layout, subtitle)
 
-  local title = Label(frame, "GameFontNormalLarge", TITLE)
-  if title then pcall(title.SetPoint, title, "TOP", frame, "TOP", 0, -20) end
-
-  local previous
+  local y = BAND.height + MARGIN
   local i
-  for i = 1, table.getn(lines) do
-    local line = Label(frame, "GameFontHighlight", lines[i][1])
-    if line then
-      pcall(line.SetWidth, line, textWidth)
-      pcall(line.SetJustifyH, line, "CENTER")
-      if previous then
-        pcall(line.SetPoint, line, "TOP", previous, "BOTTOM", 0, -lines[i][2])
-      else
-        pcall(line.SetPoint, line, "TOP", frame, "TOP", 0,
-          mobile and -MOBILE.textTop or -46)
-      end
-      previous = line
+  for i = 1, table.getn(blocks) do
+    local spec = blocks[i]
+    local height = layout.line
+    local label = Label(frame, spec[3] and "GameFontNormal" or "GameFontHighlight", "")
+    if label then
+      pcall(label.SetJustifyH, label, "LEFT")
+      if not spec[3] then pcall(label.SetTextColor, label, IVORY[1], IVORY[2], IVORY[3]) end
+      height = layout.line * Wrap(label, spec[1], layout.width - TEXT_X - layout.textRight)
     end
+    if spec[2] and height < layout.iconRow then height = layout.iconRow end
+    local middle = -(y + height / 2)
+    if label then pcall(label.SetPoint, label, "LEFT", frame, "TOPLEFT", TEXT_X, middle) end
+    local icon = spec[2] and Texture(frame, "ARTWORK", MEDIA .. spec[2])
+    if icon then
+      pcall(icon.SetWidth, icon, ICON.size)
+      pcall(icon.SetHeight, icon, ICON.size)
+      pcall(icon.SetPoint, icon, "LEFT", frame, "TOPLEFT", ICON.x, middle)
+    end
+    y = y + height + BLOCK_GAP
   end
+
+  local count = table.getn(buttons)
+  local rows = layout.stacked and count or 1
+  local height = y - BLOCK_GAP + MARGIN + rows * (layout.buttonHeight + BLOCK_GAP) - BLOCK_GAP + MARGIN
+  pcall(frame.SetHeight, frame, height)
+  MetalFrame(frame, layout.width, height)
 
   -- Child frames are shown and hidden explicitly; this client does not
   -- reliably carry parent visibility to them (rendering.parent_alpha_not_propagated).
@@ -373,75 +467,115 @@ local function Build(height, lines, buttons)
     stack.Layout()
   end
 
-  -- buttons: one centred, or two side by side (stacked on mobile, first on
-  -- top); each closes before its onClick.
-  local count = table.getn(buttons)
-  local width = BUTTON_WIDTH
-  if mobile then
-    width = MOBILE.buttonWidth
-  elseif count > 1 then
-    width = (WIDTH - 2 * SIDE_INSET - PAIR_GAP) / 2
-  end
+  -- One centred, or two side by side (stacked on mobile, first on top); each
+  -- closes before its onClick.
+  local width = count == 1 and layout.oneButton or layout.buttonWidth
   for i = 1, count do
     local spec = buttons[i]
     local button = RedButton(frame, spec[1], width, function()
       Close()
       if spec[2] then spec[2]() end
-    end)
+    end, nil, layout.buttonHeight)
     if not button then return nil end
-    if mobile or count == 1 then
-      local y = BUTTON_BOTTOM + (count - i) * (BUTTON_HEIGHT + MOBILE.buttonGap)
+    local arrow = spec[3] and Texture(button, "OVERLAY", ARROW)
+    if arrow then
+      pcall(arrow.SetWidth, arrow, 16)
+      pcall(arrow.SetHeight, arrow, 16)
+      pcall(arrow.SetPoint, arrow, "RIGHT", button, "RIGHT", -8, 0)
+      pcall(button.unrealMapLabel.SetPoint, button.unrealMapLabel, "CENTER", button, "CENTER", -8, 0)
+    end
+    if layout.stacked or count == 1 then
+      local y = MARGIN + (count - i) * (layout.buttonHeight + BLOCK_GAP)
       pcall(button.SetPoint, button, "BOTTOM", frame, "BOTTOM", 0, y)
-    elseif i == 1 then
-      pcall(button.SetPoint, button, "BOTTOMRIGHT", frame, "BOTTOM", -PAIR_GAP / 2, BUTTON_BOTTOM)
     else
-      pcall(button.SetPoint, button, "BOTTOMLEFT", frame, "BOTTOM", PAIR_GAP / 2, BUTTON_BOTTOM)
+      local side = i == 1 and "LEFT" or "RIGHT"
+      pcall(button.SetPoint, button, "BOTTOM" .. side, frame, "BOTTOM" .. side,
+        i == 1 and MARGIN or -MARGIN, MARGIN)
     end
     table.insert(parts, button)
+  end
+  if cross then
+    table.insert(parts, UnrealSettings.draw.CloseButton(frame, name .. "Close", layout.close, Close))
   end
   frame.parts = parts
   return frame
 end
 
+-- An addon cannot like by itself: its page opens in the browser, where the player
+-- presses the heart.
+local function OpenPage()
+  if type(LaunchURL) == "function" then pcall(LaunchURL, PAGE) end
+end
+
 local function BuildSupport()
-  return Build(IsMobileClient() and MOBILE.height or HEIGHT, {
-    { L("POPUP_QUESTION"), 0 },
-    { L("POPUP_MESSAGE"), 0 },
-    { L("POPUP_THANKS"), THANKS_GAP },
+  return Build("unrealMapSupportPopup", L("POPUP_QUESTION"), {
+    { L("POPUP_MESSAGE"), "unrealmap-popup-like" },
+    { L("POPUP_THANKS"), nil, true },
   }, {
     { L("POPUP_ALREADY_LIKED"), SetDismissed },
-    { L("POPUP_WILL_LIKE") },
-  })
+    { L("POPUP_WILL_LIKE"), OpenPage, true },
+  }, true) -- the X is no answer: asked again at a later login
 end
 
 local function BuildPackNotice()
-  return Build(IsMobileClient() and MOBILE.packHeight or PACK_HEIGHT, {
-    { L("POPUP_PACK_REQUIRED"), 0 },
-    { L("POPUP_PACK_MESSAGE", Accent(REQUIRED_PACK)), THANKS_GAP },
-    { L("POPUP_PACK_OPTIONAL", Accent(OPTIONAL_PACKS[1]), Accent(OPTIONAL_PACKS[2])), THANKS_GAP },
+  return Build("unrealMapPackPopup", L("POPUP_PACK_REQUIRED"), {
+    { L("POPUP_PACK_MESSAGE", Accent(REQUIRED_PACK), Accent(CHINESE_PACK)), "unrealmap-pack-notice" },
+    { L("POPUP_PACK_OPTIONAL", Accent(OPTIONAL_PACKS[1]), Accent(OPTIONAL_PACKS[2])) },
   }, { { L("COMMON_CLOSE") } })
 end
 
-local timer = CreateFrame("Frame", "unrealMapSupportPopupTimer", UIParent)
-local started, fired
-timer:SetScript("OnUpdate", function()
-  if fired then return end
-  local now = type(GetTime) == "function" and GetTime() or 0
-  if not started then started = now end
-  if now - started < SHOW_DELAY then return end
-  fired = true
-  timer:SetScript("OnUpdate", nil)
-  timer:Hide()
-  if RequiredPackMissing() then
-    popup = popup or BuildPackNotice()
-  else
-    if Dismissed() then return end
-    popup = popup or BuildSupport()
-  end
+local function Open(popup)
   if not popup then return end
   stack.Register(popup)
   pcall(popup.Show, popup)
   local i
   for i = 1, table.getn(popup.parts) do pcall(popup.parts[i].Show, popup.parts[i]) end
   stack.Layout()
+end
+
+local function OpenSupport()
+  supportPopup = supportPopup or BuildSupport()
+  Open(supportPopup)
+end
+
+-- "/umap like" (Settings.lua): even once dismissed.
+if type(unrealMap) == "table" then unrealMap.ShowSupportPopup = OpenSupport end
+
+local function JoinTurn(asks)
+  local shared, db = UnrealSettings, _G["unrealMapDB"]
+  if type(shared) ~= "table" or not shared.JoinLikeTurn then return end
+  if type(db) ~= "table" then db = {} end
+  shared.JoinLikeTurn(TURN_ID, db[TURN_KEY], db[TURN_AT_KEY], asks)
+end
+
+-- Whether the reminder shows at this login, which is then saved.
+local function TakeTurn()
+  local shared = UnrealSettings
+  if type(shared) ~= "table" or not shared.IsLikeTurn then return true end
+  if not shared.IsLikeTurn(TURN_ID) then return false end
+  if type(unrealMapDB) ~= "table" then unrealMapDB = {} end
+  unrealMapDB[TURN_KEY], unrealMapDB[TURN_AT_KEY] = shared.TakeLikeTurn()
+  return true
+end
+
+local timer = CreateFrame("Frame", "unrealMapSupportPopupTimer", UIParent)
+local waited, last, joined, fired = 0
+timer:SetScript("OnUpdate", function()
+  if fired then return end
+  local now = type(GetTime) == "function" and GetTime() or 0
+  waited = waited + math.min(now - (last or now), FRAME)
+  last = now
+  if waited >= JOIN_DELAY and not joined then
+    joined = true
+    JoinTurn(not Dismissed() and not RequiredPackMissing())
+  end
+  if waited < SHOW_DELAY then return end
+  fired = true
+  timer:SetScript("OnUpdate", nil)
+  timer:Hide()
+  if RequiredPackMissing() then
+    Open(BuildPackNotice())
+  elseif not Dismissed() and TakeTurn() then
+    OpenSupport()
+  end
 end)

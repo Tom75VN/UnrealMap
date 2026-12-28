@@ -69,11 +69,12 @@ W.layout = {
   zoomButtonX = 8,
   zoomButtonY = 8,
   zoomButtonGap = 24,
-  -- "Zoom" hint: its RIGHT this far from the canvas TOPRIGHT, on the native
+  -- "Zoom" hint: its LEFT this far from the canvas TOPLEFT, on the native
   -- Zoom Out button's line in the header (21 above the canvas,
-  -- mapblackout.scan.v1).
+  -- mapblackout.scan.v1). At the left end so it does not overlap the
+  -- Filters / Waypoint buttons (user request, 2026-12-15).
   zoomHintIcon = 22,
-  zoomHintX = -8,
+  zoomHintX = 8,
   zoomHintY = 21,
 }
 

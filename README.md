@@ -127,6 +127,7 @@ Each data pack is its own launcher entry.
 | Data pack | Maps | |
 | --- | --- | --- |
 | `unrealMap_World` | Zones, continents, capitals and battlegrounds | Required |
+| `unrealMap_World_zhCN` | The same maps as `unrealMap_World` with Simplified Chinese place names; replaces them while enabled | Instead of, or beside, `unrealMap_World` |
 | `unrealMap_Unexplored` | Themed unexplored zones, shown while fog of war is kept (more zones coming) | Optional |
 | `unrealMap_Instances` | Dungeons and raids | Optional |
 

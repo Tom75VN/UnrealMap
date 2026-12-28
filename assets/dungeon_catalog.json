@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "source": {
-    "root": "D:/Development/unrealUI_data/WorldMap/#Dungeons",
+    "root": "C:/Developement/unrealUI_data/WorldMap/#Dungeons",
     "role": "user-supplied compressed runtime output",
     "provenance": "supplied by the user from the local WorldMap export; custom Turtle WoW folders prefixed turtle_ are excluded",
     "licenseOrPermission": "supplied by the user for this local integration; redistribution rights are not documented"

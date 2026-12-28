@@ -198,6 +198,8 @@ unrealMapLocale = {
   L = L,
   SetLanguage = SetLanguage,
   GetLanguage = function() return active end,
+  -- The player's own choice, nil while it is only the default.
+  ChosenLanguage = function() if active ~= FirstRunLanguage() then return active end end,
   GetLanguages = function() return languages end,
   GetLanguageLabel = function(code)
     local entry = languageByCode[code or active]

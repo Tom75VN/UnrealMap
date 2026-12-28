@@ -9,7 +9,7 @@
     "sourceImage": "https://barrens.chat/images/maps/fullres/wow_classic_high_resolution_world_terrain_map_azeroth.png",
     "permission": "Author permits non-commercial use with attribution and a link to Barrens Chat; see source page.",
     "suppliedBy": "User-provided local download",
-    "localRoot": "D:/Development/unrealMap_data/highresterrainmaps (1)",
+    "localRoot": "C:/Developement/unrealMap_data/highresterrainmaps (1)",
     "sourceSha256": "31E3F30F8287CD85230A39B8CD4242DB8C840B70CF793D02C828EDFA93FA2A7C",
     "classicVisualCheck": "PASS: the source has pre-harbor Stormwind; the different ZIP-bundled composite with Stormwind Harbor is excluded"
   },

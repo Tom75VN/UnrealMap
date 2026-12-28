@@ -2,7 +2,7 @@
 ## Title: |cffffffffUnreal |cfff5ae0aMap
 ## Notes: High-definition map texture replacement, with an optional fog-of-war reveal.
 ## Author: Thomas
-## Version: 1.1.7
+## Version: 1.2.0
 ## SavedVariables: unrealMapDB
 
 Locale.lua
@@ -19,5 +19,14 @@ MapZoomBench.lua
 MapTerrain.lua
 MapMobile.lua
 MapMenu.lua
+libs\UnrealSettings\Widgets.lua
+libs\UnrealSettings\Window.lua
+libs\UnrealSettings\Like.lua
+libs\UnrealSettings\Update.lua
+libs\UnrealSettings\TouchKit.lua
+libs\UnrealSettings\Touch.lua
+SettingsTouch.lua
+SettingsSiblings.lua
 Settings.lua
 SupportPopup.lua
+UpdateNotice.lua

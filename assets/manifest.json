@@ -2,10 +2,11 @@
   "schemaVersion": 1,
   "project": "unrealMap",
   "supplementalManifests": [
-    "assets/terrain_atlas_manifest.json"
+    "assets/terrain_atlas_manifest.json",
+    "assets/chinese_pack_manifest.json"
   ],
   "provenance": {
-    "source": "User-supplied explored full-map PNG masters under D:/Development/unrealMap_data/#Maps and unexplored masters under D:/Development/unrealMap_data/#Maps/zones_unexplored; native sprites used only for geometry, reveal alpha, and declared active-zone fog fallback",
+    "source": "User-supplied explored full-map PNG masters under C:/Developement/unrealMap_data/#Maps and unexplored masters under C:/Developement/unrealMap_data/#Maps/zones_unexplored; native sprites used only for geometry, reveal alpha, and declared active-zone fog fallback",
     "authorOrOwner": "Not supplied",
     "licenseOrPermission": "Not supplied; local validation only until redistribution rights are documented",
     "sourceLocation": "Per-asset roots recorded below"
@@ -28,7 +29,7 @@
         "order": "row-major"
       },
       "master": {
-        "root": "D:/Development/unrealMap_data/#Maps/Battlegrounds",
+        "root": "C:/Developement/unrealMap_data/#Maps/Battlegrounds",
         "file": "alteracvalley.png",
         "width": 2004,
         "height": 1336,
@@ -38,7 +39,7 @@
         "role": "source master; stored outside the packaged addon",
         "detailScale": "2x native runtime resolution",
         "style": "user-supplied repainted battleground artwork",
-        "provenance": "user-supplied from D:/Development/unrealMap_data/#Maps/Battlegrounds; author and license not supplied",
+        "provenance": "user-supplied from C:/Developement/unrealMap_data/#Maps/Battlegrounds; author and license not supplied",
         "licenseOrPermission": "supplied by the user for this local integration; redistribution rights not documented",
         "warpOutputToMaster": [
           [
@@ -136,7 +137,7 @@
         "order": "row-major"
       },
       "master": {
-        "root": "D:/Development/unrealMap_data/#Maps/Battlegrounds",
+        "root": "C:/Developement/unrealMap_data/#Maps/Battlegrounds",
         "file": "ArathiBasin.png",
         "width": 2004,
         "height": 1336,
@@ -146,7 +147,7 @@
         "role": "source master; stored outside the packaged addon",
         "detailScale": "2x native runtime resolution",
         "style": "user-supplied repainted battleground artwork",
-        "provenance": "user-supplied from D:/Development/unrealMap_data/#Maps/Battlegrounds; author and license not supplied",
+        "provenance": "user-supplied from C:/Developement/unrealMap_data/#Maps/Battlegrounds; author and license not supplied",
         "licenseOrPermission": "supplied by the user for this local integration; redistribution rights not documented",
         "warpOutputToMaster": [
           [
@@ -197,7 +198,7 @@
         "order": "row-major"
       },
       "master": {
-        "root": "D:/Development/unrealMap_data/#Maps/Battlegrounds",
+        "root": "C:/Developement/unrealMap_data/#Maps/Battlegrounds",
         "file": "WarsongGulch.png",
         "width": 2004,
         "height": 1336,
@@ -207,7 +208,7 @@
         "role": "source master; stored outside the packaged addon",
         "detailScale": "2x native runtime resolution",
         "style": "user-supplied repainted battleground artwork",
-        "provenance": "user-supplied from D:/Development/unrealMap_data/#Maps/Battlegrounds; author and license not supplied",
+        "provenance": "user-supplied from C:/Developement/unrealMap_data/#Maps/Battlegrounds; author and license not supplied",
         "licenseOrPermission": "supplied by the user for this local integration; redistribution rights not documented",
         "warpOutputToMaster": [
           [
@@ -433,7 +434,7 @@
       "master": {
         "file": "Darnassis/Darnassus.png",
         "root": "C:/Games/Azeroth Launcher/unrealMap-sources",
-        "originalPath": "D:/Development/unrealMap_data/#Maps/Capitals/Darnassus.png",
+        "originalPath": "C:/Developement/unrealMap_data/#Maps/Capitals/Darnassus.png",
         "width": 2004,
         "height": 1336,
         "colorMode": "RGB",
@@ -498,7 +499,7 @@
       "master": {
         "file": "Ironforge/ironforge.png",
         "root": "C:/Games/Azeroth Launcher/unrealMap-sources",
-        "originalPath": "D:/Development/unrealMap_data/#Maps/Capitals/ironforge.png",
+        "originalPath": "C:/Developement/unrealMap_data/#Maps/Capitals/ironforge.png",
         "width": 2004,
         "height": 1336,
         "colorMode": "RGB",
@@ -559,7 +560,7 @@
       "master": {
         "file": "ThunderBluff/Thunder_Bluff.png",
         "root": "C:/Games/Azeroth Launcher/unrealMap-sources",
-        "originalPath": "D:/Development/unrealMap_data/#Maps/Capitals/Thunder_Bluff.png",
+        "originalPath": "C:/Developement/unrealMap_data/#Maps/Capitals/Thunder_Bluff.png",
         "width": 2004,
         "height": 1336,
         "colorMode": "RGB",
@@ -614,7 +615,7 @@
       "bindingKeys": "55 map and floor keys declared in assets/dungeon_catalog.json",
       "catalog": "assets/dungeon_catalog.json",
       "source": {
-        "root": "D:/Development/unrealUI_data/WorldMap/#Dungeons",
+        "root": "C:/Developement/unrealUI_data/WorldMap/#Dungeons",
         "files": "every non-turtle_ folder's twelve .blp files; .tga companions are excluded",
         "role": "user-supplied compressed runtime output",
         "width": 512,
@@ -653,7 +654,7 @@
       "bindingKeys": "13 map and floor keys declared in assets/raid_catalog.json",
       "catalog": "assets/raid_catalog.json",
       "source": {
-        "root": "D:/Development/unrealUI_data/WorldMap/#Raid",
+        "root": "C:/Developement/unrealUI_data/WorldMap/#Raid",
         "files": "the thirteen declared non-turtle_ folders' twelve .blp files; .tga companions and turtle_ folders are excluded",
         "role": "user-supplied compressed runtime output",
         "width": 512,
@@ -696,7 +697,7 @@
         "order": "row-major"
       },
       "master": {
-        "root": "D:/Development/unrealMap_data/#Maps",
+        "root": "C:/Developement/unrealMap_data/#Maps",
         "file": "world.png",
         "width": 1536,
         "height": 1024,
@@ -756,7 +757,7 @@
         "order": "row-major"
       },
       "master": {
-        "root": "D:/Development/unrealMap_data/#Maps",
+        "root": "C:/Developement/unrealMap_data/#Maps",
         "file": "Kalimdor.png",
         "width": 1536,
         "height": 1024,
@@ -816,7 +817,7 @@
         "order": "row-major"
       },
       "master": {
-        "root": "D:/Development/unrealMap_data/#Maps",
+        "root": "C:/Developement/unrealMap_data/#Maps",
         "file": "Eastern Kingdoms.png",
         "width": 1536,
         "height": 1024,
@@ -926,6 +927,14 @@
           "dimensions": "64x64",
           "sha256": "a769dac5f43a221ae40c990db99ce72e34b87710eb27f2aba5bc974879231216",
           "use": "Settings window checkbox box and tick; cells from UnrealUI M.foreverWow.control.checkbox"
+        },
+        {
+          "runtime": "Media/Textures/UI/unrealmap-popup-like.tga",
+          "copiedFrom": "unrealUI/media/Textures/Warfront/icon-like.tga",
+          "originalSource": "Original heart drawn by code for unrealUI (its tools/make_warfront_promo_art.py)",
+          "dimensions": "64x64",
+          "sha256": "9fe379229afa4bdc9b7e400a255101eb5bcb50720bfc58847ffbb304912b3284",
+          "use": "Icon of the support reminder"
         }
       ],
       "provenance": "Copied byte-for-byte from UnrealUI's Modern WoW theme by explicit user request. Upstream: DragonflightUI-Reforged 1.3.4 (Guzruul, reforged by Stormhand) and Blizzard Entertainment UI art. See unrealUI/media/Textures/modern-wow/ATTRIBUTION.md and forever-wow/ATTRIBUTION.md.",
@@ -1234,11 +1243,25 @@
           "use": "Drag-to-pan gesture icon"
         },
         {
+          "runtime": "Media/Textures/Mobile/unrealmap-mobile-pinch.tga",
+          "dimensions": "128x128",
+          "colorMode": "RGBA",
+          "alphaMode": "straight, antialiased",
+          "format": "32-bit RLE TGA",
+          "sha256": "7a25595d10d9d9f3a726982f64fc58bf4e4be28be305a0d67d7b7d88f9cddc75",
+          "use": "Pinch-to-zoom gesture icon",
+          "provenance": "Original pinching hand and two inward arrows drawn for the mobile world map at the project owner's request.",
+          "source": "unrealUI/media/Textures/Mobile/worldmap/uui-mobilemap-pinch.tga",
+          "conversion": "Identical copy of the authored UnrealUI icon.",
+          "activeBytes": 65536,
+          "validation": "RGBA decode and dimensions checked offline. Both gesture icons compared on the MuMu world map after fully restarting the game."
+        },
+        {
           "runtime": "Media/Textures/Mobile/unrealmap-mobile-drag-shadow.tga",
           "dimensions": "512x128",
           "colorMode": "RGBA",
           "sha256": "c6391b894faa50bca58a515d14b9aeaac8eb030e24b13584ba8f86cc7d08d4c1",
-          "use": "Feathered warm-black translucent underlay placed beneath the Lua-drawn drag icon and Drag to pan label; contains no foreground content"
+          "use": "Feathered warm-black translucent underlay placed beneath the Lua-drawn gesture icons and labels; contains no foreground content"
         },
         {
           "runtime": "Media/Textures/Mobile/unrealmap-mobile-menu-check.tga",
@@ -1317,7 +1340,7 @@
         "activeFormat": "RLE TGA (image type 10): 32-bit RGBA with descriptor 0x08",
         "conversion": "OpenAI built-in image editing produced isolated lossless PNG sources; tools/generate_mobile_ui_textures.py trims alpha, uses premultiplied Lanczos downsampling, preserves aspect ratio, compacts the ornate frame and selected-row highlight without scaling their end caps, normalizes the header fill opacity through its open top edge, preserves partial alpha elsewhere, converts the drag underlay to a uniform warm-black tint, and writes RLE TGA files",
         "generator": "python tools/generate_mobile_ui_textures.py with the thirteen isolated PNG sources recorded by SHA-256 above",
-        "pathPattern": "Interface/AddOns/unrealMap/Media/Textures/Mobile/unrealmap-mobile-{header-frame,back,dropdown,separator,drag,drag-shadow,menu-check,menu-active,menu-separator-horizontal,menu-separator-vertical,arrow-next,arrow-dropdown,layers,locate,zoom-in,zoom-out}",
+        "pathPattern": "Interface/AddOns/unrealMap/Media/Textures/Mobile/unrealmap-mobile-{header-frame,back,dropdown,separator,drag,pinch,drag-shadow,menu-check,menu-active,menu-separator-horizontal,menu-separator-vertical,arrow-next,arrow-dropdown,layers,locate,zoom-in,zoom-out}",
         "nineSlice": {
           "texture": "Interface/AddOns/unrealMap/Media/Textures/Mobile/unrealmap-mobile-header-frame",
           "sourceDimensions": "512x128",
@@ -1338,8 +1361,8 @@
           "dynamicAxis": "horizontal"
         },
         "startupBindings": 0,
-        "binding": "MapMobile.lua binds the current mobile texture set once, on the first world-map show on the mobile client; the header-frame is the top bar, the drag-shadow sits under the drag hint, and the four menu textures are prepared for the mobile dropdown rows and dividers; none is used on desktop",
-        "addonOwnedTextureRegions": 23
+        "binding": "MapMobile.lua binds the current mobile texture set once, on the first world-map show on the mobile client; the header-frame is the top bar, the drag-shadow sits under both touch hints, and the four menu textures are prepared for the mobile dropdown rows and dividers; none is used on desktop",
+        "addonOwnedTextureRegions": 24
       },
       "validation": {
         "offline": "PASS 2026-11-28: all sixteen TGAs decoded at declared dimensions and RGBA color mode; image type 10, 32 bpp and alpha descriptors verified; the header has no bright border pixels across the central top band, its dark fill is alpha 184 from the first through the last unobstructed top-panel row, and the bottom rule and both end ornaments remain intact; the 1024x128 nine-slice preview was visually checked",
@@ -1347,33 +1370,316 @@
       }
     },
     {
-      "id": "ui.settingsplate",
-      "name": "Standalone settings window plate (not a map surface)",
-      "bindingKey": "Settings.lua",
+      "id": "ui.settingslibrary",
+      "name": "Shared settings window art, desktop and mobile (not a map surface)",
+      "bindingKey": "libs/UnrealSettings/Widgets.lua, TouchKit.lua, Touch.lua",
       "files": [
         {
-          "runtime": "Media/Textures/UI/unrealmap-options-plate.tga",
-          "copiedFrom": "unrealUI/media/Textures/forever-wow/settings/options.tga (through unrealQuest/media/Textures/Settings/options-plate.tga)",
-          "originalSource": "Blizzard FileDataID 1318750 (WoW Forever build 1.60.1.69913, Blizzard_Settings_Shared)",
+          "runtime": "libs/UnrealSettings/media/touch-border-b.tga",
+          "copiedFrom": "unrealUI/media/Textures/Mobile/ui/mobile-frame-border-b.tga",
+          "dimensions": "256x32",
+          "sha256": "5d96b46d934416e082207d6cf55ea76d47284e9d9ed0572910a60f29242875c8"
+        },
+        {
+          "runtime": "libs/UnrealSettings/media/touch-border-bl.tga",
+          "copiedFrom": "unrealUI/media/Textures/Mobile/ui/mobile-frame-border-bl.tga",
+          "dimensions": "64x64",
+          "sha256": "a6e6c0ed0c7844ca95e277b9207ca466f326ea28d6afafadb9430c4e99d444bb"
+        },
+        {
+          "runtime": "libs/UnrealSettings/media/touch-border-br.tga",
+          "copiedFrom": "unrealUI/media/Textures/Mobile/ui/mobile-frame-border-br.tga",
+          "dimensions": "64x64",
+          "sha256": "7057a6c820ae6e5130dacad2803b40787dbf9172fd2d0f7fdaea26811182627b"
+        },
+        {
+          "runtime": "libs/UnrealSettings/media/touch-border-l.tga",
+          "copiedFrom": "unrealUI/media/Textures/Mobile/ui/mobile-frame-border-l.tga",
+          "dimensions": "32x256",
+          "sha256": "ffd2008a5ef9478ebf3d3a52bfb90672002ee42578f7f30a8e8b99cb71416224"
+        },
+        {
+          "runtime": "libs/UnrealSettings/media/touch-border-r.tga",
+          "copiedFrom": "unrealUI/media/Textures/Mobile/ui/mobile-frame-border-r.tga",
+          "dimensions": "32x256",
+          "sha256": "7b9b759690cac47dcfe6153847398127b179af31249a0586847df40db920550f"
+        },
+        {
+          "runtime": "libs/UnrealSettings/media/touch-border-t.tga",
+          "copiedFrom": "unrealUI/media/Textures/Mobile/ui/mobile-frame-border-t.tga",
+          "dimensions": "256x32",
+          "sha256": "b929632f7d490c766fa6c79fb591ac8f7f084a4bf4e963bd098a7d590d74e435"
+        },
+        {
+          "runtime": "libs/UnrealSettings/media/touch-border-tl.tga",
+          "copiedFrom": "unrealUI/media/Textures/Mobile/ui/mobile-frame-border-tl.tga",
+          "dimensions": "64x64",
+          "sha256": "266f97ab530ad2561641db2985f61fbe71bc0de565d6dffeecd7613e1f92e6cd"
+        },
+        {
+          "runtime": "libs/UnrealSettings/media/touch-border-tr.tga",
+          "copiedFrom": "unrealUI/media/Textures/Mobile/ui/mobile-frame-border-tr.tga",
+          "dimensions": "64x64",
+          "sha256": "0273349f13e905bd68b81e3d7f9e881cbc548c01d5f9a28bc8f0c096d91b3e47"
+        },
+        {
+          "runtime": "libs/UnrealSettings/media/touch-button-dark-l.tga",
+          "copiedFrom": "unrealUI/media/Textures/Mobile/ui/mobile-button-dark-l.tga",
+          "dimensions": "64x128",
+          "sha256": "b996051a60d2642159575aaf904f69a359aac86296a97cdd307b1caff7c5d854"
+        },
+        {
+          "runtime": "libs/UnrealSettings/media/touch-button-dark-m.tga",
+          "copiedFrom": "unrealUI/media/Textures/Mobile/ui/mobile-button-dark-m.tga",
+          "dimensions": "512x128",
+          "sha256": "571316cd44a2c59891b6db9f77bbebb5463252da1261a5cd041882c0d62c980a"
+        },
+        {
+          "runtime": "libs/UnrealSettings/media/touch-button-dark-r.tga",
+          "copiedFrom": "unrealUI/media/Textures/Mobile/ui/mobile-button-dark-r.tga",
+          "dimensions": "64x128",
+          "sha256": "12d2e29e070331e0034edcde5d4e81f6c3df81c59985038ab575c41767d07ce7"
+        },
+        {
+          "runtime": "libs/UnrealSettings/media/touch-button-gold-l.tga",
+          "copiedFrom": "unrealUI/media/Textures/Mobile/ui/mobile-button-gold-l.tga",
+          "dimensions": "64x128",
+          "sha256": "0c6e21b27aa460ea7025f3937819afe42c4b46490accd1b3ef47ad33c7fe4d4e"
+        },
+        {
+          "runtime": "libs/UnrealSettings/media/touch-button-gold-m.tga",
+          "copiedFrom": "unrealUI/media/Textures/Mobile/ui/mobile-button-gold-m.tga",
+          "dimensions": "512x128",
+          "sha256": "8544aa268cb0a83c03e1a20404d6072c2abc18d303c8e0a88979db796d9a1261"
+        },
+        {
+          "runtime": "libs/UnrealSettings/media/touch-button-gold-r.tga",
+          "copiedFrom": "unrealUI/media/Textures/Mobile/ui/mobile-button-gold-r.tga",
+          "dimensions": "64x128",
+          "sha256": "52d72f601b264863e8062d70c451c4ab4b3fdde9a43db6f9381183bbe811d4d7"
+        },
+        {
+          "runtime": "libs/UnrealSettings/media/touch-content-tile.tga",
+          "copiedFrom": "unrealUI/media/Textures/Mobile/ui/mobile-content-tile.tga",
+          "dimensions": "128x64",
+          "sha256": "d03fb99026170d3092a6d62b3245e3c1e2663107b856f1ec99e157c175cbe8b7"
+        },
+        {
+          "runtime": "libs/UnrealSettings/media/touch-diamond.tga",
+          "copiedFrom": "unrealUI/media/Textures/Mobile/quick-drawer-diamond.tga",
+          "dimensions": "32x32",
+          "sha256": "a021db3186f373d0705fc5048c1f4d3093cbf6dd567ceccc91c65c5a0281f7ac"
+        },
+        {
+          "runtime": "libs/UnrealSettings/media/touch-divider.tga",
+          "copiedFrom": "unrealUI/media/Textures/Mobile/quick-drawer-divider.tga",
+          "dimensions": "512x32",
+          "sha256": "115cf539c17c35c87ac95a771edc191fe1823e80d58d7f00d7c2d3437f6fcfd2"
+        },
+        {
+          "runtime": "libs/UnrealSettings/media/touch-emblem.tga",
+          "copiedFrom": "unrealUI/media/Textures/Mobile/spellbook-header-emblem.tga",
+          "dimensions": "256x128",
+          "sha256": "06557879fcbd98a9f10967a56cac2e228f96be25365cae89ea95a1575623aecc"
+        },
+        {
+          "runtime": "libs/UnrealSettings/media/touch-field.tga",
+          "copiedFrom": "unrealUI/media/Textures/forever-wow/settings/search.tga",
+          "dimensions": "256x128",
+          "sha256": "604cb8ce00cce09fd7678c0f595d9ad249484c5b014c0fcfc99f636fb3f4c136"
+        },
+        {
+          "runtime": "libs/UnrealSettings/media/touch-header-band.tga",
+          "copiedFrom": "unrealUI/media/Textures/Mobile/ui/mobile-header-band.tga",
+          "dimensions": "2048x128",
+          "sha256": "c223fffd0d0ad49c9f2999e8695823f8d2303a0afba5a1012a739bf52b7dd09f"
+        },
+        {
+          "runtime": "libs/UnrealSettings/media/touch-line.tga",
+          "copiedFrom": "unrealUI/media/Textures/Mobile/quick-drawer-line.tga",
+          "dimensions": "512x8",
+          "sha256": "58e6e39efd8385135e9284374f967ca52d989e49412501885c5dd781b8b23644"
+        },
+        {
+          "runtime": "libs/UnrealSettings/media/touch-list-tile.tga",
+          "copiedFrom": "unrealUI/media/Textures/Mobile/ui/mobile-list-tile.tga",
+          "dimensions": "256x128",
+          "sha256": "779d76bcbd7fea0afb4d3b19952854c8fa58a97d6fc73380b5df77a54b0c97e4"
+        },
+        {
+          "runtime": "libs/UnrealSettings/media/touch-row-normal-l.tga",
+          "copiedFrom": "unrealUI/media/Textures/Mobile/ui/mobile-row-normal-l.tga",
+          "dimensions": "32x128",
+          "sha256": "47adc093dfdd8ad5bbef0a5d235c3048c00c22d971b55b50f7244364b93979c5"
+        },
+        {
+          "runtime": "libs/UnrealSettings/media/touch-row-normal-m.tga",
+          "copiedFrom": "unrealUI/media/Textures/Mobile/ui/mobile-row-normal-m.tga",
+          "dimensions": "16x128",
+          "sha256": "56996e5fc3407c59541c6268c20947653b3154acf8e5f516da94c88cb2b73460"
+        },
+        {
+          "runtime": "libs/UnrealSettings/media/touch-row-normal-r.tga",
+          "copiedFrom": "unrealUI/media/Textures/Mobile/ui/mobile-row-normal-r.tga",
+          "dimensions": "32x128",
+          "sha256": "594b5405c24de774a456336f7a8e275d346596c4f468453ac4dc3b827f512789"
+        },
+        {
+          "runtime": "libs/UnrealSettings/media/touch-row-selected-l.tga",
+          "copiedFrom": "unrealUI/media/Textures/Mobile/ui/mobile-row-selected-l.tga",
+          "dimensions": "32x128",
+          "sha256": "0659fc905d86461e2de7c9babeff83e5347561bef7732092e25f256f8cd6b3d1"
+        },
+        {
+          "runtime": "libs/UnrealSettings/media/touch-row-selected-m.tga",
+          "copiedFrom": "unrealUI/media/Textures/Mobile/ui/mobile-row-selected-m.tga",
+          "dimensions": "16x128",
+          "sha256": "bc3fc3d8e7ee6c3c5f0d6b0e0dce6c68dccea095cba69329639be894d424cc80"
+        },
+        {
+          "runtime": "libs/UnrealSettings/media/touch-row-selected-r.tga",
+          "copiedFrom": "unrealUI/media/Textures/Mobile/ui/mobile-row-selected-r.tga",
+          "dimensions": "32x128",
+          "sha256": "14758768cbb466b3484e9bdeccf1f02068b2a5ffe14edb06b553d2ccc3d6820f"
+        },
+        {
+          "runtime": "libs/UnrealSettings/media/touch-tab-normal-l.tga",
+          "copiedFrom": "unrealUI/media/Textures/Mobile/ui/mobile-tab-normal-l.tga",
+          "dimensions": "32x64",
+          "sha256": "dbaf4e04e57685b7dd61bf6c30e46424af457b0bcfee2ce2e21200899ab400d5"
+        },
+        {
+          "runtime": "libs/UnrealSettings/media/touch-tab-normal-m.tga",
+          "copiedFrom": "unrealUI/media/Textures/Mobile/ui/mobile-tab-normal-m.tga",
+          "dimensions": "16x64",
+          "sha256": "d200bdda2fdebd64ec2a7122b7abc115686acef3615a87c7b849bdf97037b1e5"
+        },
+        {
+          "runtime": "libs/UnrealSettings/media/touch-tab-normal-r.tga",
+          "copiedFrom": "unrealUI/media/Textures/Mobile/ui/mobile-tab-normal-r.tga",
+          "dimensions": "32x64",
+          "sha256": "0bc2403edb09cca34fe5178e94977715acb088dcc70e09d18c4e0f8ba630ba5a"
+        },
+        {
+          "runtime": "libs/UnrealSettings/media/touch-tab-selected-l.tga",
+          "copiedFrom": "unrealUI/media/Textures/Mobile/ui/mobile-tab-selected-l.tga",
+          "dimensions": "32x64",
+          "sha256": "7cb356ea46e6a35c4065304940331e3a6eb6d56748bd00f1d65173ab91d172d8"
+        },
+        {
+          "runtime": "libs/UnrealSettings/media/touch-tab-selected-m.tga",
+          "copiedFrom": "unrealUI/media/Textures/Mobile/ui/mobile-tab-selected-m.tga",
+          "dimensions": "16x64",
+          "sha256": "7a0c3d93b01ad8d258efbf3aa94774273ab303e22b19ad83019732fc37bedbf0"
+        },
+        {
+          "runtime": "libs/UnrealSettings/media/touch-tab-selected-r.tga",
+          "copiedFrom": "unrealUI/media/Textures/Mobile/ui/mobile-tab-selected-r.tga",
+          "dimensions": "32x64",
+          "sha256": "2eadef7f79b1ff798936a52dfacb8e2d5f0bb4a16224160ca7dc5e31a309e6c9"
+        },
+        {
+          "runtime": "libs/UnrealSettings/media/touch-toggle-off.tga",
+          "copiedFrom": "unrealUI/media/Textures/Mobile/quick-drawer-toggle-off.tga",
+          "dimensions": "128x64",
+          "sha256": "c04db013d058b8c95eadafc035fd5c24eb67f0f3c7fd8ee2f74da51aba2db6d4"
+        },
+        {
+          "runtime": "libs/UnrealSettings/media/touch-toggle-on.tga",
+          "copiedFrom": "unrealUI/media/Textures/Mobile/quick-drawer-toggle-on.tga",
+          "dimensions": "128x64",
+          "sha256": "8fff141ad483ac26336131931693926a0aa44117ab87ec8571910bbbeec3bf67"
+        },
+        {
+          "runtime": "libs/UnrealSettings/media/unrealsettings-checkmark.tga",
+          "copiedFrom": "unrealUI/media/Textures/forever-wow/settings/checkmark-minimal.tga",
+          "dimensions": "64x64",
+          "sha256": "a769dac5f43a221ae40c990db99ce72e34b87710eb27f2aba5bc974879231216"
+        },
+        {
+          "runtime": "libs/UnrealSettings/media/unrealsettings-diamond-metal.tga",
+          "copiedFrom": "unrealUI/media/Textures/modern-wow/ui/character-create-diamond-metal.tga",
+          "dimensions": "512x2048",
+          "sha256": "ba1fbf8d97455aebc2cbe54f7955d2e7a72cc9649f97433113bb57597a830b7a"
+        },
+        {
+          "runtime": "libs/UnrealSettings/media/unrealsettings-metal-corners.tga",
+          "copiedFrom": "unrealUI/media/Textures/modern-wow/ui/frame/metal-corners.tga",
+          "dimensions": "512x512",
+          "sha256": "42f9ce5d0021e97ea0ee2caa8fd500d47148e6c1ae360afff9d6abbef4da47e2"
+        },
+        {
+          "runtime": "libs/UnrealSettings/media/unrealsettings-metal-horizontal.tga",
+          "copiedFrom": "unrealUI/media/Textures/modern-wow/ui/frame/metal-horizontal.tga",
+          "dimensions": "64x256",
+          "sha256": "9762867f1e112c8538edd90cd577fe776857ae63816f1288d0e673ac7e13a2eb"
+        },
+        {
+          "runtime": "libs/UnrealSettings/media/unrealsettings-metal-vertical.tga",
+          "copiedFrom": "unrealUI/media/Textures/modern-wow/ui/frame/metal-vertical.tga",
+          "dimensions": "512x32",
+          "sha256": "31b48bbe621e986355625626719398810eeec1d48b5c6c494e09183c60be61bf"
+        },
+        {
+          "runtime": "libs/UnrealSettings/media/unrealsettings-options.tga",
+          "copiedFrom": "unrealUI/media/Textures/forever-wow/settings/options.tga",
           "dimensions": "1024x1024",
-          "sha256": "0836f231e4dfed9febb6690a51543024328d616aea28de9945f28f0cbb3c717b",
-          "use": "Options_InnerFrame (x 1..887, y 150..768): rims, corners and page field, nine-sliced as unrealQuest Client.ApplySettingsPlate"
+          "sha256": "0836f231e4dfed9febb6690a51543024328d616aea28de9945f28f0cbb3c717b"
+        },
+        {
+          "runtime": "libs/UnrealSettings/media/unrealsettings-panel-background.tga",
+          "copiedFrom": "unrealUI/media/Textures/forever-wow/ui/panel-background.tga",
+          "dimensions": "64x32",
+          "sha256": "985c742e03cc00749c4f813fc0dc7a061bb67608ce6aaed21613f6b1edaee892"
+        },
+        {
+          "runtime": "libs/UnrealSettings/media/unrealsettings-red-button-face.tga",
+          "copiedFrom": "unrealUI/media/Textures/modern-wow/buttons/128RedButton.tga",
+          "dimensions": "512x2048",
+          "sha256": "d56e66f0632b151691be1d7ab79ae43a290f1e52651dda4a8a5b43eb47722145"
+        },
+        {
+          "runtime": "libs/UnrealSettings/media/unrealsettings-red-close.tga",
+          "copiedFrom": "unrealUI/media/Textures/modern-wow/buttons/red-button.tga",
+          "dimensions": "256x128",
+          "sha256": "73f74b594e268e03672f8d9b88774a9566f910fcfbeebee55970a589c0a95a06"
+        },
+        {
+          "runtime": "libs/UnrealSettings/media/unrealsettings-scrollbar-bar.tga",
+          "copiedFrom": "unrealUI/media/Textures/modern-wow/ui/minimal-scrollbar-vertical.tga",
+          "dimensions": "64x1024",
+          "sha256": "662a5f9b88fb6627471581e272c092b113f79dcfd591fcde2a89f1b7fe91c273"
+        },
+        {
+          "runtime": "libs/UnrealSettings/media/unrealsettings-scrollbar-caps.tga",
+          "copiedFrom": "unrealUI/media/Textures/modern-wow/ui/minimal-scrollbar-proportional.tga",
+          "dimensions": "64x64",
+          "sha256": "3edd94a8ef89d86934e44902c1cce92076500a78141cac72e30ddd1769e7b242"
+        },
+        {
+          "runtime": "libs/UnrealSettings/media/unrealsettings-setting-ui.tga",
+          "copiedFrom": "unrealUI/media/Textures/modern-wow/buttons/setting-ui.tga",
+          "dimensions": "512x512",
+          "sha256": "0a8f7b356f23246368f9e3e13a9ac93c6c5382f1ed9a25b41d0ecbb14b72a2a4"
+        },
+        {
+          "runtime": "libs/UnrealSettings/media/unrealsettings-slider.tga",
+          "copiedFrom": "unrealUI/media/Textures/modern-wow/buttons/minimal-slider-silver.tga",
+          "dimensions": "32x128",
+          "sha256": "46f1e2a725e7543e1c40f2d5b5c20a7a298663d2cdced3d94905d83e756fe448"
         }
       ],
-      "provenance": "Copied byte-for-byte by explicit user request (2026-11-30: the settings window as unrealQuest draws it without unrealUI). Upstream: Blizzard Entertainment UI art. See unrealUI/media/Textures/forever-wow/ATTRIBUTION.md.",
-      "licenseOrPermission": "Not supplied: derived from Blizzard UI assets. Not a licence grant; redistribution rights are undocumented.",
+      "provenance": "Copied byte-for-byte from unrealUI by explicit user request (2026-12-25: one settings window for every Unreal addon, with or without unrealUI). The same library and files are in unrealQuest, unrealWarfront and unrealHomefront (.claude-shared/unreal_settings_sync.py). Upstream: Blizzard Entertainment UI art and unrealUI artwork. See unrealUI/media/Textures ATTRIBUTION.md files.",
+      "licenseOrPermission": "Not supplied: Blizzard-derived UI assets and unrealUI artwork reused by the project owner's request. Not a licence grant; redistribution rights are undocumented.",
       "runtime": {
-        "activeFormat": "32-bit RLE TGA (image type 10, descriptor 0x08), as shipped and drawn by UnrealUI",
-        "conversion": "none; renamed to a unique basename because the client resolves addon textures by basename (textures.addon_paths_resolved_by_basename)",
-        "pathPattern": "Interface/AddOns/unrealMap/Media/Textures/UI/unrealmap-options-plate",
+        "activeFormat": "32-bit TGA, as shipped and drawn by unrealUI",
+        "conversion": "none; renamed to unique basenames because the client resolves addon textures by basename (textures.addon_paths_resolved_by_basename)",
         "startupBindings": 0,
-        "binding": "Bound when the standalone settings window is first opened; never with unrealUI",
-        "addonOwnedTextureRegions": 9,
-        "addonOwnedFrames": 0
+        "binding": "Bound when the shared settings window is first opened; never with unrealUI"
       },
       "validation": {
-        "offline": "PASS 2026-11-30: byte-identical copy (sha256 above); TGA header type 10, 1024x1024, 32 bpp",
-        "inGame": "PASS 2026-11-30: drawn on the mobile client (MuMu emulator)"
+        "offline": "PASS 2026-12-25: byte-identical copies (sha256 above)",
+        "inGame": "NOT_TESTED"
       }
     },
     {
@@ -1473,7 +1779,7 @@
         "order": "row-major"
       },
       "master": {
-        "root": "D:/Development/unrealMap_data/#Maps/zones",
+        "root": "C:/Developement/unrealMap_data/#Maps/zones",
         "file": "Alterac.png",
         "width": 1536,
         "height": 1024,
@@ -1525,7 +1831,7 @@
         "order": "row-major"
       },
       "master": {
-        "root": "D:/Development/unrealMap_data/#Maps/zones_unexplored",
+        "root": "C:/Developement/unrealMap_data/#Maps/zones_unexplored",
         "file": "Alterac.png",
         "width": 1536,
         "height": 1024,
@@ -1611,7 +1917,7 @@
       "alphaMode": "straight alpha from native reveal sprites; premultiplied box-filtered mips",
       "role": "shipped runtime exploration overlays rebound onto the native fixed overlay pool",
       "activeMasterImport": {
-        "root": "D:/Development/unrealMap_data/#Maps/zones",
+        "root": "C:/Developement/unrealMap_data/#Maps/zones",
         "file": "Alterac.png",
         "width": 1536,
         "height": 1024,
@@ -1623,7 +1929,7 @@
         "state": "authoritative coherent explored master; native fog unavailable",
         "approvedForRuntime": true,
         "preserveNativeFog": false,
-        "nativeAlphaReference": "D:/Development/unrealUI_data/wowclassic_illus_maps/WoW Classic Maps/Sprite assets/Alterac",
+        "nativeAlphaReference": "C:/Developement/unrealUI_data/wowclassic_illus_maps/WoW Classic Maps/Sprite assets/Alterac",
         "nativeOverlayFiles": [
           "AlteracHighlight"
         ],
@@ -1665,7 +1971,7 @@
         "order": "row-major"
       },
       "master": {
-        "root": "D:/Development/unrealMap_data/#Maps/zones",
+        "root": "C:/Developement/unrealMap_data/#Maps/zones",
         "file": "arathi.png",
         "width": 2004,
         "height": 1336,
@@ -1717,7 +2023,7 @@
         "order": "row-major"
       },
       "master": {
-        "root": "D:/Development/unrealMap_data/#Maps/zones_unexplored",
+        "root": "C:/Developement/unrealMap_data/#Maps/zones_unexplored",
         "file": "Arathi.png",
         "width": 1536,
         "height": 1024,
@@ -1787,7 +2093,7 @@
       "alphaMode": "straight alpha from native reveal sprites; premultiplied box-filtered mips",
       "role": "shipped runtime exploration overlays rebound onto the native fixed overlay pool",
       "activeMasterImport": {
-        "root": "D:/Development/unrealMap_data/#Maps/zones",
+        "root": "C:/Developement/unrealMap_data/#Maps/zones",
         "file": "arathi.png",
         "width": 2004,
         "height": 1336,
@@ -1799,7 +2105,7 @@
         "state": "authoritative full-map master with native active-zone fog fallback",
         "approvedForRuntime": true,
         "preserveNativeFog": true,
-        "nativeAlphaReference": "D:/Development/unrealUI_data/wowclassic_illus_maps/WoW Classic Maps/Sprite assets/Arathi",
+        "nativeAlphaReference": "C:/Developement/unrealUI_data/wowclassic_illus_maps/WoW Classic Maps/Sprite assets/Arathi",
         "nativeOverlayFiles": [
           "ArathiHighlight"
         ],
@@ -1841,7 +2147,7 @@
         "order": "row-major"
       },
       "master": {
-        "root": "D:/Development/unrealMap_data/#Maps/zones",
+        "root": "C:/Developement/unrealMap_data/#Maps/zones",
         "file": "Ashenvale.png",
         "width": 2004,
         "height": 1336,
@@ -1893,7 +2199,7 @@
         "order": "row-major"
       },
       "master": {
-        "root": "D:/Development/unrealMap_data/#Maps/zones_unexplored",
+        "root": "C:/Developement/unrealMap_data/#Maps/zones_unexplored",
         "file": "Ashenvale.png",
         "width": 1536,
         "height": 1024,
@@ -1968,7 +2274,7 @@
       "alphaMode": "straight alpha from native reveal sprites; premultiplied box-filtered mips",
       "role": "shipped runtime exploration overlays rebound onto the native fixed overlay pool",
       "activeMasterImport": {
-        "root": "D:/Development/unrealMap_data/#Maps/zones",
+        "root": "C:/Developement/unrealMap_data/#Maps/zones",
         "file": "Ashenvale.png",
         "width": 2004,
         "height": 1336,
@@ -1980,7 +2286,7 @@
         "state": "authoritative full-map master with native active-zone fog fallback",
         "approvedForRuntime": true,
         "preserveNativeFog": true,
-        "nativeAlphaReference": "D:/Development/unrealUI_data/wowclassic_illus_maps/WoW Classic Maps/Sprite assets/Ashenvale",
+        "nativeAlphaReference": "C:/Developement/unrealUI_data/wowclassic_illus_maps/WoW Classic Maps/Sprite assets/Ashenvale",
         "nativeOverlayFiles": [
           "AshenvaleHighlight"
         ],
@@ -2022,7 +2328,7 @@
         "order": "row-major"
       },
       "master": {
-        "root": "D:/Development/unrealMap_data/#Maps/zones",
+        "root": "C:/Developement/unrealMap_data/#Maps/zones",
         "file": "azshara.png",
         "width": 2004,
         "height": 1336,
@@ -2074,7 +2380,7 @@
         "order": "row-major"
       },
       "master": {
-        "root": "D:/Development/unrealMap_data/#Maps/zones_unexplored",
+        "root": "C:/Developement/unrealMap_data/#Maps/zones_unexplored",
         "file": "Aszhara.png",
         "width": 1536,
         "height": 1024,
@@ -2157,7 +2463,7 @@
       "alphaMode": "straight alpha from native reveal sprites; premultiplied box-filtered mips",
       "role": "shipped runtime exploration overlays rebound onto the native fixed overlay pool",
       "activeMasterImport": {
-        "root": "D:/Development/unrealMap_data/#Maps/zones",
+        "root": "C:/Developement/unrealMap_data/#Maps/zones",
         "file": "azshara.png",
         "width": 2004,
         "height": 1336,
@@ -2169,7 +2475,7 @@
         "state": "authoritative full-map master with native active-zone fog fallback",
         "approvedForRuntime": true,
         "preserveNativeFog": true,
-        "nativeAlphaReference": "D:/Development/unrealUI_data/wowclassic_illus_maps/WoW Classic Maps/Sprite assets/Aszhara",
+        "nativeAlphaReference": "C:/Developement/unrealUI_data/wowclassic_illus_maps/WoW Classic Maps/Sprite assets/Aszhara",
         "nativeOverlayFiles": [
           "AszharaHighlight"
         ],
@@ -2211,7 +2517,7 @@
         "order": "row-major"
       },
       "master": {
-        "root": "D:/Development/unrealMap_data/#Maps/zones",
+        "root": "C:/Developement/unrealMap_data/#Maps/zones",
         "file": "Badlands.png",
         "width": 2004,
         "height": 1336,
@@ -2263,7 +2569,7 @@
         "order": "row-major"
       },
       "master": {
-        "root": "D:/Development/unrealMap_data/#Maps/zones_unexplored",
+        "root": "C:/Developement/unrealMap_data/#Maps/zones_unexplored",
         "file": "Badlands.png",
         "width": 1536,
         "height": 1024,
@@ -2340,7 +2646,7 @@
       "alphaMode": "straight alpha from native reveal sprites; premultiplied box-filtered mips",
       "role": "shipped runtime exploration overlays rebound onto the native fixed overlay pool",
       "activeMasterImport": {
-        "root": "D:/Development/unrealMap_data/#Maps/zones",
+        "root": "C:/Developement/unrealMap_data/#Maps/zones",
         "file": "Badlands.png",
         "width": 2004,
         "height": 1336,
@@ -2352,7 +2658,7 @@
         "state": "authoritative full-map master with native active-zone fog fallback",
         "approvedForRuntime": true,
         "preserveNativeFog": true,
-        "nativeAlphaReference": "D:/Development/unrealUI_data/wowclassic_illus_maps/WoW Classic Maps/Sprite assets/Badlands",
+        "nativeAlphaReference": "C:/Developement/unrealUI_data/wowclassic_illus_maps/WoW Classic Maps/Sprite assets/Badlands",
         "nativeOverlayFiles": [
           "BadlandsHighlight"
         ],
@@ -2394,7 +2700,7 @@
         "order": "row-major"
       },
       "master": {
-        "root": "D:/Development/unrealMap_data/#Maps/zones",
+        "root": "C:/Developement/unrealMap_data/#Maps/zones",
         "file": "Barren.png",
         "width": 1536,
         "height": 1024,
@@ -2446,7 +2752,7 @@
         "order": "row-major"
       },
       "master": {
-        "root": "D:/Development/unrealMap_data/#Maps/zones_unexplored",
+        "root": "C:/Developement/unrealMap_data/#Maps/zones_unexplored",
         "file": "Barrens.png",
         "width": 1536,
         "height": 1024,
@@ -2523,7 +2829,7 @@
       "alphaMode": "straight alpha from native reveal sprites; premultiplied box-filtered mips",
       "role": "shipped runtime exploration overlays rebound onto the native fixed overlay pool",
       "activeMasterImport": {
-        "root": "D:/Development/unrealMap_data/#Maps/zones",
+        "root": "C:/Developement/unrealMap_data/#Maps/zones",
         "file": "Barren.png",
         "width": 1536,
         "height": 1024,
@@ -2535,7 +2841,7 @@
         "state": "authoritative full-map master with native active-zone fog fallback",
         "approvedForRuntime": true,
         "preserveNativeFog": true,
-        "nativeAlphaReference": "D:/Development/unrealUI_data/wowclassic_illus_maps/WoW Classic Maps/Sprite assets/Barrens",
+        "nativeAlphaReference": "C:/Developement/unrealUI_data/wowclassic_illus_maps/WoW Classic Maps/Sprite assets/Barrens",
         "nativeOverlayFiles": [
           "BarrensHighlight"
         ],
@@ -2577,7 +2883,7 @@
         "order": "row-major"
       },
       "master": {
-        "root": "D:/Development/unrealMap_data/#Maps/zones",
+        "root": "C:/Developement/unrealMap_data/#Maps/zones",
         "file": "BlastedLands.png",
         "width": 2004,
         "height": 1336,
@@ -2629,7 +2935,7 @@
         "order": "row-major"
       },
       "master": {
-        "root": "D:/Development/unrealMap_data/#Maps/zones_unexplored",
+        "root": "C:/Developement/unrealMap_data/#Maps/zones_unexplored",
         "file": "BlastedLands.png",
         "width": 1536,
         "height": 1024,
@@ -2694,7 +3000,7 @@
       "alphaMode": "straight alpha from native reveal sprites; premultiplied box-filtered mips",
       "role": "shipped runtime exploration overlays rebound onto the native fixed overlay pool",
       "activeMasterImport": {
-        "root": "D:/Development/unrealMap_data/#Maps/zones",
+        "root": "C:/Developement/unrealMap_data/#Maps/zones",
         "file": "BlastedLands.png",
         "width": 2004,
         "height": 1336,
@@ -2706,7 +3012,7 @@
         "state": "authoritative coherent explored master; native fog unavailable",
         "approvedForRuntime": true,
         "preserveNativeFog": false,
-        "nativeAlphaReference": "D:/Development/unrealUI_data/wowclassic_illus_maps/WoW Classic Maps/Sprite assets/BlastedLands",
+        "nativeAlphaReference": "C:/Developement/unrealUI_data/wowclassic_illus_maps/WoW Classic Maps/Sprite assets/BlastedLands",
         "nativeOverlayFiles": [
           "BlastedLandsHighlight"
         ],
@@ -2753,7 +3059,7 @@
         "order": "row-major"
       },
       "master": {
-        "root": "D:/Development/unrealMap_data/#Maps/zones",
+        "root": "C:/Developement/unrealMap_data/#Maps/zones",
         "file": "BurningSteppes.png",
         "width": 2004,
         "height": 1336,
@@ -2805,7 +3111,7 @@
         "order": "row-major"
       },
       "master": {
-        "root": "D:/Development/unrealMap_data/#Maps/zones_unexplored",
+        "root": "C:/Developement/unrealMap_data/#Maps/zones_unexplored",
         "file": "BurningSteppes.png",
         "width": 1536,
         "height": 1024,
@@ -2887,7 +3193,7 @@
       "alphaMode": "straight alpha from native reveal sprites; premultiplied box-filtered mips",
       "role": "shipped runtime exploration overlays rebound onto the native fixed overlay pool",
       "activeMasterImport": {
-        "root": "D:/Development/unrealMap_data/#Maps/zones",
+        "root": "C:/Developement/unrealMap_data/#Maps/zones",
         "file": "BurningSteppes.png",
         "width": 2004,
         "height": 1336,
@@ -2899,7 +3205,7 @@
         "state": "authoritative full-map master with native active-zone fog fallback",
         "approvedForRuntime": true,
         "preserveNativeFog": true,
-        "nativeAlphaReference": "D:/Development/unrealUI_data/wowclassic_illus_maps/WoW Classic Maps/Sprite assets/BurningSteppes",
+        "nativeAlphaReference": "C:/Developement/unrealUI_data/wowclassic_illus_maps/WoW Classic Maps/Sprite assets/BurningSteppes",
         "nativeOverlayFiles": [
           "BurningSteppesHighlight"
         ],
@@ -2945,7 +3251,7 @@
         "order": "row-major"
       },
       "master": {
-        "root": "D:/Development/unrealMap_data/#Maps/zones",
+        "root": "C:/Developement/unrealMap_data/#Maps/zones",
         "file": "darkshore.png",
         "width": 2004,
         "height": 1336,
@@ -2997,7 +3303,7 @@
         "order": "row-major"
       },
       "master": {
-        "root": "D:/Development/unrealMap_data/#Maps/zones_unexplored",
+        "root": "C:/Developement/unrealMap_data/#Maps/zones_unexplored",
         "file": "Darkshore.png",
         "width": 1536,
         "height": 1024,
@@ -3058,7 +3364,7 @@
       "alphaMode": "straight alpha from native reveal sprites; premultiplied box-filtered mips",
       "role": "shipped runtime exploration overlays rebound onto the native fixed overlay pool",
       "activeMasterImport": {
-        "root": "D:/Development/unrealMap_data/#Maps/zones",
+        "root": "C:/Developement/unrealMap_data/#Maps/zones",
         "file": "darkshore.png",
         "width": 2004,
         "height": 1336,
@@ -3070,7 +3376,7 @@
         "state": "authoritative full-map master with native active-zone fog fallback",
         "approvedForRuntime": true,
         "preserveNativeFog": true,
-        "nativeAlphaReference": "D:/Development/unrealUI_data/wowclassic_illus_maps/WoW Classic Maps/Sprite assets/Darkshore",
+        "nativeAlphaReference": "C:/Developement/unrealUI_data/wowclassic_illus_maps/WoW Classic Maps/Sprite assets/Darkshore",
         "nativeOverlayFiles": [
           "DarkshoreHighlight"
         ],
@@ -3112,7 +3418,7 @@
         "order": "row-major"
       },
       "master": {
-        "root": "D:/Development/unrealMap_data/#Maps/zones",
+        "root": "C:/Developement/unrealMap_data/#Maps/zones",
         "file": "deadwindpass.png",
         "width": 2004,
         "height": 1336,
@@ -3164,7 +3470,7 @@
         "order": "row-major"
       },
       "master": {
-        "root": "D:/Development/unrealMap_data/#Maps/zones_unexplored",
+        "root": "C:/Developement/unrealMap_data/#Maps/zones_unexplored",
         "file": "DeadwindPass.png",
         "width": 1536,
         "height": 1024,
@@ -3220,7 +3526,7 @@
       "alphaMode": "straight alpha from native reveal sprites; premultiplied box-filtered mips",
       "role": "shipped runtime exploration overlays rebound onto the native fixed overlay pool",
       "activeMasterImport": {
-        "root": "D:/Development/unrealMap_data/#Maps/zones",
+        "root": "C:/Developement/unrealMap_data/#Maps/zones",
         "file": "deadwindpass.png",
         "width": 2004,
         "height": 1336,
@@ -3232,7 +3538,7 @@
         "state": "authoritative full-map master with native active-zone fog fallback",
         "approvedForRuntime": true,
         "preserveNativeFog": true,
-        "nativeAlphaReference": "D:/Development/unrealUI_data/wowclassic_illus_maps/WoW Classic Maps/Sprite assets/DeadwindPass",
+        "nativeAlphaReference": "C:/Developement/unrealUI_data/wowclassic_illus_maps/WoW Classic Maps/Sprite assets/DeadwindPass",
         "nativeOverlayFiles": [
           "DeadwindPassHighlight"
         ],
@@ -3281,7 +3587,7 @@
         "order": "row-major"
       },
       "master": {
-        "root": "D:/Development/unrealMap_data/#Maps/zones",
+        "root": "C:/Developement/unrealMap_data/#Maps/zones",
         "file": "Desolace.png",
         "width": 2004,
         "height": 1336,
@@ -3333,7 +3639,7 @@
         "order": "row-major"
       },
       "master": {
-        "root": "D:/Development/unrealMap_data/#Maps/zones_unexplored",
+        "root": "C:/Developement/unrealMap_data/#Maps/zones_unexplored",
         "file": "Desolace.png",
         "width": 1535,
         "height": 1024,
@@ -3407,7 +3713,7 @@
       "alphaMode": "straight alpha from native reveal sprites; premultiplied box-filtered mips",
       "role": "shipped runtime exploration overlays rebound onto the native fixed overlay pool",
       "activeMasterImport": {
-        "root": "D:/Development/unrealMap_data/#Maps/zones",
+        "root": "C:/Developement/unrealMap_data/#Maps/zones",
         "file": "Desolace.png",
         "width": 2004,
         "height": 1336,
@@ -3419,7 +3725,7 @@
         "state": "authoritative full-map master with native active-zone fog fallback",
         "approvedForRuntime": true,
         "preserveNativeFog": true,
-        "nativeAlphaReference": "D:/Development/unrealUI_data/wowclassic_illus_maps/WoW Classic Maps/Sprite assets/Desolace",
+        "nativeAlphaReference": "C:/Developement/unrealUI_data/wowclassic_illus_maps/WoW Classic Maps/Sprite assets/Desolace",
         "nativeOverlayFiles": [
           "DesolaceHighlight"
         ],
@@ -3461,7 +3767,7 @@
         "order": "row-major"
       },
       "master": {
-        "root": "D:/Development/unrealMap_data/#Maps/zones",
+        "root": "C:/Developement/unrealMap_data/#Maps/zones",
         "file": "DunMorogh.png",
         "width": 2004,
         "height": 1336,
@@ -3513,7 +3819,7 @@
         "order": "row-major"
       },
       "master": {
-        "root": "D:/Development/unrealMap_data/#Maps/zones_unexplored",
+        "root": "C:/Developement/unrealMap_data/#Maps/zones_unexplored",
         "file": "DunMorogh.png",
         "width": 1536,
         "height": 1024,
@@ -3584,7 +3890,7 @@
       "alphaMode": "straight alpha from native reveal sprites; premultiplied box-filtered mips",
       "role": "shipped runtime exploration overlays rebound onto the native fixed overlay pool",
       "activeMasterImport": {
-        "root": "D:/Development/unrealMap_data/#Maps/zones",
+        "root": "C:/Developement/unrealMap_data/#Maps/zones",
         "file": "DunMorogh.png",
         "width": 2004,
         "height": 1336,
@@ -3596,7 +3902,7 @@
         "state": "authoritative full-map master with native active-zone fog fallback",
         "approvedForRuntime": true,
         "preserveNativeFog": true,
-        "nativeAlphaReference": "D:/Development/unrealUI_data/wowclassic_illus_maps/WoW Classic Maps/Sprite assets/DunMorogh",
+        "nativeAlphaReference": "C:/Developement/unrealUI_data/wowclassic_illus_maps/WoW Classic Maps/Sprite assets/DunMorogh",
         "nativeOverlayFiles": [
           "DunMoroghHighlight"
         ],
@@ -3643,7 +3949,7 @@
         "order": "row-major"
       },
       "master": {
-        "root": "D:/Development/unrealMap_data/#Maps/zones",
+        "root": "C:/Developement/unrealMap_data/#Maps/zones",
         "file": "durotar.png",
         "width": 1536,
         "height": 1024,
@@ -3695,7 +4001,7 @@
         "order": "row-major"
       },
       "master": {
-        "root": "D:/Development/unrealMap_data/#Maps/zones_unexplored",
+        "root": "C:/Developement/unrealMap_data/#Maps/zones_unexplored",
         "file": "Durotar.png",
         "width": 1536,
         "height": 1024,
@@ -3761,7 +4067,7 @@
       "alphaMode": "straight alpha from native reveal sprites; premultiplied box-filtered mips",
       "role": "shipped runtime exploration overlays rebound onto the native fixed overlay pool",
       "activeMasterImport": {
-        "root": "D:/Development/unrealMap_data/#Maps/zones",
+        "root": "C:/Developement/unrealMap_data/#Maps/zones",
         "file": "durotar.png",
         "width": 1536,
         "height": 1024,
@@ -3773,7 +4079,7 @@
         "state": "authoritative full-map master with native active-zone fog fallback",
         "approvedForRuntime": true,
         "preserveNativeFog": true,
-        "nativeAlphaReference": "D:/Development/unrealUI_data/wowclassic_illus_maps/WoW Classic Maps/Sprite assets/Durotar",
+        "nativeAlphaReference": "C:/Developement/unrealUI_data/wowclassic_illus_maps/WoW Classic Maps/Sprite assets/Durotar",
         "nativeOverlayFiles": [
           "DurotarHighlight"
         ],
@@ -3815,7 +4121,7 @@
         "order": "row-major"
       },
       "master": {
-        "root": "D:/Development/unrealMap_data/#Maps/zones",
+        "root": "C:/Developement/unrealMap_data/#Maps/zones",
         "file": "duskwood.png",
         "width": 2004,
         "height": 1336,
@@ -3867,7 +4173,7 @@
         "order": "row-major"
       },
       "master": {
-        "root": "D:/Development/unrealMap_data/#Maps/zones_unexplored",
+        "root": "C:/Developement/unrealMap_data/#Maps/zones_unexplored",
         "file": "Duskwood.png",
         "width": 1535,
         "height": 1024,
@@ -3948,7 +4254,7 @@
       "alphaMode": "straight alpha from native reveal sprites; premultiplied box-filtered mips",
       "role": "shipped runtime exploration overlays rebound onto the native fixed overlay pool",
       "activeMasterImport": {
-        "root": "D:/Development/unrealMap_data/#Maps/zones",
+        "root": "C:/Developement/unrealMap_data/#Maps/zones",
         "file": "duskwood.png",
         "width": 2004,
         "height": 1336,
@@ -3960,7 +4266,7 @@
         "state": "authoritative full-map master with native active-zone fog fallback",
         "approvedForRuntime": true,
         "preserveNativeFog": true,
-        "nativeAlphaReference": "D:/Development/unrealUI_data/wowclassic_illus_maps/WoW Classic Maps/Sprite assets/Duskwood",
+        "nativeAlphaReference": "C:/Developement/unrealUI_data/wowclassic_illus_maps/WoW Classic Maps/Sprite assets/Duskwood",
         "nativeOverlayFiles": [
           "DuskwoodHighlight"
         ],
@@ -4002,7 +4308,7 @@
         "order": "row-major"
       },
       "master": {
-        "root": "D:/Development/unrealMap_data/#Maps/zones",
+        "root": "C:/Developement/unrealMap_data/#Maps/zones",
         "file": "dustwallowmarsh.png",
         "width": 2004,
         "height": 1336,
@@ -4054,7 +4360,7 @@
         "order": "row-major"
       },
       "master": {
-        "root": "D:/Development/unrealMap_data/#Maps/zones_unexplored",
+        "root": "C:/Developement/unrealMap_data/#Maps/zones_unexplored",
         "file": "Dustwallow.png",
         "width": 1536,
         "height": 1024,
@@ -4119,7 +4425,7 @@
       "alphaMode": "straight alpha from native reveal sprites; premultiplied box-filtered mips",
       "role": "shipped runtime exploration overlays rebound onto the native fixed overlay pool",
       "activeMasterImport": {
-        "root": "D:/Development/unrealMap_data/#Maps/zones",
+        "root": "C:/Developement/unrealMap_data/#Maps/zones",
         "file": "dustwallowmarsh.png",
         "width": 2004,
         "height": 1336,
@@ -4131,7 +4437,7 @@
         "state": "authoritative full-map master with native active-zone fog fallback",
         "approvedForRuntime": true,
         "preserveNativeFog": true,
-        "nativeAlphaReference": "D:/Development/unrealUI_data/wowclassic_illus_maps/WoW Classic Maps/Sprite assets/Dustwallow",
+        "nativeAlphaReference": "C:/Developement/unrealUI_data/wowclassic_illus_maps/WoW Classic Maps/Sprite assets/Dustwallow",
         "nativeOverlayFiles": [
           "DustwallowHighlight"
         ],
@@ -4173,7 +4479,7 @@
         "order": "row-major"
       },
       "master": {
-        "root": "D:/Development/unrealMap_data/#Maps/zones",
+        "root": "C:/Developement/unrealMap_data/#Maps/zones",
         "file": "Eastern_Plaguelands.png",
         "width": 2004,
         "height": 1336,
@@ -4225,7 +4531,7 @@
         "order": "row-major"
       },
       "master": {
-        "root": "D:/Development/unrealMap_data/#Maps/zones_unexplored",
+        "root": "C:/Developement/unrealMap_data/#Maps/zones_unexplored",
         "file": "EasternPlaguelands.png",
         "width": 1535,
         "height": 1025,
@@ -4304,7 +4610,7 @@
       "alphaMode": "straight alpha from native reveal sprites; premultiplied box-filtered mips",
       "role": "shipped runtime exploration overlays rebound onto the native fixed overlay pool",
       "activeMasterImport": {
-        "root": "D:/Development/unrealMap_data/#Maps/zones",
+        "root": "C:/Developement/unrealMap_data/#Maps/zones",
         "file": "Eastern_Plaguelands.png",
         "width": 2004,
         "height": 1336,
@@ -4316,7 +4622,7 @@
         "state": "authoritative full-map master with native active-zone fog fallback",
         "approvedForRuntime": true,
         "preserveNativeFog": true,
-        "nativeAlphaReference": "D:/Development/unrealUI_data/wowclassic_illus_maps/WoW Classic Maps/Sprite assets/EasternPlaguelands",
+        "nativeAlphaReference": "C:/Developement/unrealUI_data/wowclassic_illus_maps/WoW Classic Maps/Sprite assets/EasternPlaguelands",
         "nativeOverlayFiles": [
           "EasternPlaguelandsHighlight"
         ],
@@ -4363,7 +4669,7 @@
         "order": "row-major"
       },
       "master": {
-        "root": "D:/Development/unrealMap_data/#Maps/zones",
+        "root": "C:/Developement/unrealMap_data/#Maps/zones",
         "file": "elwynn.png",
         "width": 1536,
         "height": 1024,
@@ -4415,7 +4721,7 @@
         "order": "row-major"
       },
       "master": {
-        "root": "D:/Development/unrealMap_data/#Maps/zones_unexplored",
+        "root": "C:/Developement/unrealMap_data/#Maps/zones_unexplored",
         "file": "Elwynn.png",
         "width": 1536,
         "height": 1024,
@@ -4487,7 +4793,7 @@
       "alphaMode": "straight alpha from native reveal sprites; premultiplied box-filtered mips",
       "role": "shipped runtime exploration overlays rebound onto the native fixed overlay pool",
       "activeMasterImport": {
-        "root": "D:/Development/unrealMap_data/#Maps/zones",
+        "root": "C:/Developement/unrealMap_data/#Maps/zones",
         "file": "elwynn.png",
         "width": 1536,
         "height": 1024,
@@ -4499,7 +4805,7 @@
         "state": "authoritative full-map master with native active-zone fog fallback",
         "approvedForRuntime": true,
         "preserveNativeFog": true,
-        "nativeAlphaReference": "D:/Development/unrealUI_data/wowclassic_illus_maps/WoW Classic Maps/Sprite assets/Elwynn",
+        "nativeAlphaReference": "C:/Developement/unrealUI_data/wowclassic_illus_maps/WoW Classic Maps/Sprite assets/Elwynn",
         "nativeOverlayFiles": [
           "ElwynnHighlight"
         ],
@@ -4548,7 +4854,7 @@
         "order": "row-major"
       },
       "master": {
-        "root": "D:/Development/unrealMap_data/#Maps/zones",
+        "root": "C:/Developement/unrealMap_data/#Maps/zones",
         "file": "felwood.png",
         "width": 1535,
         "height": 1024,
@@ -4600,7 +4906,7 @@
         "order": "row-major"
       },
       "master": {
-        "root": "D:/Development/unrealMap_data/#Maps/zones_unexplored",
+        "root": "C:/Developement/unrealMap_data/#Maps/zones_unexplored",
         "file": "Felwood.png",
         "width": 1536,
         "height": 1024,
@@ -4664,7 +4970,7 @@
       "alphaMode": "straight alpha from native reveal sprites; premultiplied box-filtered mips",
       "role": "shipped runtime exploration overlays rebound onto the native fixed overlay pool",
       "activeMasterImport": {
-        "root": "D:/Development/unrealMap_data/#Maps/zones",
+        "root": "C:/Developement/unrealMap_data/#Maps/zones",
         "file": "felwood.png",
         "width": 1535,
         "height": 1024,
@@ -4676,7 +4982,7 @@
         "state": "authoritative full-map master with native active-zone fog fallback",
         "approvedForRuntime": true,
         "preserveNativeFog": true,
-        "nativeAlphaReference": "D:/Development/unrealUI_data/wowclassic_illus_maps/WoW Classic Maps/Sprite assets/Felwood",
+        "nativeAlphaReference": "C:/Developement/unrealUI_data/wowclassic_illus_maps/WoW Classic Maps/Sprite assets/Felwood",
         "nativeOverlayFiles": [
           "FelwoodHighlight"
         ],
@@ -4718,7 +5024,7 @@
         "order": "row-major"
       },
       "master": {
-        "root": "D:/Development/unrealMap_data/#Maps/zones",
+        "root": "C:/Developement/unrealMap_data/#Maps/zones",
         "file": "Feralas.png",
         "width": 2004,
         "height": 1336,
@@ -4770,7 +5076,7 @@
         "order": "row-major"
       },
       "master": {
-        "root": "D:/Development/unrealMap_data/#Maps/zones_unexplored",
+        "root": "C:/Developement/unrealMap_data/#Maps/zones_unexplored",
         "file": "Feralas.png",
         "width": 1536,
         "height": 1024,
@@ -4841,7 +5147,7 @@
       "alphaMode": "straight alpha from native reveal sprites; premultiplied box-filtered mips",
       "role": "shipped runtime exploration overlays rebound onto the native fixed overlay pool",
       "activeMasterImport": {
-        "root": "D:/Development/unrealMap_data/#Maps/zones",
+        "root": "C:/Developement/unrealMap_data/#Maps/zones",
         "file": "Feralas.png",
         "width": 2004,
         "height": 1336,
@@ -4853,7 +5159,7 @@
         "state": "authoritative full-map master with native active-zone fog fallback",
         "approvedForRuntime": true,
         "preserveNativeFog": true,
-        "nativeAlphaReference": "D:/Development/unrealUI_data/wowclassic_illus_maps/WoW Classic Maps/Sprite assets/Feralas",
+        "nativeAlphaReference": "C:/Developement/unrealUI_data/wowclassic_illus_maps/WoW Classic Maps/Sprite assets/Feralas",
         "nativeOverlayFiles": [
           "FeralasHighlight"
         ],
@@ -4895,7 +5201,7 @@
         "order": "row-major"
       },
       "master": {
-        "root": "D:/Development/unrealMap_data/#Maps/zones",
+        "root": "C:/Developement/unrealMap_data/#Maps/zones",
         "file": "Hillsbrad.png",
         "width": 2004,
         "height": 1336,
@@ -4947,7 +5253,7 @@
         "order": "row-major"
       },
       "master": {
-        "root": "D:/Development/unrealMap_data/#Maps/zones_unexplored",
+        "root": "C:/Developement/unrealMap_data/#Maps/zones_unexplored",
         "file": "Hilsbrad.png",
         "width": 1536,
         "height": 1024,
@@ -5023,7 +5329,7 @@
       "alphaMode": "straight alpha from native reveal sprites; premultiplied box-filtered mips",
       "role": "shipped runtime exploration overlays rebound onto the native fixed overlay pool",
       "activeMasterImport": {
-        "root": "D:/Development/unrealMap_data/#Maps/zones",
+        "root": "C:/Developement/unrealMap_data/#Maps/zones",
         "file": "Hillsbrad.png",
         "width": 2004,
         "height": 1336,
@@ -5035,7 +5341,7 @@
         "state": "authoritative full-map master with native active-zone fog fallback",
         "approvedForRuntime": true,
         "preserveNativeFog": true,
-        "nativeAlphaReference": "D:/Development/unrealUI_data/wowclassic_illus_maps/WoW Classic Maps/Sprite assets/Hilsbrad",
+        "nativeAlphaReference": "C:/Developement/unrealUI_data/wowclassic_illus_maps/WoW Classic Maps/Sprite assets/Hilsbrad",
         "nativeOverlayFiles": [
           "HilsbradHighlight"
         ],
@@ -5077,7 +5383,7 @@
         "order": "row-major"
       },
       "master": {
-        "root": "D:/Development/unrealMap_data/#Maps/zones",
+        "root": "C:/Developement/unrealMap_data/#Maps/zones",
         "file": "Hinterlands.png",
         "width": 2004,
         "height": 1336,
@@ -5129,7 +5435,7 @@
         "order": "row-major"
       },
       "master": {
-        "root": "D:/Development/unrealMap_data/#Maps/zones_unexplored",
+        "root": "C:/Developement/unrealMap_data/#Maps/zones_unexplored",
         "file": "Hinterlands.png",
         "width": 1535,
         "height": 1024,
@@ -5201,7 +5507,7 @@
       "alphaMode": "straight alpha from native reveal sprites; premultiplied box-filtered mips",
       "role": "shipped runtime exploration overlays rebound onto the native fixed overlay pool",
       "activeMasterImport": {
-        "root": "D:/Development/unrealMap_data/#Maps/zones",
+        "root": "C:/Developement/unrealMap_data/#Maps/zones",
         "file": "Hinterlands.png",
         "width": 2004,
         "height": 1336,
@@ -5213,7 +5519,7 @@
         "state": "authoritative coherent explored master; native fog unavailable",
         "approvedForRuntime": true,
         "preserveNativeFog": false,
-        "nativeAlphaReference": "D:/Development/unrealUI_data/wowclassic_illus_maps/WoW Classic Maps/Sprite assets/Hinterlands",
+        "nativeAlphaReference": "C:/Developement/unrealUI_data/wowclassic_illus_maps/WoW Classic Maps/Sprite assets/Hinterlands",
         "nativeOverlayFiles": [
           "HinterlandsHighlight"
         ],
@@ -5256,7 +5562,7 @@
         "order": "row-major"
       },
       "master": {
-        "root": "D:/Development/unrealMap_data/#Maps/zones",
+        "root": "C:/Developement/unrealMap_data/#Maps/zones",
         "file": "LochModan.png",
         "width": 2004,
         "height": 1336,
@@ -5308,7 +5614,7 @@
         "order": "row-major"
       },
       "master": {
-        "root": "D:/Development/unrealMap_data/#Maps/zones_unexplored",
+        "root": "C:/Developement/unrealMap_data/#Maps/zones_unexplored",
         "file": "LochModan.png",
         "width": 1536,
         "height": 1024,
@@ -5386,7 +5692,7 @@
       "alphaMode": "straight alpha from native reveal sprites; premultiplied box-filtered mips",
       "role": "shipped runtime exploration overlays rebound onto the native fixed overlay pool",
       "activeMasterImport": {
-        "root": "D:/Development/unrealMap_data/#Maps/zones",
+        "root": "C:/Developement/unrealMap_data/#Maps/zones",
         "file": "LochModan.png",
         "width": 2004,
         "height": 1336,
@@ -5398,7 +5704,7 @@
         "state": "authoritative full-map master with native active-zone fog fallback",
         "approvedForRuntime": true,
         "preserveNativeFog": true,
-        "nativeAlphaReference": "D:/Development/unrealUI_data/wowclassic_illus_maps/WoW Classic Maps/Sprite assets/LochModan",
+        "nativeAlphaReference": "C:/Developement/unrealUI_data/wowclassic_illus_maps/WoW Classic Maps/Sprite assets/LochModan",
         "nativeOverlayFiles": [
           "LochModanHighlight"
         ],
@@ -5440,7 +5746,7 @@
         "order": "row-major"
       },
       "master": {
-        "root": "D:/Development/unrealMap_data/#Maps/zones",
+        "root": "C:/Developement/unrealMap_data/#Maps/zones",
         "file": "Moonglade.png",
         "width": 2004,
         "height": 1336,
@@ -5492,7 +5798,7 @@
         "order": "row-major"
       },
       "master": {
-        "root": "D:/Development/unrealMap_data/#Maps/zones_unexplored",
+        "root": "C:/Developement/unrealMap_data/#Maps/zones_unexplored",
         "file": "Moonglade.png",
         "width": 1536,
         "height": 1024,
@@ -5550,7 +5856,7 @@
       "alphaMode": "straight alpha from native reveal sprites; premultiplied box-filtered mips",
       "role": "shipped runtime exploration overlays rebound onto the native fixed overlay pool",
       "activeMasterImport": {
-        "root": "D:/Development/unrealMap_data/#Maps/zones",
+        "root": "C:/Developement/unrealMap_data/#Maps/zones",
         "file": "Moonglade.png",
         "width": 2004,
         "height": 1336,
@@ -5562,7 +5868,7 @@
         "state": "authoritative full-map master with native active-zone fog fallback",
         "approvedForRuntime": true,
         "preserveNativeFog": true,
-        "nativeAlphaReference": "D:/Development/unrealUI_data/wowclassic_illus_maps/WoW Classic Maps/Sprite assets/Moonglade",
+        "nativeAlphaReference": "C:/Developement/unrealUI_data/wowclassic_illus_maps/WoW Classic Maps/Sprite assets/Moonglade",
         "nativeOverlayFiles": [
           "MoongladeHighlight"
         ],
@@ -5604,7 +5910,7 @@
         "order": "row-major"
       },
       "master": {
-        "root": "D:/Development/unrealMap_data/#Maps/zones",
+        "root": "C:/Developement/unrealMap_data/#Maps/zones",
         "file": "mulgore.png",
         "width": 1536,
         "height": 1024,
@@ -5656,7 +5962,7 @@
         "order": "row-major"
       },
       "master": {
-        "root": "D:/Development/unrealMap_data/#Maps/zones_unexplored",
+        "root": "C:/Developement/unrealMap_data/#Maps/zones_unexplored",
         "file": "Mulgore.png",
         "width": 1536,
         "height": 1024,
@@ -5724,7 +6030,7 @@
       "alphaMode": "straight alpha from native reveal sprites; premultiplied box-filtered mips",
       "role": "shipped runtime exploration overlays rebound onto the native fixed overlay pool",
       "activeMasterImport": {
-        "root": "D:/Development/unrealMap_data/#Maps/zones",
+        "root": "C:/Developement/unrealMap_data/#Maps/zones",
         "file": "mulgore.png",
         "width": 1536,
         "height": 1024,
@@ -5736,7 +6042,7 @@
         "state": "authoritative full-map master with native active-zone fog fallback",
         "approvedForRuntime": true,
         "preserveNativeFog": true,
-        "nativeAlphaReference": "D:/Development/unrealUI_data/wowclassic_illus_maps/WoW Classic Maps/Sprite assets/Mulgore",
+        "nativeAlphaReference": "C:/Developement/unrealUI_data/wowclassic_illus_maps/WoW Classic Maps/Sprite assets/Mulgore",
         "nativeOverlayFiles": [
           "MulgoreHighlight"
         ],
@@ -5783,7 +6089,7 @@
         "order": "row-major"
       },
       "master": {
-        "root": "D:/Development/unrealMap_data/#Maps/zones",
+        "root": "C:/Developement/unrealMap_data/#Maps/zones",
         "file": "redbridge.png",
         "width": 1536,
         "height": 1024,
@@ -5835,7 +6141,7 @@
         "order": "row-major"
       },
       "master": {
-        "root": "D:/Development/unrealMap_data/#Maps/zones_unexplored",
+        "root": "C:/Developement/unrealMap_data/#Maps/zones_unexplored",
         "file": "Redridge.png",
         "width": 1536,
         "height": 1024,
@@ -5916,7 +6222,7 @@
       "alphaMode": "straight alpha from native reveal sprites; premultiplied box-filtered mips",
       "role": "shipped runtime exploration overlays rebound onto the native fixed overlay pool",
       "activeMasterImport": {
-        "root": "D:/Development/unrealMap_data/#Maps/zones",
+        "root": "C:/Developement/unrealMap_data/#Maps/zones",
         "file": "redbridge.png",
         "width": 1536,
         "height": 1024,
@@ -5928,7 +6234,7 @@
         "state": "authoritative full-map master with native active-zone fog fallback",
         "approvedForRuntime": true,
         "preserveNativeFog": true,
-        "nativeAlphaReference": "D:/Development/unrealUI_data/wowclassic_illus_maps/WoW Classic Maps/Sprite assets/Redridge",
+        "nativeAlphaReference": "C:/Developement/unrealUI_data/wowclassic_illus_maps/WoW Classic Maps/Sprite assets/Redridge",
         "nativeOverlayFiles": [
           "RedridgeHighlight"
         ],
@@ -5970,7 +6276,7 @@
         "order": "row-major"
       },
       "master": {
-        "root": "D:/Development/unrealMap_data/#Maps/zones",
+        "root": "C:/Developement/unrealMap_data/#Maps/zones",
         "file": "SearingGorge.png",
         "width": 2004,
         "height": 1336,
@@ -6022,7 +6328,7 @@
         "order": "row-major"
       },
       "master": {
-        "root": "D:/Development/unrealMap_data/#Maps/zones_unexplored",
+        "root": "C:/Developement/unrealMap_data/#Maps/zones_unexplored",
         "file": "SearingGorge.png",
         "width": 1536,
         "height": 1024,
@@ -6096,7 +6402,7 @@
       "alphaMode": "straight alpha from native reveal sprites; premultiplied box-filtered mips",
       "role": "shipped runtime exploration overlays rebound onto the native fixed overlay pool",
       "activeMasterImport": {
-        "root": "D:/Development/unrealMap_data/#Maps/zones",
+        "root": "C:/Developement/unrealMap_data/#Maps/zones",
         "file": "SearingGorge.png",
         "width": 2004,
         "height": 1336,
@@ -6108,7 +6414,7 @@
         "state": "authoritative coherent explored master; native fog unavailable",
         "approvedForRuntime": true,
         "preserveNativeFog": false,
-        "nativeAlphaReference": "D:/Development/unrealUI_data/wowclassic_illus_maps/WoW Classic Maps/Sprite assets/SearingGorge",
+        "nativeAlphaReference": "C:/Developement/unrealUI_data/wowclassic_illus_maps/WoW Classic Maps/Sprite assets/SearingGorge",
         "nativeOverlayFiles": [
           "SearingGorgeHighlight"
         ],
@@ -6150,7 +6456,7 @@
         "order": "row-major"
       },
       "master": {
-        "root": "D:/Development/unrealMap_data/#Maps/zones",
+        "root": "C:/Developement/unrealMap_data/#Maps/zones",
         "file": "Silithus.png",
         "width": 1536,
         "height": 1024,
@@ -6202,7 +6508,7 @@
         "order": "row-major"
       },
       "master": {
-        "root": "D:/Development/unrealMap_data/#Maps/zones_unexplored",
+        "root": "C:/Developement/unrealMap_data/#Maps/zones_unexplored",
         "file": "Silithus.png",
         "width": 1536,
         "height": 1024,
@@ -6278,7 +6584,7 @@
       "alphaMode": "straight alpha from native reveal sprites; premultiplied box-filtered mips",
       "role": "shipped runtime exploration overlays rebound onto the native fixed overlay pool",
       "activeMasterImport": {
-        "root": "D:/Development/unrealMap_data/#Maps/zones",
+        "root": "C:/Developement/unrealMap_data/#Maps/zones",
         "file": "Silithus.png",
         "width": 1536,
         "height": 1024,
@@ -6290,7 +6596,7 @@
         "state": "authoritative coherent explored master; native fog unavailable",
         "approvedForRuntime": true,
         "preserveNativeFog": false,
-        "nativeAlphaReference": "D:/Development/unrealUI_data/wowclassic_illus_maps/WoW Classic Maps/Sprite assets/Silithus",
+        "nativeAlphaReference": "C:/Developement/unrealUI_data/wowclassic_illus_maps/WoW Classic Maps/Sprite assets/Silithus",
         "nativeOverlayFiles": [
           "SilithusHighlight"
         ],
@@ -6366,7 +6672,7 @@
         "order": "row-major"
       },
       "master": {
-        "root": "D:/Development/unrealMap_data/#Maps/zones",
+        "root": "C:/Developement/unrealMap_data/#Maps/zones",
         "file": "silverpine.png",
         "width": 1536,
         "height": 1024,
@@ -6418,7 +6724,7 @@
         "order": "row-major"
       },
       "master": {
-        "root": "D:/Development/unrealMap_data/#Maps/zones_unexplored",
+        "root": "C:/Developement/unrealMap_data/#Maps/zones_unexplored",
         "file": "Silverpine.png",
         "width": 1536,
         "height": 1024,
@@ -6485,7 +6791,7 @@
       "alphaMode": "straight alpha from native reveal sprites; premultiplied box-filtered mips",
       "role": "shipped runtime exploration overlays rebound onto the native fixed overlay pool",
       "activeMasterImport": {
-        "root": "D:/Development/unrealMap_data/#Maps/zones",
+        "root": "C:/Developement/unrealMap_data/#Maps/zones",
         "file": "silverpine.png",
         "width": 1536,
         "height": 1024,
@@ -6497,7 +6803,7 @@
         "state": "authoritative full-map master with native active-zone fog fallback",
         "approvedForRuntime": true,
         "preserveNativeFog": true,
-        "nativeAlphaReference": "D:/Development/unrealUI_data/wowclassic_illus_maps/WoW Classic Maps/Sprite assets/Silverpine",
+        "nativeAlphaReference": "C:/Developement/unrealUI_data/wowclassic_illus_maps/WoW Classic Maps/Sprite assets/Silverpine",
         "nativeOverlayFiles": [
           "SilverpineHighlight"
         ],
@@ -6539,7 +6845,7 @@
         "order": "row-major"
       },
       "master": {
-        "root": "D:/Development/unrealMap_data/#Maps/zones",
+        "root": "C:/Developement/unrealMap_data/#Maps/zones",
         "file": "Stonetalon_Mountains.png",
         "width": 2004,
         "height": 1336,
@@ -6591,7 +6897,7 @@
         "order": "row-major"
       },
       "master": {
-        "root": "D:/Development/unrealMap_data/#Maps/zones_unexplored",
+        "root": "C:/Developement/unrealMap_data/#Maps/zones_unexplored",
         "file": "StonetalonMountains.png",
         "width": 1536,
         "height": 1024,
@@ -6662,7 +6968,7 @@
       "alphaMode": "straight alpha from native reveal sprites; premultiplied box-filtered mips",
       "role": "shipped runtime exploration overlays rebound onto the native fixed overlay pool",
       "activeMasterImport": {
-        "root": "D:/Development/unrealMap_data/#Maps/zones",
+        "root": "C:/Developement/unrealMap_data/#Maps/zones",
         "file": "Stonetalon_Mountains.png",
         "width": 2004,
         "height": 1336,
@@ -6674,7 +6980,7 @@
         "state": "authoritative full-map master with native active-zone fog fallback",
         "approvedForRuntime": true,
         "preserveNativeFog": true,
-        "nativeAlphaReference": "D:/Development/unrealUI_data/wowclassic_illus_maps/WoW Classic Maps/Sprite assets/StonetalonMountains",
+        "nativeAlphaReference": "C:/Developement/unrealUI_data/wowclassic_illus_maps/WoW Classic Maps/Sprite assets/StonetalonMountains",
         "nativeOverlayFiles": [
           "StonetalonMountainsHighlight"
         ],
@@ -6716,7 +7022,7 @@
         "order": "row-major"
       },
       "master": {
-        "root": "D:/Development/unrealMap_data/#Maps/zones",
+        "root": "C:/Developement/unrealMap_data/#Maps/zones",
         "file": "Stranglethorn.png",
         "width": 2004,
         "height": 1336,
@@ -6768,7 +7074,7 @@
         "order": "row-major"
       },
       "master": {
-        "root": "D:/Development/unrealMap_data/#Maps/zones_unexplored",
+        "root": "C:/Developement/unrealMap_data/#Maps/zones_unexplored",
         "file": "Stranglethorn.png",
         "width": 1536,
         "height": 1024,
@@ -6847,7 +7153,7 @@
       "alphaMode": "straight alpha from native reveal sprites; premultiplied box-filtered mips",
       "role": "shipped runtime exploration overlays rebound onto the native fixed overlay pool",
       "activeMasterImport": {
-        "root": "D:/Development/unrealMap_data/#Maps/zones",
+        "root": "C:/Developement/unrealMap_data/#Maps/zones",
         "file": "Stranglethorn.png",
         "width": 2004,
         "height": 1336,
@@ -6859,7 +7165,7 @@
         "state": "authoritative full-map master with native active-zone fog fallback",
         "approvedForRuntime": true,
         "preserveNativeFog": true,
-        "nativeAlphaReference": "D:/Development/unrealUI_data/wowclassic_illus_maps/WoW Classic Maps/Sprite assets/Stranglethorn",
+        "nativeAlphaReference": "C:/Developement/unrealUI_data/wowclassic_illus_maps/WoW Classic Maps/Sprite assets/Stranglethorn",
         "nativeOverlayFiles": [
           "StranglethornHighlight"
         ],
@@ -6901,7 +7207,7 @@
         "order": "row-major"
       },
       "master": {
-        "root": "D:/Development/unrealMap_data/#Maps/zones",
+        "root": "C:/Developement/unrealMap_data/#Maps/zones",
         "file": "swamp_of_sorrows.png",
         "width": 2004,
         "height": 1336,
@@ -6953,7 +7259,7 @@
         "order": "row-major"
       },
       "master": {
-        "root": "D:/Development/unrealMap_data/#Maps/zones_unexplored",
+        "root": "C:/Developement/unrealMap_data/#Maps/zones_unexplored",
         "file": "SwampOfSorrows.png",
         "width": 1536,
         "height": 1024,
@@ -7032,7 +7338,7 @@
       "alphaMode": "straight alpha from native reveal sprites; premultiplied box-filtered mips",
       "role": "shipped runtime exploration overlays rebound onto the native fixed overlay pool",
       "activeMasterImport": {
-        "root": "D:/Development/unrealMap_data/#Maps/zones",
+        "root": "C:/Developement/unrealMap_data/#Maps/zones",
         "file": "swamp_of_sorrows.png",
         "width": 2004,
         "height": 1336,
@@ -7044,7 +7350,7 @@
         "state": "authoritative full-map master with native active-zone fog fallback",
         "approvedForRuntime": true,
         "preserveNativeFog": true,
-        "nativeAlphaReference": "D:/Development/unrealUI_data/wowclassic_illus_maps/WoW Classic Maps/Sprite assets/SwampOfSorrows",
+        "nativeAlphaReference": "C:/Developement/unrealUI_data/wowclassic_illus_maps/WoW Classic Maps/Sprite assets/SwampOfSorrows",
         "nativeOverlayFiles": [
           "SwampOfSorrowsHighlight"
         ],
@@ -7086,7 +7392,7 @@
         "order": "row-major"
       },
       "master": {
-        "root": "D:/Development/unrealMap_data/#Maps/zones",
+        "root": "C:/Developement/unrealMap_data/#Maps/zones",
         "file": "Tanaris.png",
         "width": 2004,
         "height": 1336,
@@ -7138,7 +7444,7 @@
         "order": "row-major"
       },
       "master": {
-        "root": "D:/Development/unrealMap_data/#Maps/zones_unexplored",
+        "root": "C:/Developement/unrealMap_data/#Maps/zones_unexplored",
         "file": "Tanaris.png",
         "width": 1536,
         "height": 1024,
@@ -7210,7 +7516,7 @@
       "alphaMode": "straight alpha from native reveal sprites; premultiplied box-filtered mips",
       "role": "shipped runtime exploration overlays rebound onto the native fixed overlay pool",
       "activeMasterImport": {
-        "root": "D:/Development/unrealMap_data/#Maps/zones",
+        "root": "C:/Developement/unrealMap_data/#Maps/zones",
         "file": "Tanaris.png",
         "width": 2004,
         "height": 1336,
@@ -7222,7 +7528,7 @@
         "state": "authoritative full-map master with native active-zone fog fallback",
         "approvedForRuntime": true,
         "preserveNativeFog": true,
-        "nativeAlphaReference": "D:/Development/unrealUI_data/wowclassic_illus_maps/WoW Classic Maps/Sprite assets/Tanaris",
+        "nativeAlphaReference": "C:/Developement/unrealUI_data/wowclassic_illus_maps/WoW Classic Maps/Sprite assets/Tanaris",
         "nativeOverlayFiles": [
           "TanarisHighlight"
         ],
@@ -7264,7 +7570,7 @@
         "order": "row-major"
       },
       "master": {
-        "root": "D:/Development/unrealMap_data/#Maps/zones",
+        "root": "C:/Developement/unrealMap_data/#Maps/zones",
         "file": "Teldrassil.png",
         "width": 2004,
         "height": 1336,
@@ -7316,7 +7622,7 @@
         "order": "row-major"
       },
       "master": {
-        "root": "D:/Development/unrealMap_data/#Maps/zones_unexplored",
+        "root": "C:/Developement/unrealMap_data/#Maps/zones_unexplored",
         "file": "Teldrassil.png",
         "width": 1536,
         "height": 1024,
@@ -7380,7 +7686,7 @@
       "alphaMode": "straight alpha from native reveal sprites; premultiplied box-filtered mips",
       "role": "shipped runtime exploration overlays rebound onto the native fixed overlay pool",
       "activeMasterImport": {
-        "root": "D:/Development/unrealMap_data/#Maps/zones",
+        "root": "C:/Developement/unrealMap_data/#Maps/zones",
         "file": "Teldrassil.png",
         "width": 2004,
         "height": 1336,
@@ -7392,7 +7698,7 @@
         "state": "authoritative full-map master with native active-zone fog fallback",
         "approvedForRuntime": true,
         "preserveNativeFog": true,
-        "nativeAlphaReference": "D:/Development/unrealUI_data/wowclassic_illus_maps/WoW Classic Maps/Sprite assets/Teldrassil",
+        "nativeAlphaReference": "C:/Developement/unrealUI_data/wowclassic_illus_maps/WoW Classic Maps/Sprite assets/Teldrassil",
         "nativeOverlayFiles": [
           "TeldrassilHighlight"
         ],
@@ -7434,7 +7740,7 @@
         "order": "row-major"
       },
       "master": {
-        "root": "D:/Development/unrealMap_data/#Maps/zones",
+        "root": "C:/Developement/unrealMap_data/#Maps/zones",
         "file": "Thousandneedles.png",
         "width": 2004,
         "height": 1336,
@@ -7486,7 +7792,7 @@
         "order": "row-major"
       },
       "master": {
-        "root": "D:/Development/unrealMap_data/#Maps/zones_unexplored",
+        "root": "C:/Developement/unrealMap_data/#Maps/zones_unexplored",
         "file": "ThousandNeedles.png",
         "width": 1536,
         "height": 1024,
@@ -7553,7 +7859,7 @@
       "alphaMode": "straight alpha from native reveal sprites; premultiplied box-filtered mips",
       "role": "shipped runtime exploration overlays rebound onto the native fixed overlay pool",
       "activeMasterImport": {
-        "root": "D:/Development/unrealMap_data/#Maps/zones",
+        "root": "C:/Developement/unrealMap_data/#Maps/zones",
         "file": "Thousandneedles.png",
         "width": 2004,
         "height": 1336,
@@ -7565,7 +7871,7 @@
         "state": "authoritative full-map master with native active-zone fog fallback",
         "approvedForRuntime": true,
         "preserveNativeFog": true,
-        "nativeAlphaReference": "D:/Development/unrealUI_data/wowclassic_illus_maps/WoW Classic Maps/Sprite assets/Thousandneedles",
+        "nativeAlphaReference": "C:/Developement/unrealUI_data/wowclassic_illus_maps/WoW Classic Maps/Sprite assets/Thousandneedles",
         "nativeOverlayFiles": [
           "ThousandNeedlesHighlight"
         ],
@@ -7607,7 +7913,7 @@
         "order": "row-major"
       },
       "master": {
-        "root": "D:/Development/unrealMap_data/#Maps/zones",
+        "root": "C:/Developement/unrealMap_data/#Maps/zones",
         "file": "Tirisfal.png",
         "width": 2004,
         "height": 1336,
@@ -7659,7 +7965,7 @@
         "order": "row-major"
       },
       "master": {
-        "root": "D:/Development/unrealMap_data/#Maps/zones_unexplored",
+        "root": "C:/Developement/unrealMap_data/#Maps/zones_unexplored",
         "file": "Tirisfal.png",
         "width": 1536,
         "height": 1024,
@@ -7729,7 +8035,7 @@
       "alphaMode": "straight alpha from native reveal sprites; premultiplied box-filtered mips",
       "role": "shipped runtime exploration overlays rebound onto the native fixed overlay pool",
       "activeMasterImport": {
-        "root": "D:/Development/unrealMap_data/#Maps/zones",
+        "root": "C:/Developement/unrealMap_data/#Maps/zones",
         "file": "Tirisfal.png",
         "width": 2004,
         "height": 1336,
@@ -7741,7 +8047,7 @@
         "state": "authoritative full-map master with native active-zone fog fallback",
         "approvedForRuntime": true,
         "preserveNativeFog": true,
-        "nativeAlphaReference": "D:/Development/unrealUI_data/wowclassic_illus_maps/WoW Classic Maps/Sprite assets/Tirisfal",
+        "nativeAlphaReference": "C:/Developement/unrealUI_data/wowclassic_illus_maps/WoW Classic Maps/Sprite assets/Tirisfal",
         "nativeOverlayFiles": [
           "TirisfalHighlight"
         ],
@@ -7783,7 +8089,7 @@
         "order": "row-major"
       },
       "master": {
-        "root": "D:/Development/unrealMap_data/#Maps/zones",
+        "root": "C:/Developement/unrealMap_data/#Maps/zones",
         "file": "UngoroCrater.png",
         "width": 2004,
         "height": 1336,
@@ -7835,7 +8141,7 @@
         "order": "row-major"
       },
       "master": {
-        "root": "D:/Development/unrealMap_data/#Maps/zones_unexplored",
+        "root": "C:/Developement/unrealMap_data/#Maps/zones_unexplored",
         "file": "UngoroCrater.png",
         "width": 1536,
         "height": 1024,
@@ -7917,7 +8223,7 @@
       "alphaMode": "straight alpha from native reveal sprites; premultiplied box-filtered mips",
       "role": "shipped runtime exploration overlays rebound onto the native fixed overlay pool",
       "activeMasterImport": {
-        "root": "D:/Development/unrealMap_data/#Maps/zones",
+        "root": "C:/Developement/unrealMap_data/#Maps/zones",
         "file": "UngoroCrater.png",
         "width": 2004,
         "height": 1336,
@@ -7929,7 +8235,7 @@
         "state": "authoritative coherent explored master; native fog unavailable",
         "approvedForRuntime": true,
         "preserveNativeFog": false,
-        "nativeAlphaReference": "D:/Development/unrealUI_data/wowclassic_illus_maps/WoW Classic Maps/Sprite assets/UngoroCrater",
+        "nativeAlphaReference": "C:/Developement/unrealUI_data/wowclassic_illus_maps/WoW Classic Maps/Sprite assets/UngoroCrater",
         "nativeOverlayFiles": [
           "UngoroCraterHighlight"
         ],
@@ -7972,7 +8278,7 @@
         "order": "row-major"
       },
       "master": {
-        "root": "D:/Development/unrealMap_data/#Maps/zones",
+        "root": "C:/Developement/unrealMap_data/#Maps/zones",
         "file": "WesternPlaguelands.png",
         "width": 2004,
         "height": 1336,
@@ -8024,7 +8330,7 @@
         "order": "row-major"
       },
       "master": {
-        "root": "D:/Development/unrealMap_data/#Maps/zones_unexplored",
+        "root": "C:/Developement/unrealMap_data/#Maps/zones_unexplored",
         "file": "WesternPlaguelands.png",
         "width": 1535,
         "height": 1024,
@@ -8098,7 +8404,7 @@
       "alphaMode": "straight alpha from native reveal sprites; premultiplied box-filtered mips",
       "role": "shipped runtime exploration overlays rebound onto the native fixed overlay pool",
       "activeMasterImport": {
-        "root": "D:/Development/unrealMap_data/#Maps/zones",
+        "root": "C:/Developement/unrealMap_data/#Maps/zones",
         "file": "WesternPlaguelands.png",
         "width": 2004,
         "height": 1336,
@@ -8110,7 +8416,7 @@
         "state": "authoritative full-map master with native active-zone fog fallback",
         "approvedForRuntime": true,
         "preserveNativeFog": true,
-        "nativeAlphaReference": "D:/Development/unrealUI_data/wowclassic_illus_maps/WoW Classic Maps/Sprite assets/WesternPlaguelands",
+        "nativeAlphaReference": "C:/Developement/unrealUI_data/wowclassic_illus_maps/WoW Classic Maps/Sprite assets/WesternPlaguelands",
         "nativeOverlayFiles": [
           "WesternPlaguelandsHighlight"
         ],
@@ -8157,7 +8463,7 @@
         "order": "row-major"
       },
       "master": {
-        "root": "D:/Development/unrealMap_data/#Maps/zones",
+        "root": "C:/Developement/unrealMap_data/#Maps/zones",
         "file": "Westfall.png",
         "width": 1536,
         "height": 1024,
@@ -8209,7 +8515,7 @@
         "order": "row-major"
       },
       "master": {
-        "root": "D:/Development/unrealMap_data/#Maps/zones_unexplored",
+        "root": "C:/Developement/unrealMap_data/#Maps/zones_unexplored",
         "file": "Westfall.png",
         "width": 1536,
         "height": 1024,
@@ -8278,7 +8584,7 @@
       "alphaMode": "straight alpha from native reveal sprites; premultiplied box-filtered mips",
       "role": "shipped runtime exploration overlays rebound onto the native fixed overlay pool",
       "activeMasterImport": {
-        "root": "D:/Development/unrealMap_data/#Maps/zones",
+        "root": "C:/Developement/unrealMap_data/#Maps/zones",
         "file": "Westfall.png",
         "width": 1536,
         "height": 1024,
@@ -8290,7 +8596,7 @@
         "state": "authoritative full-map master with native active-zone fog fallback",
         "approvedForRuntime": true,
         "preserveNativeFog": true,
-        "nativeAlphaReference": "D:/Development/unrealUI_data/wowclassic_illus_maps/WoW Classic Maps/Sprite assets/Westfall",
+        "nativeAlphaReference": "C:/Developement/unrealUI_data/wowclassic_illus_maps/WoW Classic Maps/Sprite assets/Westfall",
         "nativeOverlayFiles": [
           "WestfallHighlight"
         ],
@@ -8332,7 +8638,7 @@
         "order": "row-major"
       },
       "master": {
-        "root": "D:/Development/unrealMap_data/#Maps/zones",
+        "root": "C:/Developement/unrealMap_data/#Maps/zones",
         "file": "Wetlands.png",
         "width": 2004,
         "height": 1336,
@@ -8384,7 +8690,7 @@
         "order": "row-major"
       },
       "master": {
-        "root": "D:/Development/unrealMap_data/#Maps/zones_unexplored",
+        "root": "C:/Developement/unrealMap_data/#Maps/zones_unexplored",
         "file": "Wetlands.png",
         "width": 1536,
         "height": 1024,
@@ -8455,7 +8761,7 @@
       "alphaMode": "straight alpha from native reveal sprites; premultiplied box-filtered mips",
       "role": "shipped runtime exploration overlays rebound onto the native fixed overlay pool",
       "activeMasterImport": {
-        "root": "D:/Development/unrealMap_data/#Maps/zones",
+        "root": "C:/Developement/unrealMap_data/#Maps/zones",
         "file": "Wetlands.png",
         "width": 2004,
         "height": 1336,
@@ -8467,7 +8773,7 @@
         "state": "authoritative full-map master with native active-zone fog fallback",
         "approvedForRuntime": true,
         "preserveNativeFog": true,
-        "nativeAlphaReference": "D:/Development/unrealUI_data/wowclassic_illus_maps/WoW Classic Maps/Sprite assets/Wetlands",
+        "nativeAlphaReference": "C:/Developement/unrealUI_data/wowclassic_illus_maps/WoW Classic Maps/Sprite assets/Wetlands",
         "nativeOverlayFiles": [
           "WetlandsHighlight"
         ],
@@ -8509,7 +8815,7 @@
         "order": "row-major"
       },
       "master": {
-        "root": "D:/Development/unrealMap_data/#Maps/zones",
+        "root": "C:/Developement/unrealMap_data/#Maps/zones",
         "file": "Winterspring.png",
         "width": 2004,
         "height": 1336,
@@ -8561,7 +8867,7 @@
         "order": "row-major"
       },
       "master": {
-        "root": "D:/Development/unrealMap_data/#Maps/zones_unexplored",
+        "root": "C:/Developement/unrealMap_data/#Maps/zones_unexplored",
         "file": "Winterspring.png",
         "width": 1536,
         "height": 1024,
@@ -8626,7 +8932,7 @@
       "alphaMode": "straight alpha from native reveal sprites; premultiplied box-filtered mips",
       "role": "shipped runtime exploration overlays rebound onto the native fixed overlay pool",
       "activeMasterImport": {
-        "root": "D:/Development/unrealMap_data/#Maps/zones",
+        "root": "C:/Developement/unrealMap_data/#Maps/zones",
         "file": "Winterspring.png",
         "width": 2004,
         "height": 1336,
@@ -8638,7 +8944,7 @@
         "state": "authoritative full-map master with native active-zone fog fallback",
         "approvedForRuntime": true,
         "preserveNativeFog": true,
-        "nativeAlphaReference": "D:/Development/unrealUI_data/wowclassic_illus_maps/WoW Classic Maps/Sprite assets/Winterspring",
+        "nativeAlphaReference": "C:/Developement/unrealUI_data/wowclassic_illus_maps/WoW Classic Maps/Sprite assets/Winterspring",
         "nativeOverlayFiles": [
           "WinterspringHighlight"
         ],

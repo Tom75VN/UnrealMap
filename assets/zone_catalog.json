@@ -86,7 +86,7 @@
         "notes": "User confirmed the explored HD map OK in game"
       },
       "unexploredSource": {
-        "root": "D:/Development/unrealMap_data/#Maps/zones_unexplored",
+        "root": "C:/Developement/unrealMap_data/#Maps/zones_unexplored",
         "file": "Alterac.png",
         "width": 1536,
         "height": 1024,
@@ -183,7 +183,7 @@
         "notes": "User confirmed the explored HD map OK in game"
       },
       "unexploredSource": {
-        "root": "D:/Development/unrealMap_data/#Maps/zones_unexplored",
+        "root": "C:/Developement/unrealMap_data/#Maps/zones_unexplored",
         "file": "Arathi.png",
         "width": 1536,
         "height": 1024,
@@ -285,7 +285,7 @@
         "notes": "User confirmed the explored HD map OK in game"
       },
       "unexploredSource": {
-        "root": "D:/Development/unrealMap_data/#Maps/zones_unexplored",
+        "root": "C:/Developement/unrealMap_data/#Maps/zones_unexplored",
         "file": "Ashenvale.png",
         "width": 1536,
         "height": 1024,
@@ -397,7 +397,7 @@
         "notes": "User confirmed the explored HD map OK in game"
       },
       "unexploredSource": {
-        "root": "D:/Development/unrealMap_data/#Maps/zones_unexplored",
+        "root": "C:/Developement/unrealMap_data/#Maps/zones_unexplored",
         "file": "Aszhara.png",
         "width": 1536,
         "height": 1024,
@@ -493,7 +493,7 @@
         "notes": "User confirmed the explored HD map OK in game"
       },
       "unexploredSource": {
-        "root": "D:/Development/unrealMap_data/#Maps/zones_unexplored",
+        "root": "C:/Developement/unrealMap_data/#Maps/zones_unexplored",
         "file": "Badlands.png",
         "width": 1536,
         "height": 1024,
@@ -589,7 +589,7 @@
         "notes": "User confirmed the explored HD map OK in game"
       },
       "unexploredSource": {
-        "root": "D:/Development/unrealMap_data/#Maps/zones_unexplored",
+        "root": "C:/Developement/unrealMap_data/#Maps/zones_unexplored",
         "file": "Barrens.png",
         "width": 1536,
         "height": 1024,
@@ -673,7 +673,7 @@
         "notes": "User confirmed the explored HD map OK in game"
       },
       "unexploredSource": {
-        "root": "D:/Development/unrealMap_data/#Maps/zones_unexplored",
+        "root": "C:/Developement/unrealMap_data/#Maps/zones_unexplored",
         "file": "BlastedLands.png",
         "width": 1536,
         "height": 1024,
@@ -774,7 +774,7 @@
         "notes": "User confirmed the explored HD map OK in game"
       },
       "unexploredSource": {
-        "root": "D:/Development/unrealMap_data/#Maps/zones_unexplored",
+        "root": "C:/Developement/unrealMap_data/#Maps/zones_unexplored",
         "file": "BurningSteppes.png",
         "width": 1536,
         "height": 1024,
@@ -854,7 +854,7 @@
         "notes": "User confirmed the explored HD map OK in game"
       },
       "unexploredSource": {
-        "root": "D:/Development/unrealMap_data/#Maps/zones_unexplored",
+        "root": "C:/Developement/unrealMap_data/#Maps/zones_unexplored",
         "file": "Darkshore.png",
         "width": 1536,
         "height": 1024,
@@ -936,7 +936,7 @@
         "notes": "User confirmed the explored HD map OK in game"
       },
       "unexploredSource": {
-        "root": "D:/Development/unrealMap_data/#Maps/zones_unexplored",
+        "root": "C:/Developement/unrealMap_data/#Maps/zones_unexplored",
         "file": "DeadwindPass.png",
         "width": 1536,
         "height": 1024,
@@ -1029,7 +1029,7 @@
         "notes": "User confirmed the explored HD map OK in game"
       },
       "unexploredSource": {
-        "root": "D:/Development/unrealMap_data/#Maps/zones_unexplored",
+        "root": "C:/Developement/unrealMap_data/#Maps/zones_unexplored",
         "file": "Desolace.png",
         "width": 1535,
         "height": 1024,
@@ -1119,7 +1119,7 @@
         "notes": "User confirmed the explored HD map OK in game"
       },
       "unexploredSource": {
-        "root": "D:/Development/unrealMap_data/#Maps/zones_unexplored",
+        "root": "C:/Developement/unrealMap_data/#Maps/zones_unexplored",
         "file": "DunMorogh.png",
         "width": 1536,
         "height": 1024,
@@ -1202,7 +1202,7 @@
         "notes": "User confirmed the explored HD map OK in game"
       },
       "unexploredSource": {
-        "root": "D:/Development/unrealMap_data/#Maps/zones_unexplored",
+        "root": "C:/Developement/unrealMap_data/#Maps/zones_unexplored",
         "file": "Durotar.png",
         "width": 1536,
         "height": 1024,
@@ -1312,7 +1312,7 @@
         "notes": "User confirmed the explored HD map OK in game"
       },
       "unexploredSource": {
-        "root": "D:/Development/unrealMap_data/#Maps/zones_unexplored",
+        "root": "C:/Developement/unrealMap_data/#Maps/zones_unexplored",
         "file": "Duskwood.png",
         "width": 1535,
         "height": 1024,
@@ -1396,7 +1396,7 @@
         "notes": "User confirmed the explored HD map OK in game"
       },
       "unexploredSource": {
-        "root": "D:/Development/unrealMap_data/#Maps/zones_unexplored",
+        "root": "C:/Developement/unrealMap_data/#Maps/zones_unexplored",
         "file": "Dustwallow.png",
         "width": 1536,
         "height": 1024,
@@ -1494,7 +1494,7 @@
         "notes": "User confirmed the explored HD map OK in game"
       },
       "unexploredSource": {
-        "root": "D:/Development/unrealMap_data/#Maps/zones_unexplored",
+        "root": "C:/Developement/unrealMap_data/#Maps/zones_unexplored",
         "file": "EasternPlaguelands.png",
         "width": 1535,
         "height": 1025,
@@ -1583,7 +1583,7 @@
         "notes": "Standard base tiles regenerated in unrealMap_World; unexplored tiles renamed Elwynn_Unexplored1..12 in unrealMap_Unexplored. Previous PASS covered the unexplored base only."
       },
       "unexploredSource": {
-        "root": "D:/Development/unrealMap_data/#Maps/zones_unexplored",
+        "root": "C:/Developement/unrealMap_data/#Maps/zones_unexplored",
         "file": "Elwynn.png",
         "width": 1536,
         "height": 1024,
@@ -1667,7 +1667,7 @@
         "notes": "User confirmed the explored HD map OK in game"
       },
       "unexploredSource": {
-        "root": "D:/Development/unrealMap_data/#Maps/zones_unexplored",
+        "root": "C:/Developement/unrealMap_data/#Maps/zones_unexplored",
         "file": "Felwood.png",
         "width": 1536,
         "height": 1024,
@@ -1757,7 +1757,7 @@
         "notes": "User confirmed the explored HD map OK in game"
       },
       "unexploredSource": {
-        "root": "D:/Development/unrealMap_data/#Maps/zones_unexplored",
+        "root": "C:/Developement/unrealMap_data/#Maps/zones_unexplored",
         "file": "Feralas.png",
         "width": 1536,
         "height": 1024,
@@ -1852,7 +1852,7 @@
         "notes": "User confirmed the explored HD map OK in game"
       },
       "unexploredSource": {
-        "root": "D:/Development/unrealMap_data/#Maps/zones_unexplored",
+        "root": "C:/Developement/unrealMap_data/#Maps/zones_unexplored",
         "file": "Hilsbrad.png",
         "width": 1536,
         "height": 1024,
@@ -1943,7 +1943,7 @@
         "notes": "User confirmed the explored HD map OK in game"
       },
       "unexploredSource": {
-        "root": "D:/Development/unrealMap_data/#Maps/zones_unexplored",
+        "root": "C:/Developement/unrealMap_data/#Maps/zones_unexplored",
         "file": "Hinterlands.png",
         "width": 1535,
         "height": 1024,
@@ -2040,7 +2040,7 @@
         "notes": "User confirmed the explored HD map OK in game"
       },
       "unexploredSource": {
-        "root": "D:/Development/unrealMap_data/#Maps/zones_unexplored",
+        "root": "C:/Developement/unrealMap_data/#Maps/zones_unexplored",
         "file": "LochModan.png",
         "width": 1536,
         "height": 1024,
@@ -2117,7 +2117,7 @@
         "notes": "User confirmed the explored HD map OK in game"
       },
       "unexploredSource": {
-        "root": "D:/Development/unrealMap_data/#Maps/zones_unexplored",
+        "root": "C:/Developement/unrealMap_data/#Maps/zones_unexplored",
         "file": "Moonglade.png",
         "width": 1536,
         "height": 1024,
@@ -2204,7 +2204,7 @@
         "notes": "User confirmed the explored HD map OK in game"
       },
       "unexploredSource": {
-        "root": "D:/Development/unrealMap_data/#Maps/zones_unexplored",
+        "root": "C:/Developement/unrealMap_data/#Maps/zones_unexplored",
         "file": "Mulgore.png",
         "width": 1536,
         "height": 1024,
@@ -2304,7 +2304,7 @@
         "notes": "User confirmed the explored HD map OK in game"
       },
       "unexploredSource": {
-        "root": "D:/Development/unrealMap_data/#Maps/zones_unexplored",
+        "root": "C:/Developement/unrealMap_data/#Maps/zones_unexplored",
         "file": "Redridge.png",
         "width": 1536,
         "height": 1024,
@@ -2397,7 +2397,7 @@
         "notes": "User confirmed the explored HD map OK in game"
       },
       "unexploredSource": {
-        "root": "D:/Development/unrealMap_data/#Maps/zones_unexplored",
+        "root": "C:/Developement/unrealMap_data/#Maps/zones_unexplored",
         "file": "SearingGorge.png",
         "width": 1536,
         "height": 1024,
@@ -2526,7 +2526,7 @@
         "notes": "User confirmed the explored HD map OK in game"
       },
       "unexploredSource": {
-        "root": "D:/Development/unrealMap_data/#Maps/zones_unexplored",
+        "root": "C:/Developement/unrealMap_data/#Maps/zones_unexplored",
         "file": "Silithus.png",
         "width": 1536,
         "height": 1024,
@@ -2612,7 +2612,7 @@
         "notes": "User confirmed the explored HD map OK in game"
       },
       "unexploredSource": {
-        "root": "D:/Development/unrealMap_data/#Maps/zones_unexplored",
+        "root": "C:/Developement/unrealMap_data/#Maps/zones_unexplored",
         "file": "Silverpine.png",
         "width": 1536,
         "height": 1024,
@@ -2702,7 +2702,7 @@
         "notes": "User confirmed the explored HD map OK in game"
       },
       "unexploredSource": {
-        "root": "D:/Development/unrealMap_data/#Maps/zones_unexplored",
+        "root": "C:/Developement/unrealMap_data/#Maps/zones_unexplored",
         "file": "StonetalonMountains.png",
         "width": 1536,
         "height": 1024,
@@ -2800,7 +2800,7 @@
         "notes": "User confirmed the explored HD map OK in game"
       },
       "unexploredSource": {
-        "root": "D:/Development/unrealMap_data/#Maps/zones_unexplored",
+        "root": "C:/Developement/unrealMap_data/#Maps/zones_unexplored",
         "file": "Stranglethorn.png",
         "width": 1536,
         "height": 1024,
@@ -2898,7 +2898,7 @@
         "notes": "User confirmed the explored HD map OK in game"
       },
       "unexploredSource": {
-        "root": "D:/Development/unrealMap_data/#Maps/zones_unexplored",
+        "root": "C:/Developement/unrealMap_data/#Maps/zones_unexplored",
         "file": "SwampOfSorrows.png",
         "width": 1536,
         "height": 1024,
@@ -2989,7 +2989,7 @@
         "notes": "User confirmed the explored HD map OK in game"
       },
       "unexploredSource": {
-        "root": "D:/Development/unrealMap_data/#Maps/zones_unexplored",
+        "root": "C:/Developement/unrealMap_data/#Maps/zones_unexplored",
         "file": "Tanaris.png",
         "width": 1536,
         "height": 1024,
@@ -3072,7 +3072,7 @@
         "notes": "User confirmed the explored HD map OK in game"
       },
       "unexploredSource": {
-        "root": "D:/Development/unrealMap_data/#Maps/zones_unexplored",
+        "root": "C:/Developement/unrealMap_data/#Maps/zones_unexplored",
         "file": "Teldrassil.png",
         "width": 1536,
         "height": 1024,
@@ -3158,7 +3158,7 @@
         "notes": "User confirmed the explored HD map OK in game"
       },
       "unexploredSource": {
-        "root": "D:/Development/unrealMap_data/#Maps/zones_unexplored",
+        "root": "C:/Developement/unrealMap_data/#Maps/zones_unexplored",
         "file": "ThousandNeedles.png",
         "width": 1536,
         "height": 1024,
@@ -3247,7 +3247,7 @@
         "notes": "User confirmed the explored HD map OK in game"
       },
       "unexploredSource": {
-        "root": "D:/Development/unrealMap_data/#Maps/zones_unexplored",
+        "root": "C:/Developement/unrealMap_data/#Maps/zones_unexplored",
         "file": "Tirisfal.png",
         "width": 1536,
         "height": 1024,
@@ -3348,7 +3348,7 @@
         "notes": "User confirmed the explored HD map OK in game"
       },
       "unexploredSource": {
-        "root": "D:/Development/unrealMap_data/#Maps/zones_unexplored",
+        "root": "C:/Developement/unrealMap_data/#Maps/zones_unexplored",
         "file": "UngoroCrater.png",
         "width": 1536,
         "height": 1024,
@@ -3441,7 +3441,7 @@
         "notes": "User confirmed the explored HD map OK in game"
       },
       "unexploredSource": {
-        "root": "D:/Development/unrealMap_data/#Maps/zones_unexplored",
+        "root": "C:/Developement/unrealMap_data/#Maps/zones_unexplored",
         "file": "WesternPlaguelands.png",
         "width": 1535,
         "height": 1024,
@@ -3529,7 +3529,7 @@
         "notes": "User confirmed the explored HD map OK in game"
       },
       "unexploredSource": {
-        "root": "D:/Development/unrealMap_data/#Maps/zones_unexplored",
+        "root": "C:/Developement/unrealMap_data/#Maps/zones_unexplored",
         "file": "Westfall.png",
         "width": 1536,
         "height": 1024,
@@ -3619,7 +3619,7 @@
         "notes": "User confirmed the explored HD map OK in game"
       },
       "unexploredSource": {
-        "root": "D:/Development/unrealMap_data/#Maps/zones_unexplored",
+        "root": "C:/Developement/unrealMap_data/#Maps/zones_unexplored",
         "file": "Wetlands.png",
         "width": 1536,
         "height": 1024,
@@ -3703,7 +3703,7 @@
         "notes": "User confirmed the explored HD map OK in game"
       },
       "unexploredSource": {
-        "root": "D:/Development/unrealMap_data/#Maps/zones_unexplored",
+        "root": "C:/Developement/unrealMap_data/#Maps/zones_unexplored",
         "file": "Winterspring.png",
         "width": 1536,
         "height": 1024,

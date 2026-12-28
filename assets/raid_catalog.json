@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "source": {
-    "root": "D:/Development/unrealUI_data/WorldMap/#Raid",
+    "root": "C:/Developement/unrealUI_data/WorldMap/#Raid",
     "included": "the thirteen declared non-turtle_ folders and their .blp files",
     "excluded": "all .tga files and every turtle_ custom-content folder",
     "provenance": "supplied by the user from the local WorldMap export",

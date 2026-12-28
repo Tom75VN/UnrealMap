@@ -2,10 +2,10 @@
 unrealMap / MapTerrain.lua
 
 Terrain view (user request, 2026-11-27): on a zone map, the rendered 3D
-terrain of the unrealMap_World pack cross-fades over the painted map between
+terrain of the active world pack cross-fades over the painted map between
 FADE_FROM and FADE_TO zoom, and such a zone zooms on to 14.1x (TERRAIN_STOPS).
 
-Source: Packs/unrealMap_World/Terrain/Azeroth, the 13000x12000 Barrens Chat
+Source: Terrain/Azeroth in unrealMap_World and its Chinese edition, the 13000x12000 Barrens Chat
 terrain composite cut into 26x24 pages of 512 px (assets/
 terrain_atlas_manifest.json). Kalimdor fills its left part, the Eastern
 Kingdoms its right part, both at 0.48 px per yard (256 px per ADT tile).
@@ -28,10 +28,6 @@ drawing above the native tiles and overlays.
 local W = type(unrealMap) == "table" and unrealMap.MapWindow
 if type(W) ~= "table" then return end
 
-local PACK = "unrealMap_World"
--- First pack version that ships the terrain pages (.claude/rules/release.md).
-local PACK_MIN_VERSION = "1.1.0"
-local PAGE_ROOT = "Interface\\AddOns\\unrealMap_World\\Terrain\\Azeroth\\TerrainClassic"
 local PAGE_SIZE, PAGE_COLUMNS, PAGE_ROWS = 512, 26, 24
 local ATLAS_WIDTH, ATLAS_HEIGHT = 13000, 12000
 local PIXELS_PER_YARD = 0.48
@@ -111,6 +107,8 @@ local terrain = {
   used = 0,
   -- The zone the atlas rectangle below belongs to.
   zone = nil,
+  -- The active pack's page path (false: none); fixed for the session.
+  root = nil,
   x = 0, y = 0, w = 0, h = 0,
 }
 
@@ -137,8 +135,11 @@ local function ZoneRect()
 end
 
 local function PackReady()
-  return type(unrealMap.IsPackAtLeast) == "function" and
-         unrealMap.IsPackAtLeast(PACK, PACK_MIN_VERSION)
+  if terrain.root == nil then
+    terrain.root = type(unrealMap.TerrainPageRoot) == "function"
+      and unrealMap.TerrainPageRoot() or false
+  end
+  return terrain.root ~= false
 end
 
 local function Slot(i)
@@ -214,7 +215,7 @@ local function Place()
           -- built only when the slot takes another page.
           local page = row * PAGE_COLUMNS + column
           if slot.page ~= page then
-            local path = string.format("%sR%02dC%02d", PAGE_ROOT, row + 1, column + 1)
+            local path = string.format("%sR%02dC%02d", terrain.root, row + 1, column + 1)
             if slot.path ~= path then
               pcall(region.SetTexture, region, path)
               slot.path = path

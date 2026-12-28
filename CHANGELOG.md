@@ -4,6 +4,45 @@ Player-visible unrealMap changes, newest first. Keep every bullet short, clear a
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-28
+
+### Added
+
+- World map: Simplified Chinese place names with the new optional `unrealMap_World_zhCN` data pack.
+- A window tells you to update when a guild or group member has a newer unrealMap.
+- Settings: without unrealUI, one window like its own now lists all your Unreal addons.
+
+#### Mobile
+
+- World map: pinch to zoom in and out. An on-map hint shows the gesture.
+
+### Changed
+
+- The like reminder and the missing data pack notice are easier to read, and liking opens Unreal Map's page.
+- Like reminders: only one Unreal addon asks per login, each in turn.
+- Like reminder: a close button at the top right, to decide later.
+
+#### Desktop
+
+- World map: the "Zoom" hint sits at the left of the header, no longer over the buttons.
+
+#### Mobile
+
+- World map: the Layers menu groups its options by addon, with each addon's icon.
+
+### Fixed
+
+- World map: with fog kept, Ironforge, Stormwind or Thunder Bluff could vanish from their zone's map.
+
+#### Desktop
+
+- World map: opening it with the right button held zoomed out on release.
+- Minimap button: after a /reload, it could go back to its first place.
+
+#### Mobile
+
+- World map: the back arrow sometimes failed to leave the displayed map.
+
 ## [1.1.7] - 2026-12-15
 
 ### Added

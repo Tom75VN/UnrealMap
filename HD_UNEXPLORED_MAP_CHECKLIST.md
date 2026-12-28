@@ -47,6 +47,6 @@ Progress: **5 / 40 complete**
 
 ## Locations
 
-- Native stitched zone references: `D:\Development\unrealUI_data\wowclassic_illus_maps\WoW Classic Maps\Explored zones`
-- HD unexplored PNG masters: `D:\Development\unrealMap_data\#Maps\zones_unexplored`
+- Native stitched zone references: `C:\Developement\unrealUI_data\wowclassic_illus_maps\WoW Classic Maps\Explored zones`
+- HD unexplored PNG masters: `C:\Developement\unrealMap_data\#Maps\zones_unexplored`
 - Generated runtime pack: `Packs\unrealMap_Unexplored\World_Unexplored`

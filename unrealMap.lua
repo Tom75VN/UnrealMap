@@ -18,11 +18,29 @@ local CATEGORY_PACKS = {
   Raids = "unrealMap_Instances",
 }
 -- Every data pack, in the order the settings page lists them.
-local PACKS = { "unrealMap_World", "unrealMap_Unexplored", "unrealMap_Instances" }
+local PACKS = {
+  "unrealMap_World", "unrealMap_World_zhCN", "unrealMap_Unexplored", "unrealMap_Instances",
+}
 
-local function CategoryRoot(category)
-  return ADDON_ROOT .. CATEGORY_PACKS[category] .. "\\" .. category .. "\\"
-end
+-- The optional Simplified Chinese edition of unrealMap_World. While it is
+-- installed and enabled its maps replace the English ones, with or without
+-- unrealMap_World. Every file is its English counterpart's name behind the
+-- prefix (the client resolves textures by basename). unexplored: the bases
+-- with place names; the others hold no text and stay in unrealMap_Unexplored.
+-- Keep in sync with tools/map_geometry.py.
+local CHINESE = {
+  pack = "unrealMap_World_zhCN",
+  prefix = "zhCN_",
+  categories = {
+    Battlegrounds = true, Capitals = true, Continents = true, Terrain = true, World = true,
+  },
+  unexplored = {
+    Arathi = true, Ashenvale = true, Badlands = true, Barrens = true,
+    BlastedLands = true, BurningSteppes = true, DeadwindPass = true, Duskwood = true,
+    Dustwallow = true, Elwynn = true, Feralas = true, Mulgore = true,
+    Silverpine = true, ThousandNeedles = true, Tirisfal = true, Westfall = true,
+  },
+}
 
 local MAP_CATEGORIES = {
   AlteracValley = "Battlegrounds",
@@ -247,13 +265,6 @@ local function AssetMapName(mapName)
   return mapNameByLower[string.lower(mapName)] or mapName
 end
 
-local function AssetRoot(mapName)
-  local assetMapName = AssetMapName(mapName)
-  local category = MAP_CATEGORIES[assetMapName]
-  if not category then return nil end
-  return CategoryRoot(category) .. assetMapName
-end
-
 -- SetTexture cannot detect a missing file (textures.gettexture_echoes_missing_path),
 -- so a map binds only when the pack it reads from is installed. The client
 -- lists addons once per session; the cache holds one entry per pack.
@@ -293,6 +304,24 @@ end
 -- Installed and not switched off: the pack's textures may be bound.
 local function IsPackUsable(pack)
   return IsPackInstalled(pack) and not IsPackDisabled(pack)
+end
+
+-- The pack a category's maps are read from.
+local function CategoryPack(category)
+  if CHINESE.categories[category] and IsPackUsable(CHINESE.pack) then return CHINESE.pack end
+  return CATEGORY_PACKS[category]
+end
+
+-- What a pack puts before each of its file names.
+local function PackFilePrefix(pack)
+  return pack == CHINESE.pack and CHINESE.prefix or ""
+end
+
+local function AssetRoot(mapName)
+  local assetMapName = AssetMapName(mapName)
+  local category = MAP_CATEGORIES[assetMapName]
+  if not category then return nil end
+  return ADDON_ROOT .. CategoryPack(category) .. "\\" .. category .. "\\" .. assetMapName
 end
 
 -- Files added to a pack after its first release are bound only when the
@@ -350,6 +379,16 @@ local function IsPackAtLeast(pack, minimum)
   return result
 end
 
+-- The terrain page path up to its row and column (MapTerrain.lua), or nil
+-- without a pack that has them: any Chinese one, unrealMap_World from 1.1.0.
+local TERRAIN_SINCE = "1.1.0"
+
+local function TerrainPageRoot()
+  local pack = CategoryPack("Terrain")
+  if pack ~= CHINESE.pack and not IsPackAtLeast(pack, TERRAIN_SINCE) then return nil end
+  return ADDON_ROOT .. pack .. "\\Terrain\\Azeroth\\" .. PackFilePrefix(pack) .. "TerrainClassic"
+end
+
 local function RequirePack(pack)
   if IsPackUsable(pack) then return true end
   -- Switched off on purpose: no reminder to install it.
@@ -367,7 +406,7 @@ end
 
 local function MapPacksInstalled(mapName)
   local category = MAP_CATEGORIES[AssetMapName(mapName)]
-  return category ~= nil and RequirePack(CATEGORY_PACKS[category])
+  return category ~= nil and RequirePack(CategoryPack(category))
 end
 
 -- A zone with a themed unexplored master keeps its standard base in
@@ -380,6 +419,13 @@ local function UsesUnexploredBase(assetMapName)
   return type(since) == "string" and IsPackAtLeast(pack, since)
 end
 
+-- unrealMap_Unexplored turns the unexplored bases on; one with place names is
+-- then read from the Chinese pack while that pack is usable.
+local function UnexploredPack(assetMapName)
+  if CHINESE.unexplored[assetMapName] and IsPackUsable(CHINESE.pack) then return CHINESE.pack end
+  return CATEGORY_PACKS[UNEXPLORED_CATEGORY]
+end
+
 local function IsFogRevealEnabled()
   local db = _G["unrealMapDB"]
   return type(db) ~= "table" or db.revealFog ~= false
@@ -389,35 +435,36 @@ end
 -- unrealMap_World 1.2.0: its base and every overlay baked into 12 tiles, so
 -- no overlay is bound (GetNumMapOverlays below). About 37 textures become 12:
 -- the worst zone-open frame went from 112 to 61 ms on the Android client
--- (emulator, 2026-12-02, user report of the open-map frame drop).
+-- (emulator, 2026-12-02, user report of the open-map frame drop). Every
+-- release of the Chinese pack has them.
 local EXPLORED_BASE_SINCE = "1.2.0"
 
 local function UsesExploredBase(assetMapName)
   return MAP_CATEGORIES[assetMapName] == "World" and IsFogRevealEnabled()
-    and IsPackAtLeast(CATEGORY_PACKS.World, EXPLORED_BASE_SINCE)
+    and (IsPackUsable(CHINESE.pack)
+      or IsPackAtLeast(CATEGORY_PACKS.World, EXPLORED_BASE_SINCE))
 end
 
 local function AssetTileRoot(mapName)
   local assetMapName = AssetMapName(mapName)
   if UsesExploredBase(assetMapName) then return AssetRoot(assetMapName) end
   if UsesUnexploredBase(assetMapName) then
-    return CategoryRoot(UNEXPLORED_CATEGORY) .. assetMapName
+    return ADDON_ROOT .. UnexploredPack(assetMapName) .. "\\" .. UNEXPLORED_CATEGORY
+      .. "\\" .. assetMapName
   end
   return AssetRoot(assetMapName)
 end
 
 local function AssetTileStem(mapName)
   local assetMapName = AssetMapName(mapName)
-  if UsesExploredBase(assetMapName) then
-    return assetMapName .. "_Explored"
-  elseif UsesUnexploredBase(assetMapName) then
-    return assetMapName .. "_Unexplored"
-  elseif MAP_CATEGORIES[assetMapName] == "Dungeons" then
-    return "Dungeon" .. assetMapName
-  elseif MAP_CATEGORIES[assetMapName] == "Raids" then
-    return "Raid" .. assetMapName
+  local category = MAP_CATEGORIES[assetMapName]
+  if category == "Dungeons" then return "Dungeon" .. assetMapName end
+  if category == "Raids" then return "Raid" .. assetMapName end
+  if not UsesExploredBase(assetMapName) and UsesUnexploredBase(assetMapName) then
+    return PackFilePrefix(UnexploredPack(assetMapName)) .. assetMapName .. "_Unexplored"
   end
-  return assetMapName
+  local stem = PackFilePrefix(CategoryPack(category)) .. assetMapName
+  return UsesExploredBase(assetMapName) and stem .. "_Explored" or stem
 end
 
 local function IsDungeonMap(mapName)
@@ -457,9 +504,10 @@ local OVERLAY_FILE_PREFIXED = {
 -- but duplicating every overlay name at startup wastes memory for maps that
 -- are not being viewed. Per lowercase native basename: the HD path, and that
 -- path normalized (NormalizePath's form) for comparing against GetTexture.
--- overlayBound: the HD paths of unprefixed files as GetTexture echoes them
--- ("/" for "\", case kept; textures.gettexture_echoes_missing_path), so a
--- region already bound is recognized without normalizing its texture.
+-- overlayBound: the HD paths as GetTexture echoes them ("/" for "\", case
+-- kept; textures.gettexture_echoes_missing_path), so a region already bound
+-- is recognized: without normalizing its texture, and when a prefixed file's
+-- own basename is no overlay name.
 -- Built once per map switch into the same three tables.
 local overlayLookupMap
 local overlayPath, overlayPathNorm, overlayBound = {}, {}, {}
@@ -474,19 +522,20 @@ local function OverlayPaths(mapName)
   local names = MAP_OVERLAYS[mapName] or {}
   local prefixed = OVERLAY_FILE_PREFIXED[mapName]
   local root = AssetRoot(mapName)
+  local filePrefix = PackFilePrefix(CategoryPack(MAP_CATEGORIES[mapName]))
   local i
   for i = 1, table.getn(names) do
     local key = string.lower(names[i])
     local stem = string.gsub(key, "%d+$", "")
     local file = names[i]
-    local isPrefixed = prefixed and prefixed[stem]
-    if isPrefixed then file = mapName .. file end
+    if prefixed and prefixed[stem] then file = mapName .. file end
+    file = filePrefix .. file
     if root then
       local path = root .. "\\" .. file
       local slash = string.gsub(path, "\\", "/")
       overlayPath[key] = path
       overlayPathNorm[key] = string.lower(slash)
-      if not isPrefixed then overlayBound[slash] = true end
+      overlayBound[slash] = true
     end
   end
   overlayLookupMap = mapName
@@ -715,7 +764,10 @@ local function CurrentMapName()
     end
   end
   local texture = NormalizePath(SafeTexture(_G["WorldMapDetailTile1"]))
-  if texture and string.find(texture, "/world/world1$") then return "World" end
+  if texture and (string.find(texture, "/world/world1$")
+      or string.find(texture, "/world/zhcn_world1$")) then
+    return "World"
+  end
   return nil
 end
 
@@ -1720,7 +1772,7 @@ RefreshDungeonContext()
 RefreshRaidContext()
 
 unrealMap = {
-  version = "1.1.7",
+  version = "1.2.0",
   ApplyReplacement = ApplyReplacement,
   BindNow = BindNow,
   ClearBindings = ClearBindings,
@@ -1732,6 +1784,7 @@ unrealMap = {
   IsPackDisabled = IsPackDisabled,
   IsPackAtLeast = IsPackAtLeast,
   GetPackVersion = GetPackVersion,
+  TerrainPageRoot = TerrainPageRoot,
   -- The map whose HD textures are bound now, as its asset name; nil while
   -- the map is native or closed.
   GetActiveMap = function()
