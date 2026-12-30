@@ -1,0 +1,10 @@
+## Interface: 11200
+## Title: |cffffffffUnreal |cfff5ae0aMap|r - 3D World Maps HD textures
+## Notes: The 3D world map of unrealMap in four times more detail when zoomed in.
+## Author: Thomas
+## Version: 1.0.0
+## LoadOnDemand: 1
+
+# The client registers an addon only when its .toc lists a file. LoadOnDemand
+# packs are never loaded, so this texture is listed, not read.
+World3D\World3DHD0L1R02C04.blp

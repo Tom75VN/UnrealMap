@@ -1,0 +1,51 @@
+{
+  "schemaVersion": 1,
+  "project": "unrealMap",
+  "pack": "unrealMap_World3D_HD",
+  "purpose": "The 3D terrain of the world map at four times its size, for the zoomed-in 3D view (user request, 2026-12-30)",
+  "provenance": {
+    "sources": [
+      {
+        "what": "HD terrain tiles, 1024 px per ADT tile (WebP quality 80)",
+        "path": "C:/Games/Azeroth Launcher/#Addon-Dev/#dashboard-POIs/dist/assets/maps-hd",
+        "madeBy": "generate_terrain_hd.py of that tool",
+        "from": [
+          "WoW Classic terrain renders, enlarged 4x and sharpened (colours, buildings, water)",
+          "World of Warcraft 1.12.1 client terrain and ground textures (detail)",
+          "WoW: Forever minimap pictures, 512 px per tile (sharpness, only where the ground is the same)"
+        ]
+      },
+      {
+        "what": "Classic terrain composite of unrealMap_World",
+        "manifest": "assets/terrain_atlas_manifest.json",
+        "use": "what the world looks like; enlarged where the HD tiles show another version of the game or are missing"
+      }
+    ],
+    "authorOrOwner": "teebling / Barrens Chat for the composite; Blizzard Entertainment for the client and Forever art; author of the dashboard's continent renders as named by their file names, the same Barrens Chat series",
+    "licenseOrPermission": "Composite: non-commercial use with attribution and a link. Blizzard art: no redistribution licence documented; publishing decided by the user on 2026-12-30."
+  },
+  "pipeline": {
+    "generator": "python -B tools/build_terrain_hd.py",
+    "transforms": "HD tiles cut again on the composite's page grid (no resampling); where their blurred colour is more than 6 to 12 of 255 away from the composite (Stormwind Harbor, Dalaran crater, Scarlet Enclave, zone borders), the composite enlarged 4x (bicubic, unsharp 0.6) is blended in",
+    "registration": "HD tiles against the composite by template matching: shift 0,0 on 126 of 157 sampled tiles; the others are near-flat or other-version tiles",
+    "shareFromHDTiles": 0.86,
+    "scale": "1.92 px per yard, 4x the composite",
+    "naming": "World3DHD<continent>R<row>C<column>; the reduced levels World3DHD<continent>L<level>R<row>C<column>, byte copies of SeamlessTerrain*",
+    "format": "BLP2 DXT1, 512x512, opaque, 11 mips",
+    "pageList": "MapTerrainHDData.lua"
+  },
+  "runtime": {
+    "folder": "Interface/AddOns/unrealMap_World3D_HD/World3D",
+    "files": 4964,
+    "hdPages": 4807,
+    "reducedPages": 157,
+    "installedMB": 873,
+    "estimatedDownloadMB": 474,
+    "mostPagesBound": "91 on show offline (130 is the limit), 176 KB each, about 16 MB",
+    "boundWhile": "the 3D terrain shows and is zoomed in enough; cleared as the other terrain pages"
+  },
+  "validation": {
+    "offline": "2026-12-30: validate_assets.validate_terrain_hd, view_3d_hd in tools/test_seamless_map.py",
+    "inGame": "NOT_TESTED when 1.0.0 was published, at the user's request (2026-12-30)"
+  }
+}
